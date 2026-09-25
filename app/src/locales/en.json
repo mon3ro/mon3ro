@@ -1,0 +1,143 @@
+{
+  "home": {
+    "soon": "The wallet is under construction.",
+    "title": "mon3ro"
+  },
+  "design": {
+    "title": "Design",
+    "rateOn": "Rate: on",
+    "rateOff": "Rate: off",
+    "type": "Type and colour",
+    "display": "12.5 XMR",
+    "title2": "Section title",
+    "body": "Body text explains what happens and what to do next. It stays short and plain.",
+    "muted": "Muted text for hints, dates and fiat values.",
+    "buttons": "Buttons",
+    "notices": "Notices",
+    "restore": "Restore",
+    "backup": "Backup",
+    "wallet": "Wallet",
+    "receive": "Receive",
+    "send": "Send",
+    "summary": "Summary",
+    "settings": "Settings",
+    "model": "Model value"
+  },
+  "nav": {
+    "back": "Back"
+  },
+  "start": {
+    "create": "Create a wallet",
+    "restore": "Restore"
+  },
+  "notice": {
+    "important": "Important",
+    "info": "Info",
+    "error": "Error"
+  },
+  "create": {
+    "viewKey": "Your private view key goes to the scan server. The server can see incoming payments and your balance. It cannot spend your funds."
+  },
+  "backup": {
+    "warning": "Write these words down on paper. Without them you cannot restore this wallet."
+  },
+  "confirm": {
+    "continue": "Continue",
+    "text": "This is the exact amount, including the fee. You cannot cancel a payment after it is sent."
+  },
+  "restore": {
+    "mnemonic": "Recovery phrase",
+    "height": "Restore height",
+    "heightHint": "The scan starts at this block. Default: one week ago.",
+    "mnemonicError": "A recovery phrase has 12, 15, 18, 21 or 24 words.",
+    "heightError": "Enter a block number in digits."
+  },
+  "rescan": {
+    "pending": "The server accepted the rescan request. It is waiting for approval."
+  },
+  "wallet": {
+    "balance": "Balance",
+    "locked": "Locked:",
+    "scan": "Scanned {scanned} of {height} blocks",
+    "send": "Send",
+    "receive": "Receive",
+    "refresh": "Refresh"
+  },
+  "history": {
+    "pending": "Pending",
+    "paymentId": "Payment ID",
+    "sent": "Sent",
+    "received": "Received",
+    "status": "Status",
+    "confirmed": "Confirmed in block {height}",
+    "date": "Date",
+    "unknownAmount": "Amount unknown: the transaction keys are not saved",
+    "close": "Close"
+  },
+  "receive": {
+    "primary": "Primary address",
+    "subaddress": "Subaddress 0/1",
+    "paymentId": "Payment ID",
+    "generate": "Generate",
+    "paymentIdError": "A payment ID has 16 characters: 0–9 and a–f."
+  },
+  "send": {
+    "address": "Recipient address",
+    "paste": "Paste",
+    "scan": "Scan QR code",
+    "amount": "Amount",
+    "next": "Next",
+    "send": "Send",
+    "tooMuch": "The amount is more than your balance.",
+    "badAddress": "This is not a Monero address. Check it and try again."
+  },
+  "summary": {
+    "to": "To",
+    "amount": "Amount",
+    "fee": "Fee",
+    "total": "Total",
+    "change": "Change",
+    "inputs": "Inputs",
+    "txid": "Transaction ID",
+    "size": "Size",
+    "bytes": "{n} bytes"
+  },
+  "result": {
+    "sentTitle": "Sent",
+    "sent": "The network accepted the payment.",
+    "rejected": "The network rejected the payment: {reason}. Your funds did not move.",
+    "noResponse": "No response from the network. Refresh the wallet to see if the payment went through. Do not send it again before you check."
+  },
+  "settings": {
+    "currency": "Fiat currency",
+    "rescan": "Rescan",
+    "path": "Derivation path",
+    "pathHint": "A change opens a different wallet."
+  },
+  "sign": {
+    "title": "Signing",
+    "text": "Signing the transaction. Keep this tab open."
+  },
+  "amount": {
+    "noRate": "Rate unavailable",
+    "invalid": "Enter a number.",
+    "switch": "Switch currency",
+    "max": "Max"
+  },
+  "address": {
+    "copy": "Copy",
+    "qrPlaceholder": "QR code"
+  },
+  "mnemonic": {
+    "word": "Word {n}"
+  },
+  "fee": {
+    "label": "Fee",
+    "levels": [
+      "Low",
+      "Normal",
+      "Fast",
+      "Fastest"
+    ]
+  }
+}

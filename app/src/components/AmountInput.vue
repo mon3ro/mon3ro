@@ -4,7 +4,7 @@ import {
   computed, ref, useId, watch,
 } from 'vue';
 
-import Icon from './Icon.vue';
+import BaseIcon from './BaseIcon.vue';
 import {
   XMR_DECIMALS, atomicToFiat, fiatDecimals, fiatToAtomic, formatFiat, formatField, formatXmr,
   groupDecimal, parseDecimal, toDecimal, trimDecimal,
@@ -129,7 +129,7 @@ function fillMax() {
           :aria-label="t('amount.switch')"
           @click="toggle"
         >
-          <Icon name="exchange" />{{ fiat ? 'XMR' : currency }}
+          <BaseIcon name="exchange" />{{ fiat ? 'XMR' : currency }}
         </button>
         <button
           v-if="max !== null"

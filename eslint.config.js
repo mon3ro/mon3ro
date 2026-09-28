@@ -10,11 +10,4 @@ export default [
   ...vueScopedCss.configs.recommended,
   ...config,
   ...browser,
-  {
-    rules: {
-      'vue/multi-word-component-names': ['error', {
-        ignores: ['Address', 'Amount', 'Icon', 'Mnemonic', 'Sheet'],
-      }],
-    },
-  },
 ];

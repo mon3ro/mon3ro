@@ -1,7 +1,7 @@
 <script setup>
 import { useI18n } from 'vue-i18n';
 
-import Amount from './Amount.vue';
+import XmrAmount from './XmrAmount.vue';
 
 defineProps({
   /** Fee in piconero for each of the four priority levels, index = priority - 1. */
@@ -28,7 +28,7 @@ const { t } = useI18n();
         :value="i"
       >
       <span>{{ t(`fee.levels.${i}`) }}</span>
-      <Amount
+      <XmrAmount
         class="fee"
         :atomic="fee"
         :rate="rate"

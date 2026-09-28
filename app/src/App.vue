@@ -2,7 +2,7 @@
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 
-import Icon from './components/Icon.vue';
+import BaseIcon from './components/BaseIcon.vue';
 
 const { t } = useI18n();
 const route = useRoute();
@@ -21,7 +21,7 @@ const router = useRouter();
         :aria-label="t('nav.back')"
         @click="router.push(route.meta.back)"
       >
-        <Icon name="arrow-left" />
+        <BaseIcon name="arrow-left" />
       </button>
       <h1 v-if="route.meta.title">
         {{ t(route.meta.title) }}

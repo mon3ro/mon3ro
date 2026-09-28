@@ -2,7 +2,7 @@
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 
-import Icon from './Icon.vue';
+import BaseIcon from './BaseIcon.vue';
 
 const props = defineProps({
   value: { type: String, required: true },
@@ -24,7 +24,7 @@ async function copy() {
     type="button"
     @click="copy"
   >
-    <Icon :name="copied ? 'check' : 'copy'" />
+    <BaseIcon :name="copied ? 'check' : 'copy'" />
     {{ t('address.copy') }}
   </button>
 </template>

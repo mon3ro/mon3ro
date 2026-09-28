@@ -13,11 +13,19 @@ const { t } = useI18n();
 
 <template>
   <div class="card address">
-    <span v-if="label" class="tag">{{ label }}</span>
+    <span
+      v-if="label"
+      class="tag"
+    >{{ label }}</span>
     <!-- The QR code is the main way to hand over an address, so it is always shown. -->
-    <div class="qr">{{ t('address.qrPlaceholder') }}</div>
+    <div class="qr">
+      {{ t('address.qrPlaceholder') }}
+    </div>
     <code>{{ address }}</code>
-    <CopyButton :value="address" />
+    <CopyButton
+      class="copy"
+      :value="address"
+    />
   </div>
 </template>
 
@@ -33,7 +41,7 @@ const { t } = useI18n();
   color: var(--muted);
 }
 
-.address > button {
+.copy {
   justify-self: start;
 }
 </style>

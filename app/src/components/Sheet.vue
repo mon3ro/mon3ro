@@ -22,7 +22,11 @@ function onCancel(event) {
 </script>
 
 <template>
-  <dialog ref="dialog" :closedby="closable ? 'any' : 'none'" @cancel="onCancel">
+  <dialog
+    ref="dialog"
+    :closedby="closable ? 'any' : 'none'"
+    @cancel="onCancel"
+  >
     <slot />
   </dialog>
 </template>

@@ -17,10 +17,23 @@ const { t } = useI18n();
 <template>
   <fieldset>
     <legend>{{ t('fee.label') }}</legend>
-    <label v-for="(fee, i) in fees" :key="i" class="option">
-      <input v-model="priority" type="radio" :value="i">
+    <label
+      v-for="(fee, i) in fees"
+      :key="i"
+      class="option"
+    >
+      <input
+        v-model="priority"
+        type="radio"
+        :value="i"
+      >
       <span>{{ t(`fee.levels.${i}`) }}</span>
-      <Amount :atomic="fee" :rate="rate" fiat />
+      <Amount
+        class="fee"
+        :atomic="fee"
+        :rate="rate"
+        fiat
+      />
     </label>
   </fieldset>
 </template>
@@ -82,7 +95,7 @@ legend {
     pointer-events: none;
   }
 
-  & .amount {
+  & .fee {
     text-align: end;
     text-transform: none;
     letter-spacing: normal;

@@ -14,10 +14,18 @@ const router = useRouter();
 <template>
   <header class="bar">
     <div class="bar-content">
-      <button v-if="route.meta.back" type="button" class="icon" :aria-label="t('nav.back')" @click="router.push(route.meta.back)">
+      <button
+        v-if="route.meta.back"
+        type="button"
+        class="icon"
+        :aria-label="t('nav.back')"
+        @click="router.push(route.meta.back)"
+      >
         <Icon name="arrow-left" />
       </button>
-      <h1 v-if="route.meta.title">{{ t(route.meta.title) }}</h1>
+      <h1 v-if="route.meta.title">
+        {{ t(route.meta.title) }}
+      </h1>
     </div>
   </header>
   <main>

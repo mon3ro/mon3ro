@@ -1,5 +1,7 @@
 <script setup>
-const icons = import.meta.glob('../icons/*.svg', { query: '?raw', import: 'default', eager: true });
+const icons = import.meta.glob('../icons/*.svg', {
+  query: '?raw', import: 'default', eager: true,
+});
 
 const props = defineProps({
   name: { type: String, required: true },
@@ -7,7 +9,14 @@ const props = defineProps({
 </script>
 
 <template>
-  <span class="icon" aria-hidden="true" v-html="icons[`../icons/${props.name}.svg`]" />
+  <!-- The SVGs are local files from the repository, not user input. -->
+  <!-- eslint-disable vue/no-v-html -->
+  <span
+    class="icon"
+    aria-hidden="true"
+    v-html="icons[`../icons/${props.name}.svg`]"
+  />
+  <!-- eslint-enable vue/no-v-html -->
 </template>
 
 <style scoped>

@@ -8,7 +8,12 @@ const dev = import.meta.env.DEV;
 <template>
   <div class="home">
     <p>{{ t('home.soon') }}</p>
-    <RouterLink v-if="dev" to="/design">{{ t('design.title') }}</RouterLink>
+    <RouterLink
+      v-if="dev"
+      to="/design"
+    >
+      {{ t('design.title') }}
+    </RouterLink>
   </div>
 </template>
 

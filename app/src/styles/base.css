@@ -264,5 +264,9 @@
     border: var(--outline);
     border-radius: var(--radius-pill);
     background: var(--fill, var(--paper));
+
+    &[data-tone="warn"] {
+      --fill: var(--sunburst);
+    }
   }
 }

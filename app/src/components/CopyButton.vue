@@ -20,7 +20,10 @@ async function copy() {
 
 <!-- Only the icon shows the result: a new label would change the button width. -->
 <template>
-  <button type="button" @click="copy">
+  <button
+    type="button"
+    @click="copy"
+  >
     <Icon :name="copied ? 'check' : 'copy'" />
     {{ t('address.copy') }}
   </button>

@@ -1,7 +1,9 @@
 <script setup>
 import { computed } from 'vue';
 
-import { atomicToFiat, formatFiat, formatXmr } from '../lib/amount.js';
+import {
+  atomicToFiat, formatFiat, formatXmr,
+} from '../lib/amount.js';
 
 const props = defineProps({
   atomic: { type: BigInt, required: true },
@@ -24,7 +26,10 @@ const abs = computed(() => (props.atomic < 0n ? -props.atomic : props.atomic));
 </script>
 
 <template>
-  <span class="amount" :class="{ display, exact }">
+  <span
+    class="amount"
+    :class="{ display, exact }"
+  >
     <span class="xmr">{{ sign }}{{ formatXmr(abs, { exact }) }}&nbsp;XMR</span>
     <small v-if="fiat">≈ {{ rate ? formatFiat(atomicToFiat(abs, rate), rate.currency) : '—' }}</small>
   </span>

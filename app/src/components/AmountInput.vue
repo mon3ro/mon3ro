@@ -1,12 +1,14 @@
 <script setup>
-import { computed, ref, useId, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-
 import {
-  XMR_DECIMALS, atomicToFiat, fiatDecimals, fiatToAtomic, formatFiat, formatField, formatXmr, groupDecimal, parseDecimal,
-  toDecimal, trimDecimal,
-} from '../lib/amount.js';
+  computed, ref, useId, watch,
+} from 'vue';
+
 import Icon from './Icon.vue';
+import {
+  XMR_DECIMALS, atomicToFiat, fiatDecimals, fiatToAtomic, formatFiat, formatField, formatXmr,
+  groupDecimal, parseDecimal, toDecimal, trimDecimal,
+} from '../lib/amount.js';
 
 const props = defineProps({
   label: { type: String, required: true },
@@ -38,7 +40,7 @@ const parsed = computed(() => parseDecimal(text.value, decimals.value));
 // amount does not drift through rounding in the other currency.
 function onInput(event) {
   text.value = formatField(event.target);
-  const value = parsed.value;
+  const { value } = parsed;
   amount.value = value !== null && fiat.value ? fiatToAtomic(value, props.rate) : value;
   atomic.value = amount.value;
 }
@@ -102,7 +104,10 @@ function fillMax() {
 <template>
   <div class="amount-input">
     <label :for="id">{{ label }}</label>
-    <div class="card field" :class="{ invalid: message }">
+    <div
+      class="card field"
+      :class="{ invalid: message }"
+    >
       <div class="value">
         <input
           :id="id"
@@ -118,13 +123,28 @@ function fillMax() {
       </div>
       <small :id="`${id}-converted`">{{ converted }}</small>
       <div class="actions">
-        <button type="button" :disabled="!rate" :aria-label="t('amount.switch')" @click="toggle">
+        <button
+          type="button"
+          :disabled="!rate"
+          :aria-label="t('amount.switch')"
+          @click="toggle"
+        >
           <Icon name="exchange" />{{ fiat ? 'XMR' : currency }}
         </button>
-        <button v-if="max !== null" type="button" @click="fillMax">{{ t('amount.max') }}</button>
+        <button
+          v-if="max !== null"
+          type="button"
+          @click="fillMax"
+        >
+          {{ t('amount.max') }}
+        </button>
       </div>
     </div>
-    <small :id="`${id}-message`" class="message error" role="alert">{{ message }}</small>
+    <small
+      :id="`${id}-message`"
+      class="message error"
+      role="alert"
+    >{{ message }}</small>
   </div>
 </template>
 

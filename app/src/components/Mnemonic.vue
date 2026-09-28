@@ -1,6 +1,8 @@
 <script setup>
-import { computed, reactive, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import {
+  computed, reactive, watch,
+} from 'vue';
 
 const props = defineProps({
   words: { type: Array, required: true },
@@ -17,14 +19,33 @@ watch(matches, (value) => { valid.value = Boolean(value); }, { immediate: true }
 </script>
 
 <template>
-  <div v-if="confirm" class="confirm">
-    <label v-for="i in confirm" :key="i">
+  <div
+    v-if="confirm"
+    class="confirm"
+  >
+    <label
+      v-for="i in confirm"
+      :key="i"
+    >
       {{ t('mnemonic.word', { n: i + 1 }) }}
-      <input v-model="answers[i]" autocomplete="off" autocapitalize="none" spellcheck="false">
+      <input
+        v-model="answers[i]"
+        autocomplete="off"
+        autocapitalize="none"
+        spellcheck="false"
+      >
     </label>
   </div>
-  <ol v-else class="card">
-    <li v-for="(word, i) in words" :key="i">{{ word }}</li>
+  <ol
+    v-else
+    class="card"
+  >
+    <li
+      v-for="(word, i) in words"
+      :key="i"
+    >
+      {{ word }}
+    </li>
   </ol>
 </template>
 

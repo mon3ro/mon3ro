@@ -1,0 +1,43 @@
+name: mon3ro-regtest
+
+services:
+
+  monerod:
+    image: ghcr.io/sethforprivacy/simple-monerod:v0.18.5.1
+    command:
+      - --regtest
+      - --offline
+      - --fixed-difficulty=1
+      - --keep-fakechain
+      - --confirm-external-bind
+      - --rpc-bind-ip=0.0.0.0
+      - --rpc-bind-port=18081
+      - --rpc-access-control-origins=*
+      - --zmq-rpc-bind-ip=0.0.0.0
+      - --zmq-rpc-bind-port=18082
+      - --confirm-zmq-rpc-external-bind
+      - --zmq-pub=tcp://0.0.0.0:18083
+    ports:
+      - 127.0.0.1:18081:18081
+    volumes:
+      - ./regtest/monerod:/home/monero/.bitmonero
+
+  lws:
+    image: ghcr.io/vtnerd/monero-lws:master
+    depends_on:
+      - monerod
+    command:
+      - --network=main
+      - --regtest
+      - --daemon=tcp://monerod:18082
+      - --sub=tcp://monerod:18083
+      - --rest-server=http://0.0.0.0:8443
+      - --confirm-external-bind
+      - --auto-accept-creation
+      - --auto-accept-import
+      - --max-subaddresses=32
+      - --access-control-origin=*
+    ports:
+      - 127.0.0.1:8443:8443
+    volumes:
+      - ./regtest/lws:/home/monero-lws/.bitmonero/light_wallet_server

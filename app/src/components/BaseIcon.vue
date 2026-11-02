@@ -1,6 +1,8 @@
 <script setup>
 const icons = import.meta.glob('../icons/*.svg', {
-  query: '?raw', import: 'default', eager: true,
+  query: '?raw',
+  import: 'default',
+  eager: true,
 });
 
 const props = defineProps({

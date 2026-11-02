@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n';
 import XmrAmount from './XmrAmount.vue';
 
 defineProps({
-  /** Fee in piconero for each of the four priority levels, index = priority - 1. */
+  /** Fee in piconero for each of the four priorities: the index is the priority, 0 is the lowest. */
   fees: { type: Array, required: true },
   /** @type {import('vue').PropType<import('../lib/amount.js').Rate | null>} */
   rate: { type: Object, default: null },

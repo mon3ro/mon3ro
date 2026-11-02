@@ -1,0 +1,8 @@
+{
+  "extends": "./jsconfig.json",
+  "compilerOptions": {
+    "types": ["vite/client", "node"],
+    "maxNodeModuleJsDepth": 0
+  },
+  "include": ["test/**/*.js", "app/src/vue.d.ts"]
+}

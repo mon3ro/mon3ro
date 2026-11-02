@@ -2,7 +2,6 @@
 import { ref } from 'vue';
 
 const props = defineProps({
-  /** False for a sheet the user must not dismiss, for example while a transaction is signed. */
   closable: { type: Boolean, default: true },
 });
 

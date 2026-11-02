@@ -8,6 +8,16 @@
   </head>
   <body>
     <div id="app"></div>
+    <!-- The app styles do not apply when this shows, so the block has its own styles. -->
+    <div id="error" hidden style="max-width: 30rem; margin: 0 auto; padding: 1.5rem 1rem; font: 1rem / 1.4 system-ui, sans-serif">
+      <h1 style="margin: 0 0 1rem; font-size: 1.75rem">Update your browser</h1>
+      <p style="margin: 0">mon3ro does not work in this browser. Use a recent version of Chrome, Firefox or Safari.</p>
+    </div>
     <script type="module" src="/src/main.js"></script>
+    <script>
+      if (typeof BigInt !== 'function') {
+        document.getElementById('error').hidden = false;
+      }
+    </script>
   </body>
 </html>

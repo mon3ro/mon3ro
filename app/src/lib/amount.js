@@ -2,12 +2,12 @@ export const XMR_DECIMALS = 12;
 
 // One number format for all languages: "." for decimals, a narrow no-break space
 // between thousands. No-break keeps a number on one line.
-export const GROUP = '\u202f';
+export const GROUP = ' ';
 
 /**
- * bigint in minor units -> fixed decimal string, without floats.
  * @param {bigint} amount
  * @param {number} decimals
+ * @returns {string}
  */
 export function toDecimal(amount, decimals) {
   const unit = 10n ** BigInt(decimals);
@@ -17,9 +17,10 @@ export function toDecimal(amount, decimals) {
 }
 
 /**
- * Field text -> bigint in minor units, or null if the text is not a valid amount. Group spaces are ignored.
+ * Group spaces are ignored.
  * @param {string} value
  * @param {number} decimals
+ * @returns {bigint | null} null when the text is not a valid amount
  */
 export function parseDecimal(value, decimals) {
   const match = /^(\d*)(?:\.(\d*))?$/.exec(value.replace(/\s/g, ''));
@@ -30,19 +31,28 @@ export function parseDecimal(value, decimals) {
   return BigInt(whole || '0') * 10n ** BigInt(decimals) + BigInt(frac.padEnd(decimals, '0') || '0');
 }
 
-/** Decimal string without trailing zeros after the decimal mark. */
+/**
+ * @param {string} value
+ * @returns {string}
+ */
 export function trimDecimal(value) {
   return value.includes('.') ? value.replace(/\.?0+$/, '') : value;
 }
 
-/** Decimal string -> the same string with group spaces in the whole part. */
+/**
+ * @param {string} value
+ * @returns {string}
+ */
 export function groupDecimal(value) {
   const [whole, frac] = value.split('.');
   const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, GROUP);
   return frac === undefined ? grouped : `${grouped}.${frac}`;
 }
 
-/** @param {number | bigint} value - an integer, for example a block height */
+/**
+ * @param {number | bigint} value - an integer, for example a block height
+ * @returns {string}
+ */
 export function formatNumber(value) {
   return groupDecimal(String(value));
 }
@@ -50,6 +60,7 @@ export function formatNumber(value) {
 /**
  * @param {bigint} atomic
  * @param {{exact?: boolean}} [options] - exact shows all 12 decimals
+ * @returns {string}
  */
 export function formatXmr(atomic, { exact = false } = {}) {
   const value = toDecimal(atomic, XMR_DECIMALS);
@@ -61,6 +72,7 @@ export function formatXmr(atomic, { exact = false } = {}) {
  * ","), and the whole part gets group spaces. The caret keeps its place among the digits.
  * @param {string} value
  * @param {number} caret
+ * @returns {{value: string, caret: number}}
  */
 export function formatTyped(value, caret) {
   const clean = (text) => text.replace(/\s/g, '').replace(/,/g, '.');
@@ -83,6 +95,7 @@ export function formatTyped(value, caret) {
  * Applies formatTyped to a field in the input event. The field changes at once, because the caret
  * must move before the framework renders.
  * @param {HTMLInputElement} field
+ * @returns {string} the new value of the field
  */
 export function formatField(field) {
   const { value, caret } = formatTyped(field.value, field.selectionStart ?? field.value.length);
@@ -91,7 +104,10 @@ export function formatField(field) {
   return value;
 }
 
-/** @param {string} currency */
+/**
+ * @param {string} currency
+ * @returns {number}
+ */
 export function fiatDecimals(currency) {
   return new Intl.NumberFormat('en', { style: 'currency', currency }).resolvedOptions().maximumFractionDigits ?? 2;
 }
@@ -100,6 +116,7 @@ export function fiatDecimals(currency) {
  * The currency code goes after the number, as XMR does: a symbol changes place between languages.
  * @param {bigint} minor - amount in minor units of the currency
  * @param {string} currency
+ * @returns {string}
  */
 export function formatFiat(minor, currency) {
   return `${groupDecimal(toDecimal(minor, fiatDecimals(currency)))} ${currency}`;
@@ -110,14 +127,22 @@ export function formatFiat(minor, currency) {
  * @typedef {{currency: string, perXmr: bigint}} Rate
  */
 
-/** @param {bigint} atomic @param {Rate} rate */
+/**
+ * @param {bigint} atomic
+ * @param {Rate} rate
+ * @returns {bigint} minor units of the currency
+ */
 export function atomicToFiat(atomic, rate) {
   const unit = 10n ** BigInt(XMR_DECIMALS);
   // Round to nearest: this value is only shown, and a floor turns 100 USD typed in fiat into 99.99.
   return (atomic * rate.perXmr + unit / 2n) / unit;
 }
 
-/** @param {bigint} minor @param {Rate} rate */
+/**
+ * @param {bigint} minor
+ * @param {Rate} rate
+ * @returns {bigint} piconero
+ */
 export function fiatToAtomic(minor, rate) {
   return (minor * 10n ** BigInt(XMR_DECIMALS)) / rate.perXmr;
 }

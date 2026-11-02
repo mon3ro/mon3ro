@@ -1,5 +1,4 @@
 <script setup>
-import { useI18n } from 'vue-i18n';
 import { computed, ref } from 'vue';
 
 import AddressCard from '../components/AddressCard.vue';
@@ -9,12 +8,11 @@ import BottomSheet from '../components/BottomSheet.vue';
 import CopyButton from '../components/CopyButton.vue';
 import FeePicker from '../components/FeePicker.vue';
 import MnemonicPhrase from '../components/MnemonicPhrase.vue';
+import NoticeCard from '../components/NoticeCard.vue';
 import XmrAmount from '../components/XmrAmount.vue';
 import { formatNumber } from '../lib/amount.js';
 
-const { t, locale } = useI18n();
-
-// Static sample data. The words and addresses are the BIP39 test vector "abandon ... about".
+// The words and addresses are the BIP39 test vector "abandon ... about".
 const ADDRESS = '41zKDTC9HEKJC3uwDW8K6mg5XCgczYKph4ZZLMcibQkFXdKWLp1F53UYoWPAwgD7XHeGZPLnQnGZ2dpbPmfS5RmP8Tq5uWn';
 const SUBADDRESS = '85hXRhy1ybwhtaK8nMGwwvYonZPkZBTNXByyw3wT7mMz2cbHpqTjhyCVosSAkUNDY8RXSjGywptAy979ArfdLmyTDUY1aRq';
 const WORDS = [...Array(11).fill('abandon'), 'about'];
@@ -31,12 +29,14 @@ const rate = computed(() => (hasRate.value
 
 const amount = ref(/** @type {bigint | null} */ (null));
 const balance = 2_503_781_250_000n;
-const amountError = computed(() => (amount.value !== null && amount.value > balance ? t('send.tooMuch') : ''));
+const amountError = computed(() => (amount.value !== null && amount.value > balance
+  ? 'The amount is more than your balance.'
+  : ''));
 const priority = ref(1);
 
 const recipient = ref('');
 const recipientError = computed(() => (recipient.value && !/^[1-9A-HJ-NP-Za-km-z]{95,106}$/.test(recipient.value)
-  ? t('send.badAddress')
+  ? 'This is not a Monero address. Check it and try again.'
   : ''));
 async function paste() {
   recipient.value = (await navigator.clipboard.readText()).trim();
@@ -45,19 +45,13 @@ async function paste() {
 const mnemonic = ref('');
 const mnemonicError = computed(() => {
   const words = mnemonic.value.trim().split(/\s+/).length;
-  return mnemonic.value.trim() && ![12, 15, 18, 21, 24].includes(words) ? t('restore.mnemonicError') : '';
+  return mnemonic.value.trim() && ![12, 15, 18, 21, 24].includes(words)
+    ? 'A recovery phrase has 12, 15, 18, 21 or 24 words.'
+    : '';
 });
 const restoreHeight = ref('3512960');
 const heightValid = computed(() => /^\d+$/.test(restoreHeight.value.trim()));
 const derivationPath = ref("m/44'/128'/0'");
-const paymentId = ref('');
-const paymentIdError = computed(() => (paymentId.value && !/^[0-9a-f]{16}$/i.test(paymentId.value)
-  ? t('receive.paymentIdError')
-  : ''));
-function generatePaymentId() {
-  const bytes = crypto.getRandomValues(new Uint8Array(8));
-  paymentId.value = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
-}
 
 const confirmed = ref(false);
 
@@ -66,7 +60,10 @@ const daemonHeight = 3_518_000;
 
 const history = [
   {
-    txid: TXID, net: 1_250_000_000_000n, height: 3_517_380, time: 1_790_320_000,
+    txid: TXID,
+    net: 1_250_000_000_000n,
+    height: 3_517_380,
+    time: 1_790_320_000,
   },
   {
     txid: TXID.split('').reverse().join(''), net: -350_000_000_000n, height: null, time: 1_790_340_000,
@@ -85,14 +82,17 @@ function openDetails(tx) {
   detailsSheet.value.open();
 }
 
-// The same 6 characters at each end as the bold parts of an address: enough to know a hash again.
 function shortHash(hash) {
   return `${hash.slice(0, 6)}…${hash.slice(-6)}`;
 }
 
 function formatDate(time) {
-  return new Intl.DateTimeFormat(locale.value, {
-    day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+  return new Intl.DateTimeFormat('en', {
+    day: 'numeric',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
   }).format(time * 1000);
 }
 
@@ -115,29 +115,20 @@ function sign() {
   <div class="design">
     <div class="controls row">
       <button
-        v-for="code in ['en', 'ru']"
-        :key="code"
-        type="button"
-        :class="{ primary: locale === code }"
-        @click="locale = code"
-      >
-        {{ code }}
-      </button>
-      <button
         type="button"
         :aria-pressed="hasRate"
         @click="hasRate = !hasRate"
       >
-        {{ hasRate ? t('design.rateOn') : t('design.rateOff') }}
+        {{ hasRate ? 'Rate: on' : 'Rate: off' }}
       </button>
     </div>
 
     <section class="type">
-      <h2>{{ t('design.type') }}</h2>
-      <h1>{{ t('design.display') }}</h1>
-      <h2>{{ t('design.title2') }}</h2>
-      <p>{{ t('design.body') }}</p>
-      <small>{{ t('design.muted') }}</small>
+      <h2>Type and colour</h2>
+      <h1>12.5 XMR</h1>
+      <h2>Section title</h2>
+      <p>Body text explains what happens and what to do next. It stays short and plain.</p>
+      <small>Muted text for hints, dates and fiat values.</small>
       <div class="row">
         <span
           v-for="c in ['paper', 'sky-wash', 'lavender', 'mint', 'sunburst', 'ember', 'concrete']"
@@ -149,92 +140,84 @@ function sign() {
     </section>
 
     <section>
-      <h2>{{ t('design.buttons') }}</h2>
+      <h2>Buttons</h2>
       <button
         type="button"
         class="primary"
       >
-        {{ t('start.create') }}
+        Create a wallet
       </button>
       <button type="button">
-        {{ t('start.restore') }}
+        Restore
       </button>
       <button
         type="button"
         disabled
       >
-        {{ t('confirm.continue') }}
+        Continue
       </button>
       <div class="row">
         <button
           type="button"
           class="icon"
-          :aria-label="t('nav.back')"
+          aria-label="Back"
         >
           <BaseIcon name="arrow-left" />
         </button>
         <button type="button">
-          <BaseIcon name="send" />{{ t('wallet.send') }}
+          <BaseIcon name="send" />Send
         </button>
         <button type="button">
-          <BaseIcon name="receive" />{{ t('wallet.receive') }}
+          <BaseIcon name="receive" />Receive
         </button>
         <button type="button">
-          {{ t('wallet.refresh') }}
+          Refresh
         </button>
       </div>
     </section>
 
     <section>
-      <h2>{{ t('design.notices') }}</h2>
-      <div
-        class="card notice"
-        data-tone="warn"
+      <h2>Notices</h2>
+      <NoticeCard tone="warn">
+        <p>
+          Your private view key goes to the scan server. The server can see incoming payments and your balance.
+          It cannot spend your funds.
+        </p>
+      </NoticeCard>
+      <NoticeCard tone="warn">
+        <p>Write these words down on paper. Without them you cannot restore this wallet.</p>
+      </NoticeCard>
+      <NoticeCard tone="info">
+        <p>The scan server waits for its administrator. The balance and the history can be incomplete.</p>
+      </NoticeCard>
+      <NoticeCard
+        tone="info"
+        title="Sent"
+        icon="check"
       >
-        <span class="tag">{{ t('notice.important') }}</span>
-        <p>{{ t('create.viewKey') }}</p>
-      </div>
-      <div
-        class="card notice"
-        data-tone="warn"
+        <p>The network accepted the payment.</p>
+      </NoticeCard>
+      <NoticeCard
+        tone="error"
+        icon="alert"
       >
-        <span class="tag">{{ t('notice.important') }}</span>
-        <p>{{ t('backup.warning') }}</p>
-      </div>
-      <div
-        class="card notice"
-        data-tone="info"
+        <p>The network rejected the payment: double spend. Your funds did not move.</p>
+      </NoticeCard>
+      <NoticeCard
+        tone="warn"
+        icon="alert"
       >
-        <span class="tag">{{ t('notice.info') }}</span>
-        <p>{{ t('rescan.pending') }}</p>
-      </div>
-      <div
-        class="card notice"
-        data-tone="info"
-      >
-        <span class="tag"><BaseIcon name="check" />{{ t('result.sentTitle') }}</span>
-        <p>{{ t('result.sent') }}</p>
-      </div>
-      <div
-        class="card notice"
-        data-tone="error"
-      >
-        <span class="tag"><BaseIcon name="alert" />{{ t('notice.error') }}</span>
-        <p>{{ t('result.rejected', { reason: 'double spend' }) }}</p>
-      </div>
-      <div
-        class="card notice"
-        data-tone="warn"
-      >
-        <span class="tag"><BaseIcon name="alert" />{{ t('notice.important') }}</span>
-        <p>{{ t('result.noResponse') }}</p>
-      </div>
+        <p>
+          No response from the network. Refresh the wallet to see if the payment went through. Do not send it
+          again before you check.
+        </p>
+      </NoticeCard>
     </section>
 
     <section>
-      <h2>{{ t('design.restore') }}</h2>
+      <h2>Restore</h2>
       <label>
-        {{ t('restore.mnemonic') }}
+        Recovery phrase
         <textarea
           v-model="mnemonic"
           rows="3"
@@ -246,7 +229,7 @@ function sign() {
         <small class="message error">{{ mnemonicError }}</small>
       </label>
       <label>
-        {{ t('restore.height') }}
+        Restore height
         <input
           v-model="restoreHeight"
           inputmode="numeric"
@@ -256,18 +239,20 @@ function sign() {
         <small
           class="message"
           :class="{ error: !heightValid }"
-        >{{ heightValid ? t('restore.heightHint') : t('restore.heightError') }}</small>
+        >{{ heightValid
+          ? 'The scan starts at this block. Default: one week ago.'
+          : 'Enter a block number in digits.' }}</small>
       </label>
       <button
         type="button"
         class="primary"
       >
-        {{ t('start.restore') }}
+        Restore
       </button>
     </section>
 
     <section>
-      <h2>{{ t('design.backup') }}</h2>
+      <h2>Backup</h2>
       <MnemonicPhrase :words="WORDS" />
       <MnemonicPhrase
         v-model:valid="confirmed"
@@ -279,14 +264,14 @@ function sign() {
         class="primary"
         :disabled="!confirmed"
       >
-        {{ t('confirm.continue') }}
+        Continue
       </button>
     </section>
 
     <section>
-      <h2>{{ t('design.wallet') }}</h2>
+      <h2>Wallet</h2>
       <div class="card balance">
-        <span class="tag">{{ t('wallet.balance') }}</span>
+        <span class="tag">Balance</span>
         <XmrAmount
           :atomic="balance"
           :rate="rate"
@@ -294,14 +279,14 @@ function sign() {
           display
         />
         <p class="locked">
-          {{ t('wallet.locked') }} <XmrAmount :atomic="120_000_000_000n" />
+          Locked: <XmrAmount :atomic="120_000_000_000n" />
         </p>
         <progress
           :value="scanned + 1 - 3_512_960"
           :max="daemonHeight - 3_512_960"
         />
         <small>
-          {{ t('wallet.scan', { scanned: formatNumber(scanned + 1), height: formatNumber(daemonHeight) }) }}
+          Scanned {{ formatNumber(scanned + 1) }} of {{ formatNumber(daemonHeight) }} blocks
         </small>
       </div>
       <div class="row">
@@ -309,10 +294,10 @@ function sign() {
           type="button"
           class="primary"
         >
-          <BaseIcon name="send" />{{ t('wallet.send') }}
+          <BaseIcon name="send" />Send
         </button>
         <button type="button">
-          <BaseIcon name="receive" />{{ t('wallet.receive') }}
+          <BaseIcon name="receive" />Receive
         </button>
       </div>
       <ul class="history">
@@ -332,12 +317,12 @@ function sign() {
               <BaseIcon :name="tx.net > 0n ? 'receive' : 'send'" />
             </span>
             <span class="what">
-              <b>{{ tx.net > 0n ? t('history.received') : t('history.sent') }}</b>
+              <b>{{ tx.net > 0n ? 'Received' : 'Sent' }}</b>
               <span
                 v-if="tx.height === null"
                 class="tag"
                 data-tone="warn"
-              >{{ t('history.pending') }}</span>
+              >Pending</span>
               <small v-else>{{ formatDate(tx.time) }}</small>
               <small><code>{{ shortHash(tx.txid) }}</code></small>
             </span>
@@ -354,39 +339,21 @@ function sign() {
     </section>
 
     <section>
-      <h2>{{ t('design.receive') }}</h2>
+      <h2>Receive</h2>
       <AddressCard
         :address="ADDRESS"
-        :label="t('receive.primary')"
+        label="Primary address"
       />
       <AddressCard
         :address="SUBADDRESS"
-        :label="t('receive.subaddress')"
+        label="Subaddress 0/1"
       />
-      <label>
-        {{ t('receive.paymentId') }}
-        <div class="row nowrap">
-          <input
-            v-model="paymentId"
-            class="mono"
-            maxlength="16"
-            autocomplete="off"
-            spellcheck="false"
-            :aria-invalid="Boolean(paymentIdError)"
-          >
-          <button
-            type="button"
-            @click="generatePaymentId"
-          >{{ t('receive.generate') }}</button>
-        </div>
-        <small class="message error">{{ paymentIdError }}</small>
-      </label>
     </section>
 
     <section>
-      <h2>{{ t('design.send') }}</h2>
+      <h2>Send</h2>
       <label>
-        {{ t('send.address') }}
+        Recipient address
         <div class="row nowrap">
           <input
             v-model="recipient"
@@ -399,24 +366,24 @@ function sign() {
           <button
             type="button"
             @click="paste"
-          >{{ t('send.paste') }}</button>
+          >Paste</button>
           <button
             type="button"
             class="icon"
-            :aria-label="t('send.scan')"
+            aria-label="Scan QR code"
           ><BaseIcon name="scan" /></button>
         </div>
         <small class="message error">{{ recipientError }}</small>
       </label>
       <AmountInput
         v-model="amount"
-        :label="t('send.amount')"
+        label="Amount"
         :currency="currency"
         :rate="rate"
         :max="balance"
         :error="amountError"
       />
-      <small>{{ t('design.model') }}: {{ amount === null ? '—' : `${amount} pXMR` }}</small>
+      <small>Model value: {{ amount === null ? '—' : `${amount} pXMR` }}</small>
       <FeePicker
         v-model="priority"
         :fees="FEES"
@@ -427,16 +394,16 @@ function sign() {
         class="primary"
         @click="sign"
       >
-        {{ t('send.next') }}
+        Next
       </button>
     </section>
 
     <section ref="summary">
-      <h2>{{ t('design.summary') }}</h2>
+      <h2>Summary</h2>
       <dl class="card summary">
-        <dt>{{ t('summary.to') }}</dt>
+        <dt>To</dt>
         <dd><code>{{ SUBADDRESS }}</code></dd>
-        <dt>{{ t('summary.amount') }}</dt>
+        <dt>Amount</dt>
         <dd>
           <XmrAmount
             :atomic="350_000_000_000n"
@@ -445,7 +412,7 @@ function sign() {
             exact
           />
         </dd>
-        <dt>{{ t('summary.fee') }}</dt>
+        <dt>Fee</dt>
         <dd>
           <XmrAmount
             :atomic="FEES[priority]"
@@ -454,7 +421,7 @@ function sign() {
             exact
           />
         </dd>
-        <dt>{{ t('summary.total') }}</dt>
+        <dt>Total</dt>
         <dd>
           <XmrAmount
             :atomic="350_000_000_000n + FEES[priority]"
@@ -463,34 +430,25 @@ function sign() {
             exact
           />
         </dd>
-        <dt>{{ t('summary.change') }}</dt>
-        <dd>
-          <XmrAmount
-            :atomic="2_153_658_370_000n"
-            exact
-          />
-        </dd>
-        <dt>{{ t('summary.inputs') }}</dt>
+        <dt>Inputs</dt>
         <dd>2</dd>
-        <dt>{{ t('summary.txid') }}</dt>
+        <dt>Transaction ID</dt>
         <dd><code>{{ TXID }}</code></dd>
-        <dt>{{ t('summary.size') }}</dt>
-        <dd>{{ t('summary.bytes', { n: formatNumber(1_527) }) }}</dd>
       </dl>
-      <p>{{ t('confirm.text') }}</p>
+      <p>This is the exact amount, including the fee. You cannot cancel a payment after it is sent.</p>
       <button
         type="button"
         class="primary"
         @click="resultSheet.open()"
       >
-        {{ t('send.send') }}
+        Send
       </button>
     </section>
 
     <section>
-      <h2>{{ t('design.settings') }}</h2>
+      <h2>Settings</h2>
       <label>
-        {{ t('settings.currency') }}
+        Fiat currency
         <select v-model="currency">
           <option
             v-for="c in CURRENCIES"
@@ -505,33 +463,33 @@ function sign() {
         :rate="rate"
       />
       <label>
-        {{ t('restore.height') }}
+        Restore height
         <input
           v-model="restoreHeight"
           inputmode="numeric"
           autocomplete="off"
           :aria-invalid="!heightValid"
         >
-        <small class="message error">{{ heightValid ? '' : t('restore.heightError') }}</small>
+        <small class="message error">{{ heightValid ? '' : 'Enter a block number in digits.' }}</small>
       </label>
       <button type="button">
-        {{ t('settings.rescan') }}
+        Rescan
       </button>
       <label>
-        {{ t('settings.path') }}
+        Derivation path
         <input
           v-model="derivationPath"
           class="mono"
           autocomplete="off"
           spellcheck="false"
         >
-        <small class="message">{{ t('settings.pathHint') }}</small>
+        <small class="message">A change opens a different wallet.</small>
       </label>
     </section>
 
     <BottomSheet ref="detailsSheet">
       <template v-if="details">
-        <h2>{{ details.net > 0n ? t('history.received') : t('history.sent') }}</h2>
+        <h2>{{ details.net > 0n ? 'Received' : 'Sent' }}</h2>
         <XmrAmount
           :atomic="details.net"
           :rate="rate"
@@ -541,22 +499,22 @@ function sign() {
           display
         />
         <dl class="summary">
-          <dt>{{ t('history.status') }}</dt>
+          <dt>Status</dt>
           <dd v-if="details.height === null">
-            {{ t('history.pending') }}
+            Pending
           </dd>
           <dd v-else>
-            {{ t('history.confirmed', { height: formatNumber(details.height) }) }}
+            Confirmed in block {{ formatNumber(details.height) }}
           </dd>
-          <dt>{{ t('history.date') }}</dt>
+          <dt>Date</dt>
           <dd>{{ formatDate(details.time) }}</dd>
-          <dt>{{ t('summary.txid') }}</dt>
+          <dt>Transaction ID</dt>
           <dd class="copyable">
             <code>{{ details.txid }}</code>
             <CopyButton :value="details.txid" />
           </dd>
           <template v-if="details.recipients">
-            <dt>{{ t('summary.to') }}</dt>
+            <dt>To</dt>
             <dd
               v-for="r in details.recipients"
               :key="r.address"
@@ -570,11 +528,11 @@ function sign() {
                 fiat
                 exact
               />
-              <small v-else>{{ t('history.unknownAmount') }}</small>
+              <small v-else>Unknown amount</small>
             </dd>
           </template>
           <template v-if="details.paymentId">
-            <dt>{{ t('history.paymentId') }}</dt>
+            <dt>Payment ID</dt>
             <dd><code>{{ details.paymentId }}</code></dd>
           </template>
         </dl>
@@ -582,22 +540,22 @@ function sign() {
           type="button"
           @click="detailsSheet.close()"
         >
-          {{ t('history.close') }}
+          Close
         </button>
       </template>
     </BottomSheet>
 
     <BottomSheet ref="resultSheet">
-      <h2>{{ t('result.sentTitle') }}</h2>
-      <div
-        class="card notice"
-        data-tone="info"
+      <h2>Sent</h2>
+      <NoticeCard
+        tone="info"
+        title="Sent"
+        icon="check"
       >
-        <span class="tag"><BaseIcon name="check" />{{ t('result.sentTitle') }}</span>
-        <p>{{ t('result.sent') }}</p>
-      </div>
+        <p>The network accepted the payment.</p>
+      </NoticeCard>
       <dl class="summary">
-        <dt>{{ t('summary.txid') }}</dt>
+        <dt>Transaction ID</dt>
         <dd class="copyable">
           <code>{{ TXID }}</code>
           <CopyButton :value="TXID" />
@@ -608,7 +566,7 @@ function sign() {
         class="primary"
         @click="resultSheet.close()"
       >
-        {{ t('history.close') }}
+        Close
       </button>
     </BottomSheet>
 
@@ -616,9 +574,9 @@ function sign() {
       ref="signSheet"
       :closable="false"
     >
-      <h2>{{ t('sign.title') }}</h2>
+      <h2>Signing</h2>
       <progress />
-      <p>{{ t('sign.text') }}</p>
+      <p>Signing the transaction. Keep this tab open.</p>
     </BottomSheet>
   </div>
 </template>
@@ -715,8 +673,8 @@ section {
   }
 }
 
-/* On a narrow column the sign and the title already show the direction, and the icon takes the
-   room that the date and the txid need to stay on one line. */
+/* On a narrow column the icon is hidden: the date and the txid need its room to stay on one line.
+   The sign and the title still show the direction. */
 @container (width < 20rem) {
   .tx {
     grid-template-columns: minmax(0, 1fr) auto;
@@ -725,17 +683,6 @@ section {
   .tx .direction {
     display: none;
   }
-}
-
-.recipient,
-.copyable {
-  display: grid;
-  gap: var(--space-1);
-}
-
-.copyable button {
-  justify-self: start;
-  margin-block-start: var(--space-1);
 }
 
 .direction {
@@ -749,26 +696,6 @@ section {
 
   &[data-direction="in"] {
     background: var(--mint);
-  }
-}
-
-.summary {
-  margin: 0;
-  gap: var(--space-1);
-
-  & dt {
-    font: 700 var(--text-label) / 1.2 var(--font-ui);
-    letter-spacing: 0.032em;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-
-  & dd {
-    margin: 0 0 var(--space-3);
-
-    &:last-child {
-      margin-block-end: 0;
-    }
   }
 }
 </style>

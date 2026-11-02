@@ -17,14 +17,25 @@
     "build": "vite build",
     "preview": "vite preview",
     "lint": "eslint --report-unused-disable-directives . && stylelint \"app/src/**/*.{css,vue}\"",
+    "typecheck": "tsc -p jsconfig.json && tsc -p jsconfig.test.json",
+    "test": "node --test",
     "icons": "svgo -f app/src/icons"
   },
   "dependencies": {
+    "@noble/ciphers": "~2.2.0",
+    "@noble/curves": "~2.2.0",
+    "@noble/hashes": "~2.2.0",
+    "@scure/base": "~2.2.0",
+    "@scure/bip32": "~2.2.0",
+    "@scure/bip39": "~2.2.0",
+    "canonicalize": "^5.1.0",
+    "monerolib": "^2.0.0-next.1",
     "vue": "^3.5.43",
     "vue-i18n": "^11.4.12",
     "vue-router": "^5.3.1"
   },
   "devDependencies": {
+    "@types/node": "^26.6.4",
     "@vitejs/plugin-vue": "^6.0.9",
     "eslint": "^10.11.0",
     "eslint-config-coinspace": "^4.0.1",
@@ -33,6 +44,7 @@
     "stylelint": "^17.15.0",
     "stylelint-config-standard-vue": "^2.0.0",
     "svgo": "^4.1.0",
+    "typescript": "^7.0.2",
     "vite": "^8.3.1"
   }
 }

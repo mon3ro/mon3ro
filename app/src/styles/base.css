@@ -269,4 +269,36 @@
       --fill: var(--sunburst);
     }
   }
+
+  /* After .card: a .card.summary takes this gap. */
+  .summary {
+    margin: 0;
+    gap: var(--space-1);
+
+    & dt {
+      font: 700 var(--text-label) / 1.2 var(--font-ui);
+      letter-spacing: 0.032em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    & dd {
+      margin: 0 0 var(--space-3);
+
+      &:last-child {
+        margin-block-end: 0;
+      }
+    }
+  }
+
+  .recipient,
+  .copyable {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .copyable button {
+    justify-self: start;
+    margin-block-start: var(--space-1);
+  }
 }

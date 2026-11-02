@@ -1,20 +1,77 @@
 import { createRouter, createWebHistory } from 'vue-router';
 
-import HomeView from './views/HomeView.vue';
+import CreateView from './views/CreateView.vue';
+import ReceiveView from './views/ReceiveView.vue';
+import RestoreView from './views/RestoreView.vue';
+import SendView from './views/SendView.vue';
+import SettingsView from './views/SettingsView.vue';
+import StartView from './views/StartView.vue';
+import WalletView from './views/WalletView.vue';
+import { current } from './lib/session.js';
 
-// meta.title is an i18n key for the bar, meta.back is the parent screen for the back button.
+/** @type {import('vue-router').RouteRecordRaw[]} */
 const routes = [{
-  path: '/', component: HomeView, meta: { title: 'home.title' },
+  path: '/',
+  component: StartView,
+  meta: { title: 'home.title' },
+}, {
+  path: '/create',
+  component: CreateView,
+  meta: { title: 'create.title', back: '/' },
+}, {
+  path: '/restore',
+  component: RestoreView,
+  meta: { title: 'restore.title', back: '/' },
+}, {
+  path: '/wallet',
+  component: WalletView,
+  meta: { title: 'home.title', wallet: true },
+}, {
+  path: '/receive',
+  component: ReceiveView,
+  meta: {
+    title: 'receive.title',
+    back: '/wallet',
+    wallet: true,
+  },
+}, {
+  path: '/send',
+  component: SendView,
+  meta: {
+    title: 'send.title',
+    back: '/wallet',
+    wallet: true,
+  },
+}, {
+  path: '/settings',
+  component: SettingsView,
+  meta: {
+    title: 'settings.title',
+    back: '/wallet',
+    wallet: true,
+  },
 }];
 
-// The design page is a development tool, so it is not in the production build.
 if (import.meta.env.DEV) {
   routes.push({
-    path: '/design', component: () => import('./views/DesignView.vue'), meta: { title: 'design.title', back: '/' },
+    path: '/design',
+    component: () => import('./views/DesignView.vue'),
+    meta: { back: '/' },
   });
 }
 
 export const router = createRouter({
   history: createWebHistory(),
   routes,
+});
+
+// The open wallet lives only in the memory of the tab, so after a reload the saved wallet must be unlocked.
+router.beforeEach((to) => {
+  if (to.meta.wallet && !current.value) {
+    return '/';
+  }
+  if (to.path === '/' && current.value) {
+    return '/wallet';
+  }
+  return true;
 });

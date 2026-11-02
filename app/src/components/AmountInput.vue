@@ -1,13 +1,25 @@
 <script setup>
 import { useI18n } from 'vue-i18n';
 import {
-  computed, ref, useId, watch,
+  computed,
+  ref,
+  useId,
+  watch,
 } from 'vue';
 
 import BaseIcon from './BaseIcon.vue';
 import {
-  XMR_DECIMALS, atomicToFiat, fiatDecimals, fiatToAtomic, formatFiat, formatField, formatXmr,
-  groupDecimal, parseDecimal, toDecimal, trimDecimal,
+  XMR_DECIMALS,
+  atomicToFiat,
+  fiatDecimals,
+  fiatToAtomic,
+  formatFiat,
+  formatField,
+  formatXmr,
+  groupDecimal,
+  parseDecimal,
+  toDecimal,
+  trimDecimal,
 } from '../lib/amount.js';
 
 const props = defineProps({

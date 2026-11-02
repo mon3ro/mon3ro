@@ -1,7 +1,9 @@
 <script setup>
 import { useI18n } from 'vue-i18n';
 import {
-  computed, reactive, watch,
+  computed,
+  reactive,
+  watch,
 } from 'vue';
 
 const props = defineProps({

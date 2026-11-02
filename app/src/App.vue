@@ -1,12 +1,25 @@
 <script setup>
+import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 
 import BaseIcon from './components/BaseIcon.vue';
+import ConnectionStatus from './components/ConnectionStatus.vue';
+import NoticeCard from './components/NoticeCard.vue';
+import { init } from './lib/vault.js';
 
 const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
+
+// The screens open after the storage: the wallet does not work without it.
+const storage = ref(/** @type {'opening' | 'ready' | 'error'} */ ('opening'));
+init().then(() => {
+  storage.value = 'ready';
+}, (err) => {
+  console.error(err);
+  storage.value = 'error';
+});
 </script>
 
 <!-- Back goes to the parent screen from the route, not back in browser history: the wallet can
@@ -26,10 +39,18 @@ const router = useRouter();
       <h1 v-if="route.meta.title">
         {{ t(route.meta.title) }}
       </h1>
+      <ConnectionStatus class="status" />
     </div>
   </header>
   <main>
-    <RouterView />
+    <RouterView v-if="storage === 'ready'" />
+    <NoticeCard
+      v-else-if="storage === 'error'"
+      tone="error"
+    >
+      <p>{{ t('storage.error') }}</p>
+    </NoticeCard>
+    <progress v-else />
   </main>
 </template>
 
@@ -56,6 +77,10 @@ const router = useRouter();
   & h1 {
     font-size: var(--text-title);
     line-height: 1;
+  }
+
+  & .status {
+    margin-inline-start: auto;
   }
 }
 </style>

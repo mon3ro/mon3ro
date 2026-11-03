@@ -20,6 +20,14 @@ export class SendError extends Error {
   }
 }
 
+/** A failure of the storage on the device, or of the data in it. */
+export class StorageError extends Error {
+  /** @param {unknown} cause */
+  constructor(cause) {
+    super('storage', { cause });
+  }
+}
+
 /**
  * @param {unknown} error
  * @param {string} [fallback] - for an error without a code
@@ -31,6 +39,9 @@ export function errorKey(error, fallback = 'error.network') {
   }
   if (error instanceof SendError) {
     return `send.errors.${error.code}`;
+  }
+  if (error instanceof StorageError) {
+    return 'storage.failed';
   }
   return fallback;
 }

@@ -36,7 +36,7 @@ const long = computed(() => props.exact || value.value.length > 12);
     :class="{ display, long }"
   >
     <span class="xmr">{{ value }}&nbsp;<span class="unit">XMR</span></span>
-    <small v-if="fiat">≈ {{ rate ? formatFiat(atomicToFiat(abs, rate), rate.currency) : '—' }}</small>
+    <small v-if="fiat">≈ {{ rate ? formatFiat(atomicToFiat(abs, rate), rate) : '—' }}</small>
   </span>
 </template>
 

@@ -93,6 +93,14 @@ export async function defaultRestoreHeight() {
 }
 
 /**
+ * @param {string} text - as the user typed it
+ * @returns {boolean}
+ */
+export function isHeight(text) {
+  return /^\d+$/.test(text.trim()) && Number.isSafeInteger(Number(text));
+}
+
+/**
  * @param {lws.Output} output - a RingCT output, with rct
  * @returns {import('monerolib').wallet.TxOutput & {isCoinbase: boolean}}
  */
@@ -173,7 +181,7 @@ export class Wallet {
   /**
    * @param {string} id - of the saved wallet
    * @param {import('monerolib').wallet.WalletKeys} keys - the wallet keeps only their view-only part
-   * @param {number} height - from the secret
+   * @param {number} height - from the settings
    * @param {boolean} isNew
    */
   constructor(id, keys, height, isNew) {

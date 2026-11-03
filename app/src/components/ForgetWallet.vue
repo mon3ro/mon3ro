@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n';
 
 import BottomSheet from './BottomSheet.vue';
 import NoticeCard from './NoticeCard.vue';
+import { errorKey } from '../lib/errors.js';
 import { remove } from '../lib/vault.js';
 import { signOut } from '../lib/session.js';
 
@@ -15,14 +16,20 @@ const emit = defineEmits(['forgotten']);
 const { t } = useI18n();
 const sheet = ref(null);
 const busy = ref(false);
+const error = ref('');
 
 async function forget() {
   busy.value = true;
-  await remove(props.id);
-  signOut();
+  error.value = '';
+  try {
+    await remove(props.id);
+    signOut();
+    sheet.value.close();
+    emit('forgotten');
+  } catch (err) {
+    error.value = t(errorKey(err));
+  }
   busy.value = false;
-  sheet.value.close();
-  emit('forgotten');
 }
 </script>
 
@@ -37,6 +44,12 @@ async function forget() {
     <h2>{{ t('forget.title') }}</h2>
     <NoticeCard tone="warn">
       <p>{{ t('forget.warning') }}</p>
+    </NoticeCard>
+    <NoticeCard
+      v-if="error"
+      tone="error"
+    >
+      <p>{{ error }}</p>
     </NoticeCard>
     <button
       type="button"

@@ -20,7 +20,6 @@ export const DEFAULT_PATH = "m/44'/128'/0'";
  * @property {'bip39'} type
  * @property {string} mnemonic - from normalizeMnemonic
  * @property {string} path - bip39 derivation path
- * @property {number} height - the block where the scan of the wallet starts
  */
 
 /**
@@ -71,4 +70,14 @@ function rootSeed(secret) {
 export async function walletId(secret) {
   const storageSeed = hkdf(sha256, await rootSeed(secret), undefined, utf8.decode('mon3ro/storage-key/v1'), 32);
   return hex.encode(ed25519.getPublicKey(storageSeed));
+}
+
+/**
+ * The key of the saved settings. It comes from the root of the mnemonic, so a change of the path keeps
+ * the settings.
+ * @param {WalletSecret} secret
+ * @returns {Promise<Uint8Array>} 32 bytes
+ */
+export async function settingsKey(secret) {
+  return hkdf(sha256, await rootSeed(secret), undefined, utf8.decode('mon3ro/settings-key/v1'), 32);
 }

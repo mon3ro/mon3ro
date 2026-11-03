@@ -53,14 +53,12 @@ const recipients = computed(() => built.value?.parsed.outputs.filter((output) =>
 )) ?? []);
 const addressError = computed(() => (text.value.trim() && !recipient.value ? t('send.badAddress') : ''));
 
-// A preview reads the last load, and state.snapshot changes with each load.
-const forPreview = computed(() => state.snapshot && recipient.value);
-const sweeps = computed(() => forPreview.value && preview(forPreview.value, null));
+const sweeps = computed(() => state.snapshot && recipient.value && preview(recipient.value, null));
 const previews = computed(() => {
-  if (!forPreview.value) {
+  if (!state.snapshot || !recipient.value) {
     return null;
   }
-  return sweep.value ? sweeps.value : preview(forPreview.value, amount.value ?? 0n);
+  return sweep.value ? sweeps.value : preview(recipient.value, amount.value ?? 0n);
 });
 const fees = computed(() => (previews.value ?? []).map((item, i) => item.fee ?? sweeps.value[i].fee ?? 0n));
 const max = computed(() => sweeps.value?.[priority.value].amount ?? null);
@@ -149,21 +147,21 @@ function closeResult() {
         </div>
         <small class="message error">{{ addressError }}</small>
       </label>
-      <!-- TODO: fiat. The currency and the rate come from the settings. -->
       <AmountInput
         v-model="amount"
         :label="t('send.amount')"
-        currency="USD"
+        :currency="state.settings.currency"
+        :rate="state.rate"
         :max="max"
         :error="amountError"
         @max="sweep = true"
       />
       <small v-if="partial">{{ t('send.maxPartial') }}</small>
-      <!-- TODO: fiat. -->
       <FeePicker
         v-if="previews"
         v-model="priority"
         :fees="fees"
+        :rate="state.rate"
       />
       <NoticeCard
         v-if="error"
@@ -203,11 +201,12 @@ function closeResult() {
             </template>
           </dd>
         </template>
-        <!-- TODO: fiat for the amount, the fee and the total. -->
         <dt>{{ t('summary.amount') }}</dt>
         <dd>
           <XmrAmount
             :atomic="built.parsed.amount"
+            :rate="state.rate"
+            fiat
             exact
           />
         </dd>
@@ -215,6 +214,8 @@ function closeResult() {
         <dd>
           <XmrAmount
             :atomic="built.parsed.fee"
+            :rate="state.rate"
+            fiat
             exact
           />
         </dd>
@@ -222,6 +223,8 @@ function closeResult() {
         <dd>
           <XmrAmount
             :atomic="built.parsed.amount + built.parsed.fee"
+            :rate="state.rate"
+            fiat
             exact
           />
         </dd>

@@ -3,15 +3,29 @@
 //
 // One load at a time (see Wallet): refresh does nothing while a load runs, and the screens disable
 // sync and rescan by state.loading.
+//
+// One rate request at a time: a new request cancels the one in flight, so a late answer does not
+// replace a newer one.
 
 import { reactive, shallowRef } from 'vue';
 
+import * as price from './clients/price.js';
 import * as send from './send.js';
 import * as vault from './vault.js';
 import { Wallet } from './wallet.js';
-import { keysFromSecret, walletId } from './keys.js';
+import {
+  keysFromSecret,
+  settingsKey,
+  walletId,
+} from './keys.js';
 
-/** @typedef {import('./wallet.js').State & {loading: boolean}} SessionState */
+/**
+ * @typedef {import('./wallet.js').State & {
+ *   loading: boolean,
+ *   settings: import('./vault.js').Settings | null,
+ *   rate: import('./amount.js').Rate | null,
+ * }} SessionState
+ */
 
 /** @returns {SessionState} */
 function emptyState() {
@@ -21,6 +35,8 @@ function emptyState() {
     approvalNeeded: false,
     keysNeeded: false,
     loading: false,
+    settings: null,
+    rate: null,
   };
 }
 
@@ -30,7 +46,7 @@ function emptyState() {
  * @returns {Promise<import('monerolib').wallet.WalletKeys>}
  */
 async function fullKeys(id) {
-  return keysFromSecret(await vault.load(id));
+  return keysFromSecret(await vault.readSecret(id));
 }
 
 /** @type {import('vue').ShallowRef<Wallet | null>} - null until the sign-in */
@@ -39,11 +55,31 @@ export const current = shallowRef(null);
 /** @type {SessionState} - of the current wallet */
 export const state = reactive(emptyState());
 
+/** @type {Uint8Array | null} - of the current wallet: the settings change without the passkey */
+let currentSettingsKey = null;
+
+/** The rate request in flight. */
+let rateController = new AbortController();
+
 /** @param {Wallet} wallet */
 function show(wallet) {
   if (current.value === wallet) {
     Object.assign(state, wallet.status());
     state.loading = false;
+  }
+}
+
+/**
+ * Without a price the screens show no fiat.
+ * @returns {Promise<void>}
+ */
+async function updateRate() {
+  rateController.abort();
+  rateController = new AbortController();
+  const { signal } = rateController;
+  const rate = await price.rate(state.settings.currency, signal).catch(() => null);
+  if (!signal.aborted) {
+    state.rate = rate;
   }
 }
 
@@ -56,11 +92,17 @@ function show(wallet) {
  * @returns {Promise<void>}
  */
 export async function signIn(secret, { isNew }) {
+  const id = await walletId(secret);
+  const key = await settingsKey(secret);
+  const saved = await vault.readSettings(id, key);
   const keys = await keysFromSecret(secret);
-  const wallet = new Wallet(await walletId(secret), keys, secret.height, isNew);
+  const wallet = new Wallet(id, keys, saved.height, isNew);
   await wallet.sync(keys);
   current.value = wallet;
+  currentSettingsKey = key;
+  state.settings = saved;
   show(wallet);
+  updateRate();
 }
 
 /**
@@ -69,11 +111,13 @@ export async function signIn(secret, { isNew }) {
  * @returns {Promise<void>}
  */
 export async function signInSaved(id) {
-  await signIn(await vault.load(id), { isNew: false });
+  await signIn(await vault.readSecret(id), { isNew: false });
 }
 
 export function signOut() {
+  rateController.abort();
   current.value = null;
+  currentSettingsKey = null;
   Object.assign(state, emptyState());
 }
 
@@ -84,6 +128,7 @@ export async function refresh() {
   }
   const wallet = current.value;
   state.loading = true;
+  updateRate();
   await wallet.refresh();
   show(wallet);
 }
@@ -101,7 +146,6 @@ export async function sync() {
 }
 
 /**
- * Asks for the passkey.
  * @param {number} height
  * @returns {Promise<void>}
  */
@@ -109,11 +153,27 @@ export async function rescan(height) {
   const wallet = current.value;
   state.loading = true;
   try {
-    // The passkey comes first: a browser shows it only soon after the click.
-    await vault.save(wallet.id, { height });
+    const saved = await vault.updateSettings(wallet.id, currentSettingsKey, { height });
+    if (current.value === wallet) {
+      state.settings = saved;
+    }
     await wallet.rescan(height);
   } finally {
     show(wallet);
+  }
+}
+
+/**
+ * @param {string} currency - one of price.CURRENCIES
+ * @returns {Promise<void>}
+ */
+export async function setCurrency(currency) {
+  const wallet = current.value;
+  const saved = await vault.updateSettings(wallet.id, currentSettingsKey, { currency });
+  if (current.value === wallet) {
+    state.settings = saved;
+    state.rate = null;
+    updateRate();
   }
 }
 

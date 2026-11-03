@@ -10,7 +10,6 @@ import FeePicker from '../components/FeePicker.vue';
 import MnemonicPhrase from '../components/MnemonicPhrase.vue';
 import NoticeCard from '../components/NoticeCard.vue';
 import XmrAmount from '../components/XmrAmount.vue';
-import { formatNumber } from '../lib/amount.js';
 
 // The words and addresses are the BIP39 test vector "abandon ... about".
 const ADDRESS = '41zKDTC9HEKJC3uwDW8K6mg5XCgczYKph4ZZLMcibQkFXdKWLp1F53UYoWPAwgD7XHeGZPLnQnGZ2dpbPmfS5RmP8Tq5uWn';
@@ -24,7 +23,11 @@ const hasRate = ref(true);
 
 const currency = ref('USD');
 const rate = computed(() => (hasRate.value
-  ? { currency: currency.value, perXmr: currency.value === 'JPY' ? 46800n : 31240n }
+  ? {
+    currency: currency.value,
+    price: currency.value === 'JPY' ? 46800 : 312.4,
+    decimals: currency.value === 'JPY' ? 0 : 2,
+  }
   : null));
 
 const amount = ref(/** @type {bigint | null} */ (null));
@@ -286,7 +289,7 @@ function sign() {
           :max="daemonHeight - 3_512_960"
         />
         <small>
-          Scanned {{ formatNumber(scanned + 1) }} of {{ formatNumber(daemonHeight) }} blocks
+          Scanned {{ scanned + 1 }} of {{ daemonHeight }} blocks
         </small>
       </div>
       <div class="row">
@@ -504,7 +507,7 @@ function sign() {
             Pending
           </dd>
           <dd v-else>
-            Confirmed in block {{ formatNumber(details.height) }}
+            Confirmed in block {{ details.height }}
           </dd>
           <dt>Date</dt>
           <dd>{{ formatDate(details.time) }}</dd>

@@ -89,7 +89,7 @@ export async function forget(credentialId) {
  */
 export async function register(salt, id) {
   // The password manager shows the name. The start of the id tells apart the passkeys of different wallets.
-  const name = `Monero wallet ${id.slice(0, 8)}`;
+  const name = `Mon3ro Wallet ${id.slice(0, 8)}`;
   const credential = await call(() => navigator.credentials.create({
     publicKey: {
       rp: { name: 'mon3ro' },

@@ -13,14 +13,13 @@ import SyncNotice from '../components/SyncNotice.vue';
 import TransactionList from '../components/TransactionList.vue';
 import XmrAmount from '../components/XmrAmount.vue';
 import { errorKey } from '../lib/errors.js';
-import { formatNumber } from '../lib/amount.js';
 import { refresh, state } from '../lib/session.js';
 
 const { t } = useI18n();
 const router = useRouter();
 const scanText = computed(() => t('wallet.scan', {
-  scanned: formatNumber(state.snapshot.scanned),
-  height: formatNumber(state.snapshot.chainHeight),
+  scanned: state.snapshot.scanned,
+  height: state.snapshot.chainHeight,
 }));
 
 // The data changes while the tab is in the background.
@@ -60,9 +59,10 @@ onUnmounted(() => {
       class="card balance"
     >
       <span class="tag">{{ t('wallet.balance') }}</span>
-      <!-- TODO: fiat. -->
       <XmrAmount
         :atomic="state.snapshot.balance"
+        :rate="state.rate"
+        fiat
         display
       />
       <p class="locked">
@@ -106,6 +106,7 @@ onUnmounted(() => {
     <TransactionList
       v-if="state.snapshot"
       :items="state.snapshot.history"
+      :rate="state.rate"
     />
   </div>
 </template>

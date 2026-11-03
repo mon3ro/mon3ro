@@ -8,6 +8,7 @@ The build reads `.env` in the repository root. The file is not in git, and there
 VITE_NETWORK=regtest
 VITE_LWS_URL=http://127.0.0.1:8443
 VITE_NODE_URL=http://127.0.0.1:18081
+VITE_PRICE_URL=https://price.example.com
 ```
 
 Development page (only in `npm run dev`): `/design`.

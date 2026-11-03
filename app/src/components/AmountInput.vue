@@ -11,13 +11,11 @@ import BaseIcon from './BaseIcon.vue';
 import {
   XMR_DECIMALS,
   atomicToFiat,
-  fiatDecimals,
   fiatToAtomic,
   formatFiat,
-  formatField,
   formatXmr,
-  groupDecimal,
-  parseDecimal,
+  parseFiat,
+  parseXmr,
   toDecimal,
   trimDecimal,
 } from '../lib/amount.js';
@@ -45,15 +43,27 @@ const amount = ref(atomic.value);
 
 // The rate can disappear while the field is in fiat, so fiat mode also needs a rate.
 const fiat = computed(() => inFiat.value && props.rate !== null);
-const decimals = computed(() => (fiat.value ? fiatDecimals(props.currency) : XMR_DECIMALS));
-const parsed = computed(() => parseDecimal(text.value, decimals.value));
+const decimals = computed(() => (fiat.value ? props.rate.decimals : XMR_DECIMALS));
+const parsed = computed(() => {
+  if (!fiat.value) {
+    return parseXmr(text.value);
+  }
+  const value = parseFiat(text.value, decimals.value);
+  return value === null ? null : fiatToAtomic(value, props.rate);
+});
 
 // Only typed text sets the amount. A switch or Max only rewrites the text from the amount, so the
 // amount does not drift through rounding in the other currency.
 function onInput(event) {
-  text.value = formatField(event.target);
-  const { value } = parsed;
-  amount.value = value !== null && fiat.value ? fiatToAtomic(value, props.rate) : value;
+  // "," becomes "." (many mobile keyboards give only ","), group spaces of a pasted amount go away.
+  // The field changes at once: a value set by the render would move the caret to the end.
+  const { target } = event;
+  const clean = (value) => value.replace(/\s/g, '').replace(/,/g, '.');
+  const caret = clean(target.value.slice(0, target.selectionStart ?? target.value.length)).length;
+  target.value = clean(target.value);
+  target.setSelectionRange(caret, caret);
+  text.value = target.value;
+  amount.value = parsed.value;
   atomic.value = amount.value;
 }
 
@@ -62,10 +72,11 @@ function showAmount() {
     text.value = '';
     return;
   }
-  text.value = groupDecimal(trimDecimal(fiat.value
-    ? toDecimal(atomicToFiat(amount.value, props.rate), decimals.value)
-    : toDecimal(amount.value, XMR_DECIMALS)));
+  text.value = trimDecimal(fiat.value
+    ? atomicToFiat(amount.value, props.rate).toFixed(decimals.value)
+    : toDecimal(amount.value, XMR_DECIMALS));
 }
+showAmount();
 
 watch(atomic, (value) => {
   if (value !== amount.value) {
@@ -89,7 +100,7 @@ const converted = computed(() => {
   if (fiat.value) {
     return `≈ ${formatXmr(value)} XMR`;
   }
-  return `≈ ${formatFiat(atomicToFiat(value, props.rate), props.currency)}`;
+  return `≈ ${formatFiat(atomicToFiat(value, props.rate), props.rate)}`;
 });
 
 const message = computed(() => {

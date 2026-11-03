@@ -103,6 +103,25 @@
     "rejected": "The network rejected the payment: {reason}. Your funds did not move.",
     "noResponse": "No response from the network. Refresh the wallet to see if the payment went through. Do not send it again before you check."
   },
+  "currencies": {
+    "ARS": "Argentine peso",
+    "AUD": "Australian dollar",
+    "BRL": "Brazilian real",
+    "CAD": "Canadian dollar",
+    "CHF": "Swiss franc",
+    "CNY": "Chinese yuan",
+    "EUR": "Euro",
+    "GBP": "British pound",
+    "IDR": "Indonesian rupiah",
+    "JPY": "Japanese yen",
+    "NGN": "Nigerian naira",
+    "PHP": "Philippine peso",
+    "RUB": "Russian ruble",
+    "TRY": "Turkish lira",
+    "UAH": "Ukrainian hryvnia",
+    "USD": "US dollar",
+    "VND": "Vietnamese dong"
+  },
   "settings": {
     "currency": "Fiat currency",
     "rescan": "Rescan",
@@ -142,7 +161,8 @@
     "network": "The server did not answer. Try again."
   },
   "storage": {
-    "error": "The browser does not let the wallet keep data on this device. Allow this site to keep data in the browser settings, or use a different browser."
+    "error": "The browser does not let the wallet keep data on this device. Allow this site to keep data in the browser settings, or use a different browser.",
+    "failed": "The wallet data on this device cannot be read or saved. Reload the page and try again."
   },
   "passkey": {
     "unsupported": "This browser or device cannot keep the wallet: it needs a passkey with the PRF extension. Use a different browser or device.",

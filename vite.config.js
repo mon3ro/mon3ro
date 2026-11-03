@@ -14,6 +14,9 @@ function checkEnv(env) {
   if (!URL.canParse(env.VITE_NODE_URL)) {
     throw new Error('.env: VITE_NODE_URL must be a URL. See README.md.');
   }
+  if (env.VITE_PRICE_URL && !URL.canParse(env.VITE_PRICE_URL)) {
+    throw new Error('.env: VITE_PRICE_URL must be a URL. See README.md.');
+  }
 }
 
 // https://vite.dev/config/

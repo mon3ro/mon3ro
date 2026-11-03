@@ -10,7 +10,6 @@ import {
 
 import NoticeCard from '../components/NoticeCard.vue';
 import { create } from '../lib/vault.js';
-import { defaultRestoreHeight } from '../lib/wallet.js';
 import { errorKey } from '../lib/errors.js';
 import { signIn } from '../lib/session.js';
 import {
@@ -18,6 +17,7 @@ import {
   isValidMnemonic,
   normalizeMnemonic,
 } from '../lib/keys.js';
+import { defaultRestoreHeight, isHeight } from '../lib/wallet.js';
 
 const WORD_COUNTS = [12, 15, 18, 21, 24];
 
@@ -39,7 +39,7 @@ const mnemonicError = computed(() => {
   }
   return invalid.value ? t('restore.mnemonicInvalid') : '';
 });
-const heightValid = computed(() => /^\d+$/.test(height.value.trim()));
+const heightValid = computed(() => isHeight(height.value));
 // The field is empty until the default height comes from the server: this is not an error.
 const heightError = computed(() => height.value.trim() !== '' && !heightValid.value);
 
@@ -61,7 +61,6 @@ function secretFromForm() {
     type: 'bip39',
     mnemonic: words,
     path: DEFAULT_PATH,
-    height: Number(height.value.trim()),
   };
 }
 
@@ -76,7 +75,10 @@ async function restore() {
   error.value = '';
   try {
     if (!saved.value) {
-      await create(secret);
+      await create(secret, {
+        currency: 'USD',
+        height: Number(height.value.trim()),
+      });
       saved.value = secret;
     }
     await signIn(secret, { isNew: false });

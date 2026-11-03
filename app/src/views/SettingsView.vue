@@ -3,22 +3,28 @@ import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import { computed, ref } from 'vue';
 
+import { CURRENCIES } from '../lib/clients/price.js';
 import ForgetWallet from '../components/ForgetWallet.vue';
 import NoticeCard from '../components/NoticeCard.vue';
 import { errorKey } from '../lib/errors.js';
-import { formatNumber } from '../lib/amount.js';
+import { isHeight } from '../lib/wallet.js';
 import {
   current,
   rescan,
+  setCurrency,
   state,
 } from '../lib/session.js';
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const router = useRouter();
 const { id } = current.value;
 
+const currencies = computed(() => CURRENCIES
+  .map(({ code }) => ({ code, name: t(`currencies.${code}`) }))
+  .sort((a, b) => a.name.localeCompare(b.name, locale.value)));
+
 const height = ref(String(state.snapshot?.startHeight ?? ''));
-const heightValid = computed(() => /^\d+$/.test(height.value.trim()));
+const heightValid = computed(() => isHeight(height.value));
 const result = ref('');
 const error = ref('');
 
@@ -29,7 +35,17 @@ async function start() {
     await rescan(Number(height.value.trim()));
     result.value = state.approvalNeeded
       ? t('server.approval')
-      : t('settings.rescanDone', { height: formatNumber(state.snapshot.startHeight) });
+      : t('settings.rescanDone', { height: state.snapshot.startHeight });
+  } catch (err) {
+    error.value = t(errorKey(err));
+  }
+}
+
+/** @param {Event} event */
+async function changeCurrency(event) {
+  error.value = '';
+  try {
+    await setCurrency(/** @type {HTMLSelectElement} */ (event.target).value);
   } catch (err) {
     error.value = t(errorKey(err));
   }
@@ -38,6 +54,7 @@ async function start() {
 
 <template>
   <form
+    v-if="state.settings"
     class="settings"
     @submit.prevent="start"
   >
@@ -72,6 +89,19 @@ async function start() {
     >
       {{ t('settings.rescan') }}
     </button>
+    <label>
+      {{ t('settings.currency') }}
+      <select
+        :value="state.settings.currency"
+        @change="changeCurrency"
+      >
+        <option
+          v-for="{ code, name } in currencies"
+          :key="code"
+          :value="code"
+        >{{ name }}</option>
+      </select>
+    </label>
     <ForgetWallet
       :id="id"
       @forgotten="router.push('/')"

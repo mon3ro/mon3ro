@@ -6,11 +6,12 @@ import BaseIcon from './BaseIcon.vue';
 import BottomSheet from './BottomSheet.vue';
 import CopyButton from './CopyButton.vue';
 import XmrAmount from './XmrAmount.vue';
-import { formatNumber } from '../lib/amount.js';
 
 defineProps({
   /** @type {import('vue').PropType<import('../lib/history.js').HistoryItem[]>} */
   items: { type: Array, required: true },
+  /** @type {import('vue').PropType<import('../lib/amount.js').Rate | null>} */
+  rate: { type: Object, default: null },
 });
 
 const { t, d } = useI18n();
@@ -71,11 +72,12 @@ function formatDate(time) {
         >
           <BaseIcon :name="item.direction === 'in' ? 'receive' : 'send'" />
         </span>
-        <!-- TODO: fiat. -->
         <XmrAmount
           v-if="item.amount !== null"
           class="net"
           :atomic="signedAmount(item)"
+          :rate="rate"
+          fiat
           signed
         />
         <span
@@ -98,10 +100,11 @@ function formatDate(time) {
   <BottomSheet ref="sheet">
     <template v-if="details">
       <h2>{{ details.direction === 'in' ? t('history.received') : t('history.sent') }}</h2>
-      <!-- TODO: fiat for this amount. -->
       <XmrAmount
         v-if="details.amount !== null"
         :atomic="signedAmount(details)"
+        :rate="rate"
+        fiat
         signed
         exact
         display
@@ -115,7 +118,7 @@ function formatDate(time) {
           {{ t('history.pending') }}
         </dd>
         <dd v-else>
-          {{ t('history.confirmed', { height: formatNumber(details.height) }) }}
+          {{ t('history.confirmed', { height: details.height }) }}
         </dd>
         <template v-if="details.time !== null">
           <dt>{{ t('history.date') }}</dt>

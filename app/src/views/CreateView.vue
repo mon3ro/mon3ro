@@ -22,6 +22,7 @@ const mnemonic = generateMnemonic();
 const words = mnemonic.split(' ');
 /** @type {import('../lib/keys.js').WalletSecret | null} */
 let secret = null;
+let height = 0;
 let saved = false;
 const confirm = randomIndexes(words.length, CONFIRM_WORDS);
 const confirmed = ref(false);
@@ -37,7 +38,7 @@ function randomIndexes(length, count) {
 }
 
 // The height comes before the words: the wallet is complete before the user writes it down.
-// The next block is the first one that can pay the new wallet, so the secret gets its height.
+// The next block is the first one that can pay the new wallet, so the wallet gets its height.
 async function start() {
   busy.value = true;
   error.value = '';
@@ -46,8 +47,8 @@ async function start() {
       type: 'bip39',
       mnemonic,
       path: DEFAULT_PATH,
-      height: await nextBlockHeight(),
     };
+    height = await nextBlockHeight();
     step.value = 'backup';
   } catch {
     error.value = t('error.network');
@@ -62,7 +63,10 @@ async function finish() {
   error.value = '';
   try {
     if (!saved) {
-      await create(secret);
+      await create(secret, {
+        currency: 'USD',
+        height,
+      });
       saved = true;
     }
     await signIn(secret, { isNew: true });

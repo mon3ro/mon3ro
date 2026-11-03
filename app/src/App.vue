@@ -48,7 +48,7 @@ init().then(() => {
       v-else-if="storage === 'error'"
       tone="error"
     >
-      <p>{{ t('storage.error') }}</p>
+      <p>{{ t('storage.errors.open') }}</p>
     </NoticeCard>
     <progress v-else />
   </main>

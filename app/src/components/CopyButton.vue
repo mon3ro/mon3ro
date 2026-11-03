@@ -25,6 +25,6 @@ async function copy() {
     @click="copy"
   >
     <BaseIcon :name="copied ? 'check' : 'copy'" />
-    {{ t('address.copy') }}
+    {{ t('common.copy') }}
   </button>
 </template>

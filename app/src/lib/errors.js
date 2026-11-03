@@ -41,7 +41,7 @@ export function errorKey(error, fallback = 'error.network') {
     return `send.errors.${error.code}`;
   }
   if (error instanceof StorageError) {
-    return 'storage.failed';
+    return 'storage.errors.access';
   }
   return fallback;
 }

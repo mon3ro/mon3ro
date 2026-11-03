@@ -1,5 +1,5 @@
-export const MIN_SERVICE_FEE = 0n;
-export const MAX_SERVICE_FEE = 100_000_000_000n;
+export const MIN_SERVICE_FEE = 1_000_000_000n;
+export const MAX_SERVICE_FEE = 200_000_000_000n;
 
 /**
  * @typedef {object} Limits

@@ -132,7 +132,7 @@ async function finish() {
         :disabled="!confirmed || busy"
         @click="finish"
       >
-        {{ t('confirm.continue') }}
+        {{ t('backup.continue') }}
       </button>
     </template>
   </div>

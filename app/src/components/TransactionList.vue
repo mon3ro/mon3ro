@@ -83,7 +83,7 @@ function formatDate(time) {
         <span
           v-else
           class="net"
-        >{{ t('history.unknownAmount') }}</span>
+        >{{ t('summary.hiddenAmount') }}</span>
         <span class="meta">
           <span
             v-if="item.height === null"
@@ -110,7 +110,7 @@ function formatDate(time) {
         display
       />
       <p v-else>
-        {{ t('history.unknownAmount') }}
+        {{ t('summary.hiddenAmount') }}
       </p>
       <dl class="summary">
         <dt>{{ t('history.status') }}</dt>
@@ -139,8 +139,8 @@ function formatDate(time) {
               />
             </template>
             <template v-else>
-              <span>{{ t('summary.unknownAddress') }}</span>
-              <span>{{ t('history.unknownAmount') }}</span>
+              <span>{{ t('summary.stealthAddress') }}</span>
+              <span>{{ t('summary.hiddenAmount') }}</span>
             </template>
           </dd>
         </template>
@@ -163,7 +163,7 @@ function formatDate(time) {
         type="button"
         @click="sheet.close()"
       >
-        {{ t('history.close') }}
+        {{ t('common.close') }}
       </button>
     </template>
   </BottomSheet>

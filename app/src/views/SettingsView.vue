@@ -35,7 +35,7 @@ async function start() {
     await rescan(Number(height.value.trim()));
     result.value = state.approvalNeeded
       ? t('server.approval')
-      : t('settings.rescanDone', { height: state.snapshot.startHeight });
+      : t('settings.scanStatus', { height: state.snapshot.startHeight });
   } catch (err) {
     error.value = t(errorKey(err));
   }
@@ -59,7 +59,7 @@ async function changeCurrency(event) {
     @submit.prevent="start"
   >
     <label>
-      {{ t('restore.height') }}
+      {{ t('settings.height') }}
       <input
         v-model="height"
         inputmode="numeric"
@@ -69,7 +69,7 @@ async function changeCurrency(event) {
       <small
         class="message"
         :class="{ error: !heightValid }"
-      >{{ heightValid ? t('settings.heightHint') : t('restore.heightError') }}</small>
+      >{{ heightValid ? t('settings.heightHint') : t('settings.errors.height') }}</small>
     </label>
     <NoticeCard
       v-if="result"

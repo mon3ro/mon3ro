@@ -35,9 +35,9 @@ const saved = shallowRef(null);
 const mnemonicError = computed(() => {
   const words = normalizeMnemonic(mnemonic.value);
   if (words && !WORD_COUNTS.includes(words.split(' ').length)) {
-    return t('restore.mnemonicError');
+    return t('restore.errors.wordCount');
   }
-  return invalid.value ? t('restore.mnemonicInvalid') : '';
+  return invalid.value ? t('restore.errors.phrase') : '';
 });
 const heightValid = computed(() => isHeight(height.value));
 // The field is empty until the default height comes from the server: this is not an error.
@@ -121,7 +121,7 @@ async function restore() {
       <small
         class="message"
         :class="{ error: heightError }"
-      >{{ heightError ? t('restore.heightError') : t('restore.heightHint') }}</small>
+      >{{ heightError ? t('restore.errors.height') : t('restore.heightHint') }}</small>
     </label>
     <NoticeCard
       v-if="error"
@@ -134,7 +134,7 @@ async function restore() {
       class="primary"
       :disabled="busy"
     >
-      {{ t('start.restore') }}
+      {{ t('restore.submit') }}
     </button>
   </form>
 </template>

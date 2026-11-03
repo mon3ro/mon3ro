@@ -2,6 +2,10 @@
   "home": {
     "title": "mon3ro"
   },
+  "common": {
+    "copy": "Copy",
+    "close": "Close"
+  },
   "nav": {
     "back": "Back"
   },
@@ -10,10 +14,10 @@
     "offline": "Offline"
   },
   "start": {
-    "create": "Create a wallet",
-    "restore": "Restore",
+    "create": "Create wallet",
+    "restore": "Restore wallet",
     "unlock": "Unlock",
-    "unlockText": "A wallet is saved on this device. Unlock it with your passkey."
+    "unlockText": "Unlock the wallet with your passkey."
   },
   "notice": {
     "important": "Important",
@@ -26,29 +30,29 @@
     "ok": "Got it"
   },
   "backup": {
-    "warning": "Write these words down on paper. Without them you cannot restore this wallet.",
-    "done": "I wrote it down"
-  },
-  "confirm": {
-    "continue": "Continue",
-    "text": "This is the exact amount, including the fee. You cannot cancel a payment after it is sent."
+    "warning": "Write these words down on paper, in order, and keep them private. Without them you cannot restore this wallet.",
+    "done": "I've written them down",
+    "continue": "Continue"
   },
   "restore": {
     "mnemonic": "Recovery phrase",
     "height": "Restore height",
     "heightHint": "The scan starts at this block. Default: one week ago.",
-    "mnemonicError": "A recovery phrase has 12, 15, 18, 21 or 24 words.",
-    "heightError": "Enter a block number in digits.",
-    "title": "Restore",
-    "mnemonicInvalid": "These words are not a valid recovery phrase. Check them."
+    "title": "Restore wallet",
+    "submit": "Restore",
+    "errors": {
+      "wordCount": "Enter a recovery phrase with 12, 15, 18, 21, or 24 words.",
+      "phrase": "Invalid recovery phrase. Check the words and their order.",
+      "height": "Enter a block number."
+    }
   },
   "server": {
-    "approval": "The scan server waits for its administrator. The balance and the history can be incomplete."
+    "approval": "The scan server has not approved this wallet yet. Your balance and history may be incomplete."
   },
   "wallet": {
     "balance": "Balance",
     "locked": "Locked:",
-    "scan": "Scanned {scanned} of {height} blocks",
+    "scan": "Scanned to block {scanned} of {height}",
     "send": "Send",
     "receive": "Receive",
     "refresh": "Refresh",
@@ -56,14 +60,11 @@
   },
   "history": {
     "pending": "Pending",
-    "paymentId": "Payment ID",
     "sent": "Sent",
     "received": "Received",
     "status": "Status",
     "confirmed": "Confirmed in block {height}",
     "date": "Date",
-    "unknownAmount": "Unknown amount",
-    "close": "Close",
     "empty": "No transactions yet."
   },
   "receive": {
@@ -74,19 +75,19 @@
   "send": {
     "address": "Recipient address",
     "paste": "Paste",
-    "scan": "Scan QR code",
     "amount": "Amount",
     "next": "Next",
     "send": "Send",
-    "badAddress": "This is not a Monero address. Check it and try again.",
     "title": "Send",
     "errors": {
-      "funds": "The amount is more than your balance.",
-      "inputs": "This amount needs too many small outputs. Send less.",
+      "funds": "Not enough unlocked funds for the amount and fee.",
+      "inputs": "Too many inputs for one transaction. Try a smaller amount.",
       "rings": "The server did not give enough outputs for the rings. Try again.",
-      "build": "The wallet could not build the transaction. Try again."
+      "build": "Could not create the transaction. Try again.",
+      "address": "Invalid Monero address."
     },
-    "maxPartial": "Max sends the largest outputs that fit in one transaction. The rest stays in the wallet."
+    "maxPartial": "Only part of your available balance fits in one transaction. The rest stays in your wallet.",
+    "confirm": "The total includes the fee. Sent transactions cannot be canceled."
   },
   "summary": {
     "to": "To",
@@ -95,13 +96,14 @@
     "total": "Total",
     "inputs": "Inputs",
     "txid": "Transaction ID",
-    "unknownAddress": "Unknown address"
+    "stealthAddress": "Stealth address",
+    "hiddenAmount": "Hidden amount"
   },
   "result": {
     "sentTitle": "Sent",
-    "sent": "The network accepted the payment.",
-    "rejected": "The network rejected the payment: {reason}. Your funds did not move.",
-    "noResponse": "No response from the network. Refresh the wallet to see if the payment went through. Do not send it again before you check."
+    "sent": "Transaction submitted. Waiting for confirmation.",
+    "rejected": "The network rejected the transaction: {reason}. Your funds were not sent.",
+    "noResponse": "Transaction status unknown. Refresh your wallet and check the transaction before sending again."
   },
   "currencies": {
     "ARS": "Argentine peso",
@@ -125,24 +127,25 @@
   "settings": {
     "currency": "Fiat currency",
     "rescan": "Rescan",
-    "path": "Derivation path",
-    "pathHint": "A change opens a different wallet.",
     "title": "Settings",
-    "rescanDone": "The server scans the wallet from block {height}.",
-    "heightHint": "Only a lower block starts a new scan."
+    "heightHint": "Only a lower block starts a new scan.",
+    "height": "Restore height",
+    "scanStatus": "The server scans the wallet from block {height}.",
+    "errors": {
+      "height": "Enter a block number."
+    }
   },
   "sign": {
     "title": "Signing",
-    "text": "Signing the transaction. Keep this tab open."
+    "text": "Keep this tab open until signing is complete."
   },
   "amount": {
     "noRate": "Rate unavailable",
-    "invalid": "Enter a number.",
+    "invalid": "Enter a valid amount.",
     "switch": "Switch currency",
     "max": "Max"
   },
   "address": {
-    "copy": "Copy",
     "qrPlaceholder": "QR code"
   },
   "mnemonic": {
@@ -150,34 +153,34 @@
   },
   "fee": {
     "label": "Fee",
-    "levels": [
-      "Low",
-      "Normal",
-      "Fast",
-      "Fastest"
-    ]
+    "slow": "Slow",
+    "normal": "Normal",
+    "fast": "Fast",
+    "fastest": "Fastest"
   },
   "error": {
     "network": "The server did not answer. Try again."
   },
   "storage": {
-    "error": "The browser does not let the wallet keep data on this device. Allow this site to keep data in the browser settings, or use a different browser.",
-    "failed": "The wallet data on this device cannot be read or saved. Reload the page and try again."
+    "errors": {
+      "open": "The browser does not let this site keep data on the device. Allow it in the browser settings, or use a different browser.",
+      "access": "The wallet data on this device cannot be read or saved. Reload the page and try again."
+    }
   },
   "passkey": {
-    "unsupported": "This browser or device cannot keep the wallet: it needs a passkey with the PRF extension. Use a different browser or device.",
-    "cancelled": "The passkey was cancelled or is not on this device. Try again."
+    "unsupported": "This browser or device does not support passkeys with the PRF extension. Use a different browser or device.",
+    "cancelled": "Passkey verification was canceled or failed. Try again."
   },
   "forget": {
-    "button": "Forget the wallet on this device",
-    "title": "Forget the wallet",
-    "warning": "The wallet and its passkey are removed from this device, with the recipients and amounts of the payments sent from it. The funds stay: you can restore the wallet only with its recovery phrase.",
+    "button": "Forget wallet on this device",
+    "title": "Forget wallet",
+    "warning": "This removes the wallet and its settings from this device. Your funds stay on the network. You need your recovery phrase to restore the wallet.",
     "confirm": "Forget",
     "cancel": "Cancel"
   },
   "sync": {
     "unlock": "Unlock",
     "notSynced": "Not synced",
-    "notice": "New funds were received. The balance and the history do not include them yet."
+    "notice": "New funds received. Unlock to update your balance and transaction history."
   }
 }

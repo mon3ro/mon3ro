@@ -289,7 +289,7 @@ function sign() {
           :max="daemonHeight - 3_512_960"
         />
         <small>
-          Scanned {{ scanned + 1 }} of {{ daemonHeight }} blocks
+          Scanned to block {{ scanned }} of {{ daemonHeight }}
         </small>
       </div>
       <div class="row">

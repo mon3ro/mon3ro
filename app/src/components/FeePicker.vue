@@ -11,6 +11,8 @@ defineProps({
 });
 const priority = defineModel({ type: Number, default: 1 });
 
+const LEVELS = ['slow', 'normal', 'fast', 'fastest'];
+
 const { t } = useI18n();
 </script>
 
@@ -27,7 +29,7 @@ const { t } = useI18n();
         type="radio"
         :value="i"
       >
-      <span>{{ t(`fee.levels.${i}`) }}</span>
+      <span>{{ t(`fee.${LEVELS[i]}`) }}</span>
       <XmrAmount
         class="fee"
         :atomic="fee"

@@ -51,7 +51,7 @@ const recipient = computed(() => {
 const recipients = computed(() => built.value?.parsed.outputs.filter((output) => (
   output.type === 'recipient' || output.type === 'unknown'
 )) ?? []);
-const addressError = computed(() => (text.value.trim() && !recipient.value ? t('send.badAddress') : ''));
+const addressError = computed(() => (text.value.trim() && !recipient.value ? t('send.errors.address') : ''));
 
 const sweeps = computed(() => state.snapshot && recipient.value && preview(recipient.value, null));
 const previews = computed(() => {
@@ -196,8 +196,8 @@ function closeResult() {
               />
             </template>
             <template v-else>
-              <span>{{ t('summary.unknownAddress') }}</span>
-              <span>{{ t('history.unknownAmount') }}</span>
+              <span>{{ t('summary.stealthAddress') }}</span>
+              <span>{{ t('summary.hiddenAmount') }}</span>
             </template>
           </dd>
         </template>
@@ -233,7 +233,7 @@ function closeResult() {
         <dt>{{ t('summary.txid') }}</dt>
         <dd><code>{{ built.txid }}</code></dd>
       </dl>
-      <p>{{ t('confirm.text') }}</p>
+      <p>{{ t('send.confirm') }}</p>
       <button
         type="button"
         class="primary"
@@ -293,7 +293,7 @@ function closeResult() {
         class="primary"
         @click="closeResult"
       >
-        {{ t('history.close') }}
+        {{ t('common.close') }}
       </button>
     </BottomSheet>
   </div>

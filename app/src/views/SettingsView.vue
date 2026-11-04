@@ -1,6 +1,5 @@
 <script setup>
 import { useI18n } from 'vue-i18n';
-import { useRouter } from 'vue-router';
 import { computed, ref } from 'vue';
 
 import { CURRENCIES } from '../lib/clients/price.js';
@@ -16,7 +15,6 @@ import {
 } from '../lib/session.js';
 
 const { t, locale } = useI18n();
-const router = useRouter();
 const { id } = current.value;
 const version = import.meta.env.APP_VERSION;
 
@@ -55,7 +53,6 @@ async function changeCurrency(event) {
 
 <template>
   <form
-    v-if="state.settings"
     class="settings"
     @submit.prevent="start"
   >
@@ -93,7 +90,7 @@ async function changeCurrency(event) {
     <label>
       {{ t('settings.currency') }}
       <select
-        :value="state.settings.currency"
+        :value="state.settings?.currency"
         @change="changeCurrency"
       >
         <option
@@ -103,10 +100,7 @@ async function changeCurrency(event) {
         >{{ name }}</option>
       </select>
     </label>
-    <ForgetWallet
-      :id="id"
-      @forgotten="router.push('/')"
-    />
+    <ForgetWallet :id="id" />
     <small>{{ version }}</small>
   </form>
 </template>

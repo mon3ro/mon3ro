@@ -13,11 +13,7 @@ import * as price from './clients/price.js';
 import * as send from './send.js';
 import * as vault from './vault.js';
 import { Wallet } from './wallet.js';
-import {
-  keysFromSecret,
-  settingsKey,
-  walletId,
-} from './keys.js';
+import { keysFromSecret, settingsKey } from './keys.js';
 
 /**
  * @typedef {import('./wallet.js').State & {
@@ -48,6 +44,9 @@ function emptyState() {
 async function fullKeys(id) {
   return keysFromSecret(await vault.readSecret(id));
 }
+
+/** @type {import('vue').ShallowRef<string[]>} - of the saved wallets */
+export const ids = shallowRef([]);
 
 /** @type {import('vue').ShallowRef<Wallet | null>} - null until the sign-in */
 export const current = shallowRef(null);
@@ -83,26 +82,47 @@ async function updateRate() {
   }
 }
 
+/** @returns {Promise<void>} */
+export async function init() {
+  await vault.init();
+  ids.value = await vault.list();
+}
+
 /**
  * The first load has the full keys: it gets all key images, so the wallet does not ask for the passkey
- * again. A failure of the network fails the sign-in.
+ * again. A failure of the network does not stop the sign-in: the state shows the error.
+ * @param {string} id
  * @param {import('./keys.js').WalletSecret} secret
+ * @param {import('./vault.js').Settings} settings
  * @param {object} options
  * @param {boolean} options.isNew - created here, not restored: only the admin of the server sees it
  * @returns {Promise<void>}
  */
-export async function signIn(secret, { isNew }) {
-  const id = await walletId(secret);
+async function signIn(id, secret, settings, { isNew }) {
   const key = await settingsKey(secret);
-  const saved = await vault.readSettings(id, key);
   const keys = await keysFromSecret(secret);
-  const wallet = new Wallet(id, keys, saved.height, isNew);
-  await wallet.sync(keys);
+  const wallet = new Wallet(id, keys, settings.height, isNew);
+  await wallet.sync(keys).catch(() => undefined);
   current.value = wallet;
   currentSettingsKey = key;
-  state.settings = saved;
+  state.settings = settings;
   show(wallet);
   updateRate();
+}
+
+/**
+ * Asks for a new passkey.
+ * @param {import('./keys.js').WalletSecret} secret
+ * @param {number} height - the block where the scan of the wallet starts
+ * @param {object} options
+ * @param {boolean} options.isNew - created here, not restored: only the admin of the server sees it
+ * @returns {Promise<void>}
+ */
+export async function create(secret, height, { isNew }) {
+  const settings = { currency: 'USD', height };
+  const id = await vault.create(secret, settings);
+  ids.value = [...ids.value, id].sort();
+  await signIn(id, secret, settings, { isNew });
 }
 
 /**
@@ -111,10 +131,18 @@ export async function signIn(secret, { isNew }) {
  * @returns {Promise<void>}
  */
 export async function signInSaved(id) {
-  await signIn(await vault.readSecret(id), { isNew: false });
+  const secret = await vault.readSecret(id);
+  const settings = await vault.readSettings(id, await settingsKey(secret));
+  await signIn(id, secret, settings, { isNew: false });
 }
 
-export function signOut() {
+/**
+ * @param {string} id
+ * @returns {Promise<void>}
+ */
+export async function forget(id) {
+  await vault.remove(id);
+  ids.value = ids.value.filter((item) => item !== id);
   rateController.abort();
   current.value = null;
   currentSettingsKey = null;

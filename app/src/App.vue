@@ -5,7 +5,7 @@ import { useRoute, useRouter } from 'vue-router';
 
 import BaseIcon from './components/BaseIcon.vue';
 import NoticeCard from './components/NoticeCard.vue';
-import { init } from './lib/vault.js';
+import { init } from './lib/session.js';
 
 const { t } = useI18n();
 const route = useRoute();

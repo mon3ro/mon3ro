@@ -5,13 +5,11 @@ import {
   computed,
   onMounted,
   ref,
-  shallowRef,
 } from 'vue';
 
 import NoticeCard from '../components/NoticeCard.vue';
-import { create } from '../lib/vault.js';
+import { create } from '../lib/session.js';
 import { errorKey } from '../lib/errors.js';
-import { signIn } from '../lib/session.js';
 import {
   DEFAULT_PATH,
   isValidMnemonic,
@@ -29,8 +27,6 @@ const height = ref('');
 const invalid = ref(false);
 const busy = ref(false);
 const error = ref('');
-/** @type {import('vue').ShallowRef<import('../lib/keys.js').WalletSecret | null>} */
-const saved = shallowRef(null);
 
 const mnemonicError = computed(() => {
   const words = normalizeMnemonic(mnemonic.value);
@@ -64,24 +60,15 @@ function secretFromForm() {
   };
 }
 
-// The wallet is saved first: it stays on the device when the server does not answer. After the save
-// the form does not change, and a retry only signs in, so it does not make a second passkey.
 async function restore() {
-  const secret = saved.value ?? secretFromForm();
+  const secret = secretFromForm();
   if (!secret) {
     return;
   }
   busy.value = true;
   error.value = '';
   try {
-    if (!saved.value) {
-      await create(secret, {
-        currency: 'USD',
-        height: Number(height.value.trim()),
-      });
-      saved.value = secret;
-    }
-    await signIn(secret, { isNew: false });
+    await create(secret, Number(height.value.trim()), { isNew: false });
     router.push('/wallet');
   } catch (err) {
     error.value = t(errorKey(err));
@@ -103,7 +90,6 @@ async function restore() {
         autocomplete="off"
         autocapitalize="none"
         spellcheck="false"
-        :readonly="Boolean(saved)"
         :aria-invalid="Boolean(mnemonicError)"
         @input="invalid = false"
       />
@@ -115,7 +101,6 @@ async function restore() {
         v-model="height"
         inputmode="numeric"
         autocomplete="off"
-        :readonly="Boolean(saved)"
         :aria-invalid="heightError"
       >
       <small

@@ -5,10 +5,9 @@ import { useRouter } from 'vue-router';
 
 import MnemonicPhrase from '../components/MnemonicPhrase.vue';
 import NoticeCard from '../components/NoticeCard.vue';
-import { create } from '../lib/vault.js';
+import { create } from '../lib/session.js';
 import { errorKey } from '../lib/errors.js';
 import { nextBlockHeight } from '../lib/wallet.js';
-import { signIn } from '../lib/session.js';
 import { DEFAULT_PATH, generateMnemonic } from '../lib/keys.js';
 
 const CONFIRM_WORDS = 3;
@@ -23,7 +22,6 @@ const words = mnemonic.split(' ');
 /** @type {import('../lib/keys.js').WalletSecret | null} */
 let secret = null;
 let height = 0;
-let saved = false;
 const confirm = randomIndexes(words.length, CONFIRM_WORDS);
 const confirmed = ref(false);
 const busy = ref(false);
@@ -56,20 +54,11 @@ async function start() {
   busy.value = false;
 }
 
-// The wallet is saved first: it stays on the device when the server does not answer. A retry only
-// signs in, so it does not make a second passkey.
 async function finish() {
   busy.value = true;
   error.value = '';
   try {
-    if (!saved) {
-      await create(secret, {
-        currency: 'USD',
-        height,
-      });
-      saved = true;
-    }
-    await signIn(secret, { isNew: true });
+    await create(secret, height, { isNew: true });
     router.push('/wallet');
   } catch (err) {
     error.value = t(errorKey(err));

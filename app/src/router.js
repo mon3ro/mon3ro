@@ -1,3 +1,4 @@
+import { watch } from 'vue';
 import { createRouter, createWebHistory } from 'vue-router';
 
 import CreateView from './views/CreateView.vue';
@@ -74,4 +75,10 @@ router.beforeEach((to) => {
     return '/wallet';
   }
   return true;
+});
+
+watch(current, (wallet) => {
+  if (!wallet) {
+    router.replace('/');
+  }
 });

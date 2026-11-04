@@ -1,14 +1,17 @@
 <script setup>
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
-import { onMounted, ref } from 'vue';
+import {
+  computed,
+  onMounted,
+  ref,
+} from 'vue';
 
 import ForgetWallet from '../components/ForgetWallet.vue';
 import NoticeCard from '../components/NoticeCard.vue';
 import { errorKey } from '../lib/errors.js';
 import { isSupported } from '../lib/passkey.js';
-import { list } from '../lib/vault.js';
-import { signInSaved } from '../lib/session.js';
+import { ids, signInSaved } from '../lib/session.js';
 
 const { t } = useI18n();
 const router = useRouter();
@@ -17,12 +20,11 @@ const dev = import.meta.env.DEV;
 const ready = ref(false);
 const supported = ref(true);
 // One wallet for now: the start opens the first saved one.
-const id = ref(/** @type {string | undefined} */ (undefined));
+const id = computed(() => ids.value[0]);
 const busy = ref(false);
 const error = ref('');
 
 onMounted(async () => {
-  [id.value] = await list();
   supported.value = await isSupported();
   ready.value = true;
 });
@@ -61,10 +63,7 @@ async function unlock() {
       >
         {{ t('start.unlock') }}
       </button>
-      <ForgetWallet
-        :id="id"
-        @forgotten="id = undefined"
-      />
+      <ForgetWallet :id="id" />
     </template>
     <NoticeCard
       v-else-if="!supported"

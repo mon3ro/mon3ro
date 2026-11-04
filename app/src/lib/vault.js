@@ -145,7 +145,7 @@ async function unlock(id) {
  * Makes a passkey and saves the secret under it.
  * @param {import('./keys.js').WalletSecret} secret
  * @param {Settings} settings
- * @returns {Promise<void>}
+ * @returns {Promise<string>} the id
  */
 export async function create(secret, settings) {
   const prfSalt = randomBytes(32);
@@ -176,6 +176,7 @@ export async function create(secret, settings) {
   // Without this the browser can delete the data when the disk is full. The browser decides, and
   // Firefox asks the user.
   navigator.storage.persist();
+  return id;
 }
 
 /**

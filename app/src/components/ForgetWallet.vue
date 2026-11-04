@@ -5,27 +5,23 @@ import { useI18n } from 'vue-i18n';
 import BottomSheet from './BottomSheet.vue';
 import NoticeCard from './NoticeCard.vue';
 import { errorKey } from '../lib/errors.js';
-import { remove } from '../lib/vault.js';
-import { signOut } from '../lib/session.js';
+import { forget } from '../lib/session.js';
 
 const props = defineProps({
   id: { type: String, required: true },
 });
-const emit = defineEmits(['forgotten']);
 
 const { t } = useI18n();
 const sheet = ref(null);
 const busy = ref(false);
 const error = ref('');
 
-async function forget() {
+async function confirm() {
   busy.value = true;
   error.value = '';
   try {
-    await remove(props.id);
-    signOut();
-    sheet.value.close();
-    emit('forgotten');
+    await forget(props.id);
+    sheet.value?.close();
   } catch (err) {
     error.value = t(errorKey(err));
   }
@@ -55,7 +51,7 @@ async function forget() {
       type="button"
       class="primary"
       :disabled="busy"
-      @click="forget"
+      @click="confirm"
     >
       {{ t('forget.confirm') }}
     </button>

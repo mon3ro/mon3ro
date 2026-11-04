@@ -116,6 +116,11 @@
       opacity: 1;
       cursor: not-allowed;
     }
+
+    /* The button keeps its look: a short block must not make it flash. */
+    &[aria-disabled="true"] {
+      cursor: not-allowed;
+    }
   }
 
   label {

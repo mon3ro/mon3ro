@@ -40,6 +40,28 @@ onUnmounted(() => {
 
 <template>
   <div class="wallet">
+    <Teleport to="#bar-actions">
+      <button
+        type="button"
+        class="icon"
+        :aria-label="t('wallet.refresh')"
+        :aria-disabled="state.loading"
+        @click="refresh"
+      >
+        <BaseIcon
+          name="refresh"
+          :class="{ spin: state.loading }"
+        />
+      </button>
+      <button
+        type="button"
+        class="icon"
+        :aria-label="t('wallet.settings')"
+        @click="router.push('/settings')"
+      >
+        <BaseIcon name="gear" />
+      </button>
+    </Teleport>
     <NoticeCard
       v-if="state.approvalNeeded"
       tone="warn"
@@ -89,19 +111,6 @@ onUnmounted(() => {
       >
         <BaseIcon name="receive" />{{ t('wallet.receive') }}
       </button>
-      <button
-        type="button"
-        :disabled="state.loading"
-        @click="refresh"
-      >
-        {{ t('wallet.refresh') }}
-      </button>
-      <button
-        type="button"
-        @click="router.push('/settings')"
-      >
-        {{ t('wallet.settings') }}
-      </button>
     </div>
     <TransactionList
       v-if="state.snapshot"
@@ -132,5 +141,17 @@ onUnmounted(() => {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .spin {
+    animation: spin 1s linear infinite;
+  }
+}
+
+@keyframes spin {
+  to {
+    rotate: 1turn;
+  }
 }
 </style>

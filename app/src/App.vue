@@ -4,7 +4,6 @@ import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 
 import BaseIcon from './components/BaseIcon.vue';
-import ConnectionStatus from './components/ConnectionStatus.vue';
 import NoticeCard from './components/NoticeCard.vue';
 import { init } from './lib/vault.js';
 
@@ -39,7 +38,10 @@ init().then(() => {
       <h1 v-if="route.meta.title">
         {{ t(route.meta.title) }}
       </h1>
-      <ConnectionStatus class="status" />
+      <div
+        id="bar-actions"
+        class="actions"
+      />
     </div>
   </header>
   <main>
@@ -79,7 +81,9 @@ init().then(() => {
     line-height: 1;
   }
 
-  & .status {
+  & .actions {
+    display: flex;
+    gap: var(--space-2);
     margin-inline-start: auto;
   }
 }

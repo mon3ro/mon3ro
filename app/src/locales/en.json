@@ -9,10 +9,6 @@
   "nav": {
     "back": "Back"
   },
-  "status": {
-    "online": "Online",
-    "offline": "Offline"
-  },
   "start": {
     "create": "Create wallet",
     "restore": "Restore wallet",

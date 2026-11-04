@@ -68,14 +68,17 @@ const LOOKAHEAD = { maj_i: 1, min_i: 2 };
  * @property {number} chainHeight - the last block of LWS
  */
 
+// LWS does not scan the genesis block.
+const MIN_HEIGHT = 1;
+
 /**
- * A height of the wallet is the first block that LWS scans. LWS does not scan the block of from_height,
- * it starts at the next block.
+ * The height of a wallet is the first block of its scan, as the restore height of wallet2. LWS keeps the
+ * block before it (from_height, start_height).
  * @param {number} height
  * @returns {number}
  */
 function fromHeight(height) {
-  return Math.max(0, height - 1);
+  return height - 1;
 }
 
 /**
@@ -89,7 +92,7 @@ export async function nextBlockHeight() {
 
 /** @returns {Promise<number>} one week before the next block, at the target 120 seconds per block */
 export async function defaultRestoreHeight() {
-  return Math.max(0, await nextBlockHeight() - 5040);
+  return Math.max(MIN_HEIGHT, await nextBlockHeight() - 5040);
 }
 
 /**
@@ -97,7 +100,7 @@ export async function defaultRestoreHeight() {
  * @returns {boolean}
  */
 export function isHeight(text) {
-  return /^\d+$/.test(text.trim()) && Number.isSafeInteger(Number(text));
+  return /^\d+$/.test(text.trim()) && Number.isSafeInteger(Number(text)) && Number(text) >= MIN_HEIGHT;
 }
 
 /**

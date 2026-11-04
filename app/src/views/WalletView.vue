@@ -17,10 +17,21 @@ import { refresh, state } from '../lib/session.js';
 
 const { t } = useI18n();
 const router = useRouter();
-const scanText = computed(() => t('wallet.scan', {
-  scanned: state.snapshot.scanned,
-  height: state.snapshot.chainHeight,
-}));
+const scanLeft = computed(() => state.snapshot.chainHeight - state.snapshot.scanned);
+const scanProgress = computed(() => {
+  const {
+    scanned,
+    startHeight,
+    chainHeight,
+  } = state.snapshot;
+  return scanLeft.value > 0 ? (scanned - startHeight + 1) / (chainHeight - startHeight + 1) : 1;
+});
+const scanText = computed(() => {
+  const start = state.snapshot.startHeight;
+  return scanLeft.value > 0
+    ? t('wallet.scanning', { start, left: scanLeft.value }, scanLeft.value)
+    : t('wallet.scanned', { start });
+});
 
 // The data changes while the tab is in the background.
 function onVisibilityChange() {
@@ -90,10 +101,7 @@ onUnmounted(() => {
       <p class="locked">
         {{ t('wallet.locked') }} <XmrAmount :atomic="state.snapshot.locked" />
       </p>
-      <progress
-        :value="state.snapshot.scanned - state.snapshot.startHeight + 1"
-        :max="Math.max(1, state.snapshot.chainHeight - state.snapshot.startHeight + 1)"
-      />
+      <progress :value="scanProgress" />
       <small>{{ scanText }}</small>
     </div>
     <div class="row">

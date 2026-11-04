@@ -39,7 +39,7 @@
     "errors": {
       "wordCount": "Enter a recovery phrase with 12, 15, 18, 21, or 24 words.",
       "phrase": "Invalid recovery phrase. Check the words and their order.",
-      "height": "Enter a block number."
+      "height": "Enter a block height."
     }
   },
   "server": {
@@ -48,7 +48,8 @@
   "wallet": {
     "balance": "Balance",
     "locked": "Locked:",
-    "scan": "Scanned to block {scanned} of {height}",
+    "scanning": "Scanning from block {start}: {left} block left | Scanning from block {start}: {left} blocks left",
+    "scanned": "Scanned from block {start}, up to date",
     "send": "Send",
     "receive": "Receive",
     "refresh": "Refresh",
@@ -128,7 +129,7 @@
     "height": "Restore height",
     "scanStatus": "The server scans the wallet from block {height}.",
     "errors": {
-      "height": "Enter a block number."
+      "height": "Enter a block height."
     }
   },
   "sign": {

@@ -21,7 +21,11 @@
     --font-ui: system-ui, sans-serif;
     --font-mono: ui-monospace, monospace;
     --text-display: clamp(2.5rem, 12cqi, 4rem);
+    /* Smaller than --text-display: 12 decimals of XMR must fit a phone width. */
+    --text-amount: clamp(2rem, 10cqi, 3.5rem);
     --text-title: 1.75rem;
+    /* Fields, code and the phrase. Below 1rem iOS Safari zooms into a field on focus. */
+    --text-field: 1rem;
     --text-body: 0.9375rem;
     --text-fiat: 0.8125rem;
     --text-label: 0.75rem;

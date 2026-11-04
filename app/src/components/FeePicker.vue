@@ -52,9 +52,6 @@ fieldset {
 legend {
   margin-block-end: var(--space-2);
   padding: 0;
-  font: 700 var(--text-label) / 1.2 var(--font-ui);
-  letter-spacing: 0.032em;
-  text-transform: uppercase;
 }
 
 .option {

@@ -68,7 +68,7 @@
     "empty": "No transactions yet."
   },
   "receive": {
-    "primary": "Primary address",
+    "primary": "Primary address 0/0",
     "subaddress": "Subaddress 0/1",
     "title": "Receive"
   },
@@ -146,7 +146,8 @@
     "max": "Max"
   },
   "address": {
-    "qrPlaceholder": "QR code"
+    "previous": "Previous address",
+    "next": "Next address"
   },
   "mnemonic": {
     "word": "Word {n}"

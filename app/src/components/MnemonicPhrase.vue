@@ -62,7 +62,7 @@ ol {
   gap: var(--space-2) var(--space-4);
   margin: 0;
   padding-inline-start: calc(var(--space-6) + 2.5ch);
-  font: 1rem / 1.5 var(--font-mono);
+  font: var(--text-field) / 1.5 var(--font-mono);
 }
 
 li::marker {

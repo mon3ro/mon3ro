@@ -14,6 +14,10 @@ import XmrAmount from '../components/XmrAmount.vue';
 // The words and addresses are the BIP39 test vector "abandon ... about".
 const ADDRESS = '41zKDTC9HEKJC3uwDW8K6mg5XCgczYKph4ZZLMcibQkFXdKWLp1F53UYoWPAwgD7XHeGZPLnQnGZ2dpbPmfS5RmP8Tq5uWn';
 const SUBADDRESS = '85hXRhy1ybwhtaK8nMGwwvYonZPkZBTNXByyw3wT7mMz2cbHpqTjhyCVosSAkUNDY8RXSjGywptAy979ArfdLmyTDUY1aRq';
+const ADDRESSES = [
+  { address: ADDRESS, label: 'Primary address 0/0' },
+  { address: SUBADDRESS, label: 'Subaddress 0/1' },
+];
 const WORDS = [...Array(11).fill('abandon'), 'about'];
 const TXID = '5f3c8e2a9b7d4f1e6a0c3b8d2e7f9a1c4b6d8e0f2a3c5b7d9e1f3a5c7b9d1e3f';
 const FEES = [30_720_000n, 122_880_000n, 614_400_000n, 12_288_000_000n];
@@ -343,14 +347,7 @@ function sign() {
 
     <section>
       <h2>Receive</h2>
-      <AddressCard
-        :address="ADDRESS"
-        label="Primary address"
-      />
-      <AddressCard
-        :address="SUBADDRESS"
-        label="Subaddress 0/1"
-      />
+      <AddressCard :addresses="ADDRESSES" />
     </section>
 
     <section>

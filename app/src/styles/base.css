@@ -59,7 +59,7 @@
   }
 
   code {
-    font-size: 1rem;
+    font-size: var(--text-field);
     word-break: break-all;
   }
 
@@ -70,7 +70,9 @@
 
   button,
   .tag,
-  label {
+  label,
+  legend,
+  .summary dt {
     font: 700 var(--text-label) / 1.2 var(--font-ui);
     letter-spacing: 0.032em;
     text-transform: uppercase;
@@ -133,7 +135,7 @@
     border-radius: var(--radius-field);
     background: var(--paper);
     color: var(--carbon);
-    font: 500 1rem / 1.39 var(--font-ui);
+    font: 500 var(--text-field) / 1.39 var(--font-ui);
     letter-spacing: normal;
     text-transform: none;
 
@@ -276,9 +278,6 @@
     gap: var(--space-1);
 
     & dt {
-      font: 700 var(--text-label) / 1.2 var(--font-ui);
-      letter-spacing: 0.032em;
-      text-transform: uppercase;
       color: var(--muted);
     }
 

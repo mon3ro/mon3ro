@@ -71,10 +71,8 @@ const long = computed(() => props.exact || value.value.length > 12);
     font: 700 condensed var(--text-display) / 1 var(--font-display);
   }
 
-  /* Up to 12 decimals are about 2 times longer than a short amount: a smaller size keeps them on
-     one line in a phone-wide column or sheet. */
   &.long .xmr {
-    font-size: clamp(1.75rem, 9cqi, 3rem);
+    font-size: var(--text-amount);
   }
 }
 </style>

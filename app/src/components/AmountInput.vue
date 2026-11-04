@@ -199,8 +199,7 @@ function fillMax() {
   display: flex;
   gap: var(--space-3);
   align-items: baseline;
-  /* Smaller than --text-display: 12 decimals of XMR must fit a phone width. */
-  font: 700 condensed clamp(2rem, 10cqi, 3.5rem) / 1 var(--font-display);
+  font: 700 condensed var(--text-amount) / 1 var(--font-display);
   font-variant-numeric: tabular-nums;
 
   & input {

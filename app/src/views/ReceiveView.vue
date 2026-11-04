@@ -6,24 +6,13 @@ import { current } from '../lib/session.js';
 
 const { t } = useI18n();
 const { address, subaddress } = current.value;
+
+const addresses = [
+  { address, label: t('receive.primary') },
+  { address: subaddress, label: t('receive.subaddress') },
+];
 </script>
 
 <template>
-  <div class="receive">
-    <AddressCard
-      :address="address"
-      :label="t('receive.primary')"
-    />
-    <AddressCard
-      :address="subaddress"
-      :label="t('receive.subaddress')"
-    />
-  </div>
+  <AddressCard :addresses="addresses" />
 </template>
-
-<style scoped>
-.receive {
-  display: grid;
-  gap: var(--space-4);
-}
-</style>

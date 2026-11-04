@@ -485,6 +485,7 @@ function sign() {
         >
         <small class="message">A change opens a different wallet.</small>
       </label>
+      <small>v0.0.0 (0000000)</small>
     </section>
 
     <BottomSheet ref="detailsSheet">

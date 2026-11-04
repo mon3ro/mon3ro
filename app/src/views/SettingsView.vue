@@ -18,6 +18,7 @@ import {
 const { t, locale } = useI18n();
 const router = useRouter();
 const { id } = current.value;
+const version = import.meta.env.APP_VERSION;
 
 const currencies = computed(() => CURRENCIES
   .map(({ code }) => ({ code, name: t(`currencies.${code}`) }))
@@ -106,6 +107,7 @@ async function changeCurrency(event) {
       :id="id"
       @forgotten="router.push('/')"
     />
+    <small>{{ version }}</small>
   </form>
 </template>
 

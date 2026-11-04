@@ -1,5 +1,8 @@
+import process from 'node:process';
 import vue from '@vitejs/plugin-vue';
 import { defineConfig, loadEnv } from 'vite';
+
+import pkg from './package.json' with { type: 'json' };
 
 const NETWORKS = ['regtest', 'mainnet'];
 
@@ -19,6 +22,12 @@ function checkEnv(env) {
   }
 }
 
+// The commit comes from Vercel; a local build has none.
+function appVersion() {
+  const sha = process.env.VERCEL_GIT_COMMIT_SHA ?? '0000000';
+  return `v${pkg.version} (${sha.slice(0, 7)})`;
+}
+
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   checkEnv(loadEnv(mode, import.meta.dirname, 'VITE_'));
@@ -26,5 +35,6 @@ export default defineConfig(({ mode }) => {
     root: 'app',
     envDir: '..',
     plugins: [vue()],
+    define: { 'import.meta.env.APP_VERSION': JSON.stringify(appVersion()) },
   };
 });

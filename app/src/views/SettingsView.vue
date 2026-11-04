@@ -22,7 +22,7 @@ const currencies = computed(() => CURRENCIES
   .map(({ code }) => ({ code, name: t(`currencies.${code}`) }))
   .sort((a, b) => a.name.localeCompare(b.name, locale.value)));
 
-const height = ref(String(state.snapshot?.startHeight ?? ''));
+const height = ref(String(state.snapshot?.startHeight ?? state.settings.height));
 const heightValid = computed(() => isHeight(height.value));
 const result = ref('');
 const error = ref('');

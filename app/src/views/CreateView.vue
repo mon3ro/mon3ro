@@ -150,10 +150,4 @@ async function finish() {
   display: grid;
   gap: var(--space-4);
 }
-
-.intro {
-  display: grid;
-  gap: var(--space-3);
-  padding-block-end: var(--space-2);
-}
 </style>

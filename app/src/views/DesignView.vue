@@ -11,6 +11,7 @@ import MnemonicPhrase from '../components/MnemonicPhrase.vue';
 import NoticeCard from '../components/NoticeCard.vue';
 import SummaryRecipients from '../components/SummaryRecipients.vue';
 import TransactionList from '../components/TransactionList.vue';
+import WalletSummary from '../components/WalletSummary.vue';
 import XmrAmount from '../components/XmrAmount.vue';
 
 // The words and addresses are the BIP39 test vector "abandon ... about".
@@ -319,36 +320,17 @@ function sign() {
 
     <section>
       <h2>Wallet</h2>
-      <div class="card balance">
-        <span class="tag">Mon3ro Wallet 5f3c8e2a</span>
-        <XmrAmount
-          :atomic="balance"
-          :rate="rate"
-          fiat
-          display
-        />
-        <p class="locked">
-          Locked: <XmrAmount :atomic="120_000_000_000n" />
-        </p>
-        <progress
-          :value="scanned + 1 - 3_512_960"
-          :max="chainHeight - 3_512_960"
-        />
-        <small>
-          Scanning from block 3512960: {{ chainHeight - scanned }} blocks left
-        </small>
-      </div>
-      <div class="row">
-        <button
-          type="button"
-          class="primary"
-        >
-          <BaseIcon name="send" />Send
-        </button>
-        <button type="button">
-          <BaseIcon name="receive" />Receive
-        </button>
-      </div>
+      <WalletSummary
+        name="Mon3ro Wallet 5f3c8e2a"
+        :balance="balance"
+        :locked="120_000_000_000n"
+        :rate="rate"
+        :progress="(scanned + 1 - 3_512_960) / (chainHeight - 3_512_960)"
+        :progress-text="`Scanning from block 3512960: ${chainHeight - scanned} blocks left`"
+      />
+      <h2 class="activity">
+        Activity
+      </h2>
       <TransactionList
         :items="history"
         :rate="rate"
@@ -594,15 +576,8 @@ section {
   }
 }
 
-.balance {
-  --fill: var(--lavender);
-
-  border-radius: var(--radius-hero);
-}
-
-.locked {
-  display: flex;
-  gap: var(--space-2);
+.activity {
+  margin-block-start: var(--space-4);
 }
 
 @media (prefers-reduced-motion: no-preference) {

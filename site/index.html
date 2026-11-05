@@ -6,7 +6,8 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>mon3ro — Monero wallet in your browser</title>
     <meta name="description" content="A non-custodial Monero wallet that runs in your browser. Your spend key stays on your device, locked with your passkey. No account, no KYC." />
-    <link rel="stylesheet" href="./site.css" />
+    <link rel="stylesheet" href="/site.css" />
+    <script type="module" src="/reveal.js"></script>
   </head>
   <body>
     <div class="marquee" aria-hidden="true">
@@ -50,7 +51,7 @@
       </section>
 
       <section class="page">
-        <div class="band band-blue">
+        <div class="band reveal band-blue">
           <!-- An illustration of the wallet screen, built in HTML so it stays sharp at any size. -->
           <div class="device" aria-hidden="true">
             <span class="device-label">Balance</span>
@@ -64,7 +65,7 @@
             <span class="device-row"><span>Sent</span><span>−0.4</span></span>
           </div>
           <div class="band-copy">
-            <span class="tag tag-sunburst">Two steps to send</span>
+            <span class="tag tag-sunburst tag-pop">Two steps to send</span>
             <h2 class="display-md">Simple on the surface</h2>
             <p>
               Ring signatures, stealth addresses and RingCT run underneath. You see a balance, a send
@@ -76,10 +77,10 @@
 
       <section class="strip">
         <div class="page stats">
-          <div class="card fill-sky"><span class="stat">0</span><span class="label">Accounts required</span></div>
-          <div class="card fill-lavender"><span class="stat">12</span><span class="label">Words to restore</span></div>
-          <div class="card fill-sunburst"><span class="stat">1</span><span class="label">Passkey to unlock</span></div>
-          <div class="card fill-mint"><span class="stat">XMR</span><span class="label">One chain, done right</span></div>
+          <div class="card reveal fill-sky"><span class="stat">0</span><span class="label">Accounts required</span></div>
+          <div class="card reveal fill-lavender"><span class="stat">12</span><span class="label">Words to restore</span></div>
+          <div class="card reveal fill-sunburst"><span class="stat">1</span><span class="label">Passkey to unlock</span></div>
+          <div class="card reveal fill-mint"><span class="stat">XMR</span><span class="label">One chain, done right</span></div>
         </div>
       </section>
 
@@ -95,15 +96,15 @@
           </p>
         </div>
         <div class="stack">
-          <div class="card fill-sky">
+          <div class="card reveal fill-sky">
             <h3>Amounts hidden</h3>
             <p>RingCT hides how much moved. A watcher sees that a transaction happened, not what it was worth.</p>
           </div>
-          <div class="card fill-sunburst">
+          <div class="card reveal fill-sunburst">
             <h3>Senders mixed</h3>
             <p>Ring signatures place your input among decoys, so no observer can say which one was spent.</p>
           </div>
-          <div class="card fill-mint">
+          <div class="card reveal fill-mint">
             <h3>Addresses fresh</h3>
             <p>Stealth addresses make a one-time destination for each payment. Your address is never written to the chain.</p>
           </div>
@@ -117,27 +118,27 @@
         <div class="page section">
           <h2 class="display-xl">What's<br />inside</h2>
           <div class="grid">
-            <div class="card feature fill-sky">
+            <div class="card reveal feature lift fill-sky">
               <span class="badge">01</span>
               <div><h3>Self custody</h3><p>Your spend key is made in your browser and never sent anywhere. There is no custodian and no recovery portal.</p></div>
             </div>
-            <div class="card feature fill-sunburst">
+            <div class="card reveal feature lift fill-sunburst">
               <span class="badge">02</span>
               <div><h3>Passkey lock</h3><p>The wallet is encrypted on your device and opens with your passkey: Face ID, Touch ID, Windows Hello or a security key.</p></div>
             </div>
-            <div class="card feature fill-mint">
+            <div class="card reveal feature lift fill-mint">
               <span class="badge">03</span>
               <div><h3>Subaddresses</h3><p>Give a payer a subaddress instead of your primary address to keep incoming payments apart.</p></div>
             </div>
-            <div class="card feature fill-violet">
+            <div class="card reveal feature lift fill-violet">
               <span class="badge">04</span>
               <div><h3>Fast sync</h3><p>A scan server watches the chain for you with your view key. It can see incoming payments but can never spend them.</p></div>
             </div>
-            <div class="card feature fill-lavender">
+            <div class="card reveal feature lift fill-lavender">
               <span class="badge">05</span>
               <div><h3>Your fee</h3><p>Choose how fast a payment confirms and see the fee before you send.</p></div>
             </div>
-            <div class="card feature fill-blue">
+            <div class="card reveal feature lift fill-blue">
               <span class="badge">06</span>
               <div><h3>Nothing to install</h3><p>Open the wallet in a recent Chrome, Safari or Firefox on your phone or computer.</p></div>
             </div>
@@ -148,15 +149,15 @@
       <section class="page section">
         <h2 class="display-xl">Three steps</h2>
         <div class="grid">
-          <div class="card step fill-sky">
+          <div class="card reveal step lift fill-sky">
             <span class="step-number">01</span>
             <div><h3>Create</h3><p>Open the wallet and make a new one. No form, no email, no wait.</p></div>
           </div>
-          <div class="card step fill-sunburst">
+          <div class="card reveal step lift fill-sunburst">
             <span class="step-number">02</span>
             <div><h3>Write it down</h3><p>Copy your twelve-word recovery phrase onto paper and keep it where only you can reach it.</p></div>
           </div>
-          <div class="card step fill-mint">
+          <div class="card reveal step lift fill-mint">
             <span class="step-number">03</span>
             <div><h3>Receive</h3><p>Share your address and your XMR arrives, private from the first block.</p></div>
           </div>
@@ -164,7 +165,7 @@
       </section>
 
       <section class="page compare-section">
-        <table class="compare">
+        <table class="compare reveal">
           <thead>
             <tr><th scope="col">Compared with</th><th scope="col">mon3ro</th><th scope="col">Typical exchange wallet</th></tr>
           </thead>
@@ -226,7 +227,7 @@
       </section>
 
       <section class="page">
-        <div class="band band-violet">
+        <div class="band reveal band-violet">
           <div class="band-copy">
             <h2 class="display-lg">Create a<br />wallet</h2>
             <p class="tagline">No email, no phone number, no identity check. Write down twelve words and the wallet is yours.</p>

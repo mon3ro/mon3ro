@@ -450,44 +450,53 @@ function sign() {
 
     <section>
       <h2>Settings</h2>
-      <label>
-        Restore height
-        <input
-          v-model="restoreHeight"
-          inputmode="numeric"
-          autocomplete="off"
-          :aria-invalid="!heightValid"
+      <section class="card group">
+        <h2>Scanning</h2>
+        <label>
+          Restore height
+          <input
+            v-model="restoreHeight"
+            inputmode="numeric"
+            autocomplete="off"
+            :aria-invalid="!heightValid"
+          >
+          <small
+            class="message"
+            :class="{ error: !heightValid }"
+          >{{ heightValid
+            ? 'Only a lower block starts a new scan.'
+            : 'Enter a block height.' }}</small>
+        </label>
+        <NoticeCard tone="info">
+          <p>The server scans the wallet from block 3512960.</p>
+        </NoticeCard>
+        <button type="button">
+          Rescan
+        </button>
+      </section>
+      <section class="card group">
+        <h2>Display</h2>
+        <label>
+          Fiat currency
+          <select v-model="currency">
+            <option
+              v-for="{ code, name } in CURRENCIES"
+              :key="code"
+              :value="code"
+            >{{ name }}</option>
+          </select>
+        </label>
+      </section>
+      <section class="card group">
+        <h2>This device</h2>
+        <button
+          type="button"
+          @click="forgetOpen = true"
         >
-        <small
-          class="message"
-          :class="{ error: !heightValid }"
-        >{{ heightValid
-          ? 'Only a lower block starts a new scan.'
-          : 'Enter a block height.' }}</small>
-      </label>
-      <NoticeCard tone="info">
-        <p>The server scans the wallet from block 3512960.</p>
-      </NoticeCard>
-      <button type="button">
-        Rescan
-      </button>
-      <label>
-        Fiat currency
-        <select v-model="currency">
-          <option
-            v-for="{ code, name } in CURRENCIES"
-            :key="code"
-            :value="code"
-          >{{ name }}</option>
-        </select>
-      </label>
-      <button
-        type="button"
-        @click="forgetOpen = true"
-      >
-        Forget wallet on this device
-      </button>
-      <small>v0.0.0 (0000000)</small>
+          Forget wallet on this device
+        </button>
+      </section>
+      <small class="version">v0.0.0 (0000000)</small>
     </section>
 
     <BottomSheet v-model:open="forgetOpen">
@@ -586,6 +595,20 @@ section {
 
 .activity {
   margin-block-start: var(--space-4);
+}
+
+/* As on the Settings screen. */
+.group {
+  gap: var(--space-4);
+
+  & label {
+    gap: var(--space-2);
+  }
+}
+
+.version {
+  justify-self: center;
+  font-size: var(--text-fiat);
 }
 
 @media (prefers-reduced-motion: no-preference) {

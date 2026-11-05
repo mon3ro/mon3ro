@@ -56,61 +56,70 @@ async function changeCurrency(event) {
     class="settings"
     @submit.prevent="start"
   >
-    <label>
-      {{ t('settings.height') }}
-      <input
-        v-model="height"
-        inputmode="numeric"
-        autocomplete="off"
-        :aria-invalid="!heightValid"
+    <section class="card group">
+      <h2>{{ t('settings.sections.scan') }}</h2>
+      <label>
+        {{ t('settings.height') }}
+        <input
+          v-model="height"
+          inputmode="numeric"
+          autocomplete="off"
+          :aria-invalid="!heightValid"
+        >
+        <small
+          class="message"
+          :class="{ error: !heightValid }"
+        >{{ heightValid ? t('settings.heightHint') : t('settings.errors.height') }}</small>
+      </label>
+      <NoticeCard
+        v-if="result"
+        tone="info"
       >
-      <small
-        class="message"
-        :class="{ error: !heightValid }"
-      >{{ heightValid ? t('settings.heightHint') : t('settings.errors.height') }}</small>
-    </label>
-    <NoticeCard
-      v-if="result"
-      tone="info"
-    >
-      <p>{{ result }}</p>
-    </NoticeCard>
+        <p>{{ result }}</p>
+      </NoticeCard>
+      <button
+        type="submit"
+        :disabled="!heightValid || state.loading"
+      >
+        {{ t('settings.rescan') }}
+      </button>
+    </section>
     <NoticeCard
       v-if="error"
       tone="error"
     >
       <p>{{ error }}</p>
     </NoticeCard>
-    <button
-      type="submit"
-      :disabled="!heightValid || state.loading"
-    >
-      {{ t('settings.rescan') }}
-    </button>
-    <label>
-      {{ t('settings.currency') }}
-      <select
-        :value="state.settings?.currency"
-        @change="changeCurrency"
+    <section class="card group">
+      <h2>{{ t('settings.sections.display') }}</h2>
+      <label>
+        {{ t('settings.currency') }}
+        <select
+          :value="state.settings?.currency"
+          @change="changeCurrency"
+        >
+          <option
+            v-for="{ code, name } in currencies"
+            :key="code"
+            :value="code"
+          >{{ name }}</option>
+        </select>
+      </label>
+    </section>
+    <section class="card group">
+      <h2>{{ t('settings.sections.device') }}</h2>
+      <button
+        type="button"
+        @click="forgetOpen = true"
       >
-        <option
-          v-for="{ code, name } in currencies"
-          :key="code"
-          :value="code"
-        >{{ name }}</option>
-      </select>
-    </label>
-    <button
-      type="button"
-      @click="forgetOpen = true"
-    >
-      {{ t('forget.button') }}
-    </button>
+        {{ t('forget.button') }}
+      </button>
+    </section>
     <ForgetWallet
       :id="id"
       v-model:open="forgetOpen"
     />
-    <small>{{ version }}</small>
+    <small class="version">{{ version }}</small>
   </form>
 </template>
 
@@ -118,5 +127,19 @@ async function changeCurrency(event) {
 .settings {
   display: grid;
   gap: var(--space-4);
+}
+
+/* Each group of settings is its own outlined card, as the bands of the brand: no dividers. */
+.group {
+  gap: var(--space-4);
+
+  & label {
+    gap: var(--space-2);
+  }
+}
+
+.version {
+  justify-self: center;
+  font-size: var(--text-fiat);
 }
 </style>

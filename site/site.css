@@ -698,9 +698,11 @@
 
 .reveal-armed .reveal:not(.is-in) {
   opacity: 0;
+  visibility: hidden;
 }
 
 .reveal.is-in {
+  visibility: visible;
   animation: slide-up 0.55s var(--ease) both;
 }
 
@@ -709,6 +711,17 @@
     opacity: 0;
     translate: 0 2.5rem;
     rotate: -1deg;
+  }
+}
+
+@media print {
+  .reveal-armed .reveal:not(.is-in) {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .reveal.is-in {
+    animation: none;
   }
 }
 

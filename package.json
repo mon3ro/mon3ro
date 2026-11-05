@@ -16,12 +16,17 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "lint": "eslint --report-unused-disable-directives . && stylelint \"app/src/**/*.{css,vue}\"",
+    "dev:site": "vite --config vite.site.config.js",
+    "build:site": "vite build --config vite.site.config.js",
+    "preview:site": "vite preview --config vite.site.config.js",
+    "lint": "eslint --report-unused-disable-directives . && stylelint \"app/src/**/*.{css,vue}\" \"site/**/*.css\"",
     "typecheck": "tsc -p jsconfig.json && tsc -p jsconfig.test.json",
     "test": "node --test",
     "icons": "svgo -f app/src/icons"
   },
   "dependencies": {
+    "@fontsource/antonio": "^5.3.0",
+    "@fontsource/plus-jakarta-sans": "^5.3.0",
     "@noble/ciphers": "~2.2.0",
     "@noble/curves": "~2.2.0",
     "@noble/hashes": "~2.2.0",

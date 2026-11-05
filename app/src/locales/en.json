@@ -10,6 +10,9 @@
     "back": "Back"
   },
   "start": {
+    "headline": "Private by default",
+    "lede": "A Monero wallet in your browser. Your spend key stays on this device, locked with your passkey. No account, no KYC.",
+    "marquee": "Spend key stays on your device · No account · No KYC · Monero only",
     "create": "Create wallet",
     "restore": "Restore wallet",
     "unlock": "Unlock",
@@ -23,7 +26,13 @@
   "create": {
     "viewKey": "Your private view key goes to the scan server. The server can see incoming payments and your balance. It cannot spend your funds.",
     "title": "New wallet",
-    "ok": "Got it"
+    "ok": "Got it",
+    "step": "Step {n} of 3",
+    "headings": {
+      "notice": "Before you start",
+      "backup": "Write down your phrase",
+      "confirm": "Check your phrase"
+    }
   },
   "backup": {
     "warning": "Write these words down on paper, in order, and keep them private. Without them you cannot restore this wallet.",
@@ -40,7 +49,8 @@
       "wordCount": "Enter a recovery phrase with 12, 15, 18, 21, or 24 words.",
       "phrase": "Invalid recovery phrase. Check the words and their order.",
       "height": "Enter a block height."
-    }
+    },
+    "heading": "Bring your wallet back"
   },
   "server": {
     "approval": "The scan server has not approved this wallet yet. Your balance and history may be incomplete."

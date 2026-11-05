@@ -1,0 +1,695 @@
+/* The marketing site shares the wallet's tokens and fonts, so both keep one look. */
+@import "@fontsource/antonio/latin-700.css";
+@import "@fontsource/plus-jakarta-sans/latin-500.css";
+@import "@fontsource/plus-jakarta-sans/latin-700.css";
+@import "../app/src/styles/tokens.css";
+
+@layer tokens {
+  :root {
+    --space-8: 2rem;
+    --page-max: 90rem;
+    --page-pad: clamp(1rem, 3vw, 2.5rem);
+    --section-y: clamp(2.5rem, 6vw, 3.75rem);
+    --radius-band: 2.5rem;
+    --display-hero: clamp(5rem, 15vw, 12rem);
+    --display-xl: clamp(3.5rem, 9vw, 7.5rem);
+    --display-lg: clamp(3rem, 7vw, 6rem);
+    --display-md: clamp(2.5rem, 5vw, 4rem);
+    --display-sm: clamp(1.75rem, 3vw, 2.5rem);
+    --text-tagline: clamp(1.125rem, 2vw, 1.5rem);
+  }
+}
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    background: var(--sky-wash);
+    color: var(--carbon);
+    font: 500 1rem / 1.39 var(--font-ui);
+    letter-spacing: -0.01em;
+    scroll-behavior: smooth;
+
+    @media (prefers-reduced-motion: reduce) {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    margin: 0;
+    overflow-x: clip;
+    font-size: var(--text-body);
+  }
+
+  h1,
+  h2,
+  h3 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  h3 {
+    font-size: var(--display-sm);
+    line-height: 0.9;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  a {
+    color: var(--carbon);
+    text-decoration: none;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--carbon);
+    outline-offset: 2px;
+  }
+}
+
+/* Layout */
+
+.page {
+  max-inline-size: var(--page-max);
+  margin-inline: auto;
+  padding-inline: var(--page-pad);
+}
+
+.section {
+  display: grid;
+  gap: var(--space-12);
+  padding-block: var(--section-y);
+}
+
+/* Full-width bands with a black edge above and below: the page changes colour, never casts a shadow. */
+.strip {
+  border-block: var(--outline);
+  background: var(--paper);
+
+  &.strip-concrete {
+    background: var(--concrete);
+  }
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: var(--space-3);
+}
+
+.split {
+  display: grid;
+  gap: var(--space-12);
+  align-items: start;
+  padding-block: var(--section-y);
+
+  @media (width >= 56rem) {
+    grid-template-columns: 1fr 1.2fr;
+  }
+}
+
+.split-intro {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.stack,
+.faq {
+  display: grid;
+  gap: var(--space-3);
+}
+
+/* Type */
+
+.display-xl {
+  font-size: var(--display-xl);
+  line-height: 0.85;
+}
+
+.display-lg {
+  font-size: var(--display-lg);
+  line-height: 0.85;
+}
+
+.display-md {
+  font-size: var(--display-md);
+  line-height: 0.85;
+}
+
+.tagline {
+  max-inline-size: 34em;
+  font-size: var(--text-tagline);
+  line-height: 1.2;
+}
+
+.label,
+.pill,
+.tag,
+.brand,
+.compare th[scope="col"],
+.compare td {
+  font: 700 var(--text-label) / 1.2 var(--font-ui);
+  letter-spacing: 0.032em;
+  text-transform: uppercase;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+/* Controls */
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: var(--tap);
+  padding-inline: var(--space-6);
+  border: var(--outline);
+  border-radius: var(--radius-pill);
+  background: var(--paper);
+  transition: background var(--dur) var(--ease), opacity var(--dur) var(--ease);
+
+  &:hover {
+    background: var(--soft-mist);
+  }
+
+  &.primary,
+  &.cta {
+    background: var(--carbon);
+    color: var(--paper);
+
+    &:hover {
+      opacity: 0.82;
+    }
+  }
+
+  &.sunburst {
+    background: var(--sunburst);
+  }
+}
+
+.tag {
+  justify-self: start;
+  padding: var(--space-2) var(--space-4);
+  border: var(--outline);
+  border-radius: var(--radius-pill);
+  background: var(--paper);
+
+  &.tag-sunburst {
+    background: var(--sunburst);
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  justify-content: center;
+}
+
+/* Marquee: the track holds identical copies, so moving it by half lands on the same picture. */
+
+.marquee {
+  overflow: hidden;
+  border-block-end: var(--outline);
+  background: var(--carbon);
+  color: var(--paper);
+  white-space: nowrap;
+
+  & span {
+    padding-inline-end: var(--space-2);
+    font: 700 var(--text-label) / 1 var(--font-ui);
+    letter-spacing: 0.032em;
+    text-transform: uppercase;
+  }
+}
+
+.marquee-track {
+  display: flex;
+  inline-size: max-content;
+  padding-block: var(--space-3);
+  animation: marquee 30s linear infinite;
+
+  &.reverse {
+    animation-direction: reverse;
+    animation-duration: 34s;
+  }
+}
+
+.marquee-big {
+  border-block: var(--outline);
+  background: var(--mint);
+  color: var(--carbon);
+
+  & span {
+    padding-inline-end: var(--space-4);
+    font: 700 clamp(2rem, 4vw, 2.75rem) / 1 var(--font-display);
+  }
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* Header */
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  align-items: center;
+  justify-content: space-between;
+  padding-block: var(--space-5);
+
+  & nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+  }
+}
+
+.brand {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  font-size: 0.875rem;
+}
+
+.brand-mark {
+  display: grid;
+  place-items: center;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  border: var(--outline);
+  border-radius: var(--radius-pill);
+  background: var(--lavender);
+  font: 700 1.125rem / 1 var(--font-display);
+}
+
+/* The section links fold away on a phone; the wallet link stays. */
+.nav-link {
+  padding-inline: var(--space-3);
+
+  @media (width < 40rem) {
+    display: none;
+  }
+}
+
+/* Hero */
+
+.hero {
+  position: relative;
+  display: grid;
+  gap: var(--space-8);
+  justify-items: center;
+  padding-block: var(--space-6) var(--space-12);
+  text-align: center;
+
+  & h1 {
+    position: relative;
+    font-size: var(--display-hero);
+    line-height: 0.78;
+    animation: rise 0.7s var(--ease) both;
+  }
+
+  & .tagline {
+    position: relative;
+    max-inline-size: 30em;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 1.75rem;
+  }
+}
+
+.sticker {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  border: var(--outline);
+  border-radius: var(--radius-card);
+  font: 700 clamp(1.5rem, 3vw, 2.5rem) / 1 var(--font-display);
+  inline-size: clamp(3.5rem, 6vw, 5.125rem);
+  block-size: clamp(3.5rem, 6vw, 5.125rem);
+  animation: drift 7s ease-in-out infinite;
+
+  & svg {
+    inline-size: 45%;
+  }
+}
+
+.sticker-lavender {
+  inset: 18% auto auto 2%;
+  background: var(--lavender);
+  rotate: -8deg;
+}
+
+.sticker-violet {
+  inset: 8% 3% auto auto;
+  border-radius: 1rem;
+  background: var(--violet);
+  rotate: 9deg;
+  animation-duration: 8.5s;
+}
+
+.sticker-mint {
+  inset: 42% auto auto 8%;
+  background: var(--mint);
+  font-size: clamp(1rem, 2vw, 1.75rem);
+  rotate: 6deg;
+  animation-duration: 9.5s;
+
+  /* A phone has no room beside the headline: the third sticker would cover the text. */
+  @media (width < 40rem) {
+    display: none;
+  }
+}
+
+@keyframes drift {
+  50% {
+    translate: 0 -0.75rem;
+  }
+}
+
+/* Cards and fills */
+
+.card {
+  display: grid;
+  gap: var(--space-3);
+  align-content: start;
+  padding: clamp(1.25rem, 2.5vw, 1.75rem);
+  border: var(--outline);
+  border-radius: var(--radius-card);
+  background: var(--fill, var(--paper));
+}
+
+.fill-sky { --fill: var(--sky-wash); }
+.fill-lavender { --fill: var(--lavender); }
+.fill-sunburst { --fill: var(--sunburst); }
+.fill-mint { --fill: var(--mint); }
+.fill-blue { --fill: var(--blue); }
+.fill-paper { --fill: var(--paper); }
+
+.fill-violet {
+  --fill: var(--violet);
+
+  color: var(--paper);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: var(--space-3);
+  padding-block: var(--space-12);
+}
+
+.stat {
+  font: 700 clamp(3.5rem, 6vw, 4.75rem) / 0.8 var(--font-display);
+}
+
+.feature,
+.step {
+  align-content: space-between;
+  min-block-size: 16rem;
+
+  & > div {
+    display: grid;
+    gap: var(--space-3);
+  }
+}
+
+.badge {
+  display: grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  border: var(--outline);
+  border-radius: var(--radius-pill);
+  background: var(--paper);
+  color: var(--carbon);
+  font: 700 1.375rem / 1 var(--font-display);
+}
+
+.step {
+  border-radius: var(--radius-band);
+  min-block-size: 18rem;
+}
+
+.step-number {
+  font: 700 clamp(4.5rem, 8vw, 7rem) / 0.78 var(--font-display);
+}
+
+/* Big rounded bands */
+
+.band {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-12);
+  align-items: center;
+  justify-content: center;
+  margin-block-end: var(--section-y);
+  padding: clamp(1.5rem, 4vw, 3rem);
+  border: var(--outline);
+  border-radius: var(--radius-band);
+}
+
+.band-blue {
+  background: var(--blue);
+}
+
+.band-violet {
+  justify-content: space-between;
+  margin-block-start: var(--space-3);
+  background: var(--violet);
+  color: var(--paper);
+
+  & .actions {
+    justify-content: start;
+  }
+
+  & .pill {
+    color: var(--carbon);
+  }
+}
+
+.band-copy {
+  display: grid;
+  flex: 1 1 18rem;
+  gap: var(--space-4);
+  max-inline-size: 32rem;
+}
+
+.sticker-big {
+  display: grid;
+  place-items: center;
+  inline-size: clamp(8rem, 16vw, 12.5rem);
+  aspect-ratio: 1;
+  border: var(--outline);
+  border-radius: var(--radius-card);
+  background: var(--sunburst);
+  color: var(--carbon);
+  font: 700 clamp(5rem, 10vw, 8rem) / 1 var(--font-display);
+  rotate: -6deg;
+}
+
+/* The wallet screen illustration */
+
+.device {
+  display: grid;
+  flex: 0 1 22.5rem;
+  gap: var(--space-3);
+  padding: var(--space-6);
+  border: var(--outline);
+  border-radius: var(--radius-card);
+  background: var(--sky-wash);
+}
+
+.device-label {
+  font: 700 var(--text-label) / 1.2 var(--font-ui);
+  letter-spacing: 0.032em;
+  text-transform: uppercase;
+}
+
+.device-amount {
+  font: 700 clamp(3rem, 6vw, 4rem) / 0.85 var(--font-display);
+}
+
+.device-fiat {
+  color: var(--muted);
+  font-size: var(--text-fiat);
+}
+
+.device-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+  margin-block: var(--space-2);
+}
+
+.device-row {
+  display: flex;
+  justify-content: space-between;
+  padding: var(--space-3) var(--space-4);
+  border: var(--outline);
+  border-radius: var(--radius-field);
+  background: var(--paper);
+  font-weight: 700;
+}
+
+/* Comparison table */
+
+.compare-section {
+  overflow-x: auto;
+  padding-block-end: var(--section-y);
+}
+
+.compare {
+  inline-size: 100%;
+  min-inline-size: 36rem;
+  overflow: hidden;
+  border: var(--outline);
+  border-radius: var(--radius-band);
+  border-spacing: 0;
+  background: var(--paper);
+
+  & th,
+  & td {
+    padding: var(--space-5) var(--space-6);
+    border-block-end: var(--outline);
+    text-align: start;
+  }
+
+  & tr:last-child > * {
+    border-block-end: 0;
+  }
+
+  & thead th {
+    background: var(--lavender);
+  }
+
+  & th + th,
+  & td {
+    border-inline-start: var(--outline);
+  }
+
+  & tbody th {
+    font-weight: 500;
+  }
+
+  & td:nth-of-type(1) {
+    background: var(--mint);
+  }
+
+  & td:nth-of-type(2) {
+    color: var(--muted);
+  }
+}
+
+/* FAQ: native details, so it opens without script. */
+
+.faq details {
+  overflow: hidden;
+  border: var(--outline);
+  border-radius: var(--radius-card);
+  background: var(--fill);
+}
+
+.faq summary {
+  display: flex;
+  gap: var(--space-4);
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-5) var(--space-6);
+  font: 700 clamp(1.5rem, 2.5vw, 1.875rem) / 0.9 var(--font-display);
+  text-transform: uppercase;
+  list-style: none;
+  cursor: pointer;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+
+  &::after {
+    content: "+";
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: 2.125rem;
+    block-size: 2.125rem;
+    border: var(--outline);
+    border-radius: var(--radius-pill);
+    background: var(--paper);
+    font: 700 1.125rem / 1 var(--font-ui);
+  }
+}
+
+.faq details[open] summary::after {
+  content: "–";
+}
+
+.faq details p {
+  max-inline-size: 40em;
+  padding: 0 var(--space-6) var(--space-6);
+}
+
+/* Footer */
+
+.footer {
+  border-block-end: 0;
+
+  & .page {
+    display: grid;
+    gap: var(--space-8);
+    padding-block: var(--space-12);
+  }
+}
+
+.footer-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--space-8);
+
+  & nav {
+    display: grid;
+    gap: var(--space-3);
+    align-content: start;
+  }
+
+  & .label {
+    color: var(--muted);
+  }
+
+  & a:hover {
+    text-decoration: underline;
+  }
+}
+
+.footer-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  justify-content: space-between;
+  padding-block-start: var(--space-6);
+  border-block-start: var(--outline);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track,
+  .sticker,
+  .hero h1 {
+    animation: none;
+  }
+}

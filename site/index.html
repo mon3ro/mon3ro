@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>mon3ro — Monero wallet in your browser</title>
+    <meta name="description" content="A non-custodial Monero wallet that runs in your browser. Your spend key stays on your device, locked with your passkey. No account, no KYC." />
+    <link rel="stylesheet" href="./site.css" />
+  </head>
+  <body>
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track">
+        <span>Private by default · Spend key stays on your device · No account · No KYC · Monero only ·</span>
+        <span>Private by default · Spend key stays on your device · No account · No KYC · Monero only ·</span>
+        <span>Private by default · Spend key stays on your device · No account · No KYC · Monero only ·</span>
+        <span>Private by default · Spend key stays on your device · No account · No KYC · Monero only ·</span>
+      </div>
+    </div>
+
+    <header class="page header">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true">M3</span>
+        mon3ro
+      </a>
+      <nav aria-label="Main">
+        <a class="pill nav-link" href="#why">Why Monero</a>
+        <a class="pill nav-link" href="#features">Features</a>
+        <a class="pill nav-link" href="#faq">FAQ</a>
+        <a class="pill cta" href="https://wallet.mon3ro.com/">Open wallet</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="page hero">
+        <span class="sticker sticker-lavender" aria-hidden="true">ɱ</span>
+        <span class="sticker sticker-violet" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><rect x="4" y="10.5" width="16" height="10" rx="2" stroke="#000" stroke-width="1.6" fill="#fff" /><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" stroke="#000" stroke-width="1.6" /><circle cx="12" cy="15.5" r="1.4" fill="#000" /></svg>
+        </span>
+        <span class="sticker sticker-mint" aria-hidden="true">XMR</span>
+        <h1>Private<br />by<br />default</h1>
+        <p class="tagline">
+          A Monero wallet that runs in your browser. Your spend key is made on your device and locked
+          with your passkey. No account, no email, no identity check.
+        </p>
+        <div class="actions">
+          <a class="pill primary" href="https://wallet.mon3ro.com/create">Create a wallet</a>
+          <a class="pill" href="https://wallet.mon3ro.com/restore">Restore a wallet</a>
+        </div>
+      </section>
+
+      <section class="page">
+        <div class="band band-blue">
+          <!-- An illustration of the wallet screen, built in HTML so it stays sharp at any size. -->
+          <div class="device" aria-hidden="true">
+            <span class="device-label">Balance</span>
+            <span class="device-amount">12.5 XMR</span>
+            <span class="device-fiat">Locked with your passkey</span>
+            <span class="device-actions">
+              <span class="pill primary">Send</span>
+              <span class="pill">Receive</span>
+            </span>
+            <span class="device-row"><span>Received</span><span>+2.0</span></span>
+            <span class="device-row"><span>Sent</span><span>−0.4</span></span>
+          </div>
+          <div class="band-copy">
+            <span class="tag tag-sunburst">Two steps to send</span>
+            <h2 class="display-md">Simple on the surface</h2>
+            <p>
+              Ring signatures, stealth addresses and RingCT run underneath. You see a balance, a send
+              button and a receive code.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="strip">
+        <div class="page stats">
+          <div class="card fill-sky"><span class="stat">0</span><span class="label">Accounts required</span></div>
+          <div class="card fill-lavender"><span class="stat">12</span><span class="label">Words to restore</span></div>
+          <div class="card fill-sunburst"><span class="stat">1</span><span class="label">Passkey to unlock</span></div>
+          <div class="card fill-mint"><span class="stat">XMR</span><span class="label">One chain, done right</span></div>
+        </div>
+      </section>
+
+      <section
+        id="why"
+        class="page split"
+      >
+        <div class="split-intro">
+          <h2 class="display-xl">Why<br />Monero</h2>
+          <p class="tagline">
+            Bitcoin writes every payment into a public ledger. Anyone with an address can follow it
+            forever. Monero was built so that the ledger reveals nothing.
+          </p>
+        </div>
+        <div class="stack">
+          <div class="card fill-sky">
+            <h3>Amounts hidden</h3>
+            <p>RingCT hides how much moved. A watcher sees that a transaction happened, not what it was worth.</p>
+          </div>
+          <div class="card fill-sunburst">
+            <h3>Senders mixed</h3>
+            <p>Ring signatures place your input among decoys, so no observer can say which one was spent.</p>
+          </div>
+          <div class="card fill-mint">
+            <h3>Addresses fresh</h3>
+            <p>Stealth addresses make a one-time destination for each payment. Your address is never written to the chain.</p>
+          </div>
+        </div>
+      </section>
+
+      <section
+        id="features"
+        class="strip strip-concrete"
+      >
+        <div class="page section">
+          <h2 class="display-xl">What's<br />inside</h2>
+          <div class="grid">
+            <div class="card feature fill-sky">
+              <span class="badge">01</span>
+              <div><h3>Self custody</h3><p>Your spend key is made in your browser and never sent anywhere. There is no custodian and no recovery portal.</p></div>
+            </div>
+            <div class="card feature fill-sunburst">
+              <span class="badge">02</span>
+              <div><h3>Passkey lock</h3><p>The wallet is encrypted on your device and opens with your passkey: Face ID, Touch ID, Windows Hello or a security key.</p></div>
+            </div>
+            <div class="card feature fill-mint">
+              <span class="badge">03</span>
+              <div><h3>Subaddresses</h3><p>Give a payer a subaddress instead of your primary address to keep incoming payments apart.</p></div>
+            </div>
+            <div class="card feature fill-violet">
+              <span class="badge">04</span>
+              <div><h3>Fast sync</h3><p>A scan server watches the chain for you with your view key. It can see incoming payments but can never spend them.</p></div>
+            </div>
+            <div class="card feature fill-lavender">
+              <span class="badge">05</span>
+              <div><h3>Your fee</h3><p>Choose how fast a payment confirms and see the fee before you send.</p></div>
+            </div>
+            <div class="card feature fill-blue">
+              <span class="badge">06</span>
+              <div><h3>Nothing to install</h3><p>Open the wallet in a recent Chrome, Safari or Firefox on your phone or computer.</p></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page section">
+        <h2 class="display-xl">Three steps</h2>
+        <div class="grid">
+          <div class="card step fill-sky">
+            <span class="step-number">01</span>
+            <div><h3>Create</h3><p>Open the wallet and make a new one. No form, no email, no wait.</p></div>
+          </div>
+          <div class="card step fill-sunburst">
+            <span class="step-number">02</span>
+            <div><h3>Write it down</h3><p>Copy your twelve-word recovery phrase onto paper and keep it where only you can reach it.</p></div>
+          </div>
+          <div class="card step fill-mint">
+            <span class="step-number">03</span>
+            <div><h3>Receive</h3><p>Share your address and your XMR arrives, private from the first block.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page compare-section">
+        <table class="compare">
+          <thead>
+            <tr><th scope="col">Compared with</th><th scope="col">mon3ro</th><th scope="col">Typical exchange wallet</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Who holds the spend key</th><td>You do</td><td>They do</td></tr>
+            <tr><th scope="row">Identity check to start</th><td>None</td><td>Full KYC</td></tr>
+            <tr><th scope="row">Amounts visible on-chain</th><td>Hidden</td><td>Depends on the coin</td></tr>
+            <tr><th scope="row">Account can be frozen</th><td>No account exists</td><td>Yes</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <div class="marquee marquee-big" aria-hidden="true">
+        <div class="marquee-track reverse">
+          <span>Your keys · Your coins · Your business ·</span>
+          <span>Your keys · Your coins · Your business ·</span>
+          <span>Your keys · Your coins · Your business ·</span>
+          <span>Your keys · Your coins · Your business ·</span>
+        </div>
+      </div>
+
+      <section
+        id="faq"
+        class="page split"
+      >
+        <h2 class="display-xl">Common<br />questions</h2>
+        <div class="faq">
+          <details
+            class="fill-sky"
+            open
+          >
+            <summary>Do you hold my keys?</summary>
+            <p>
+              No. Your spend key is made on your device and stays there, encrypted with your passkey. We
+              hold no funds and can move nothing. Your view key goes to the scan server so it can find
+              your payments.
+            </p>
+          </details>
+          <details class="fill-lavender">
+            <summary>Is there any KYC?</summary>
+            <p>None. There is no sign-up screen, no email field and no identity check anywhere in the wallet.</p>
+          </details>
+          <details class="fill-sunburst">
+            <summary>What if I lose my device?</summary>
+            <p>Restore the wallet on another device with your twelve-word recovery phrase. The phrase is the wallet: keep it safe.</p>
+          </details>
+          <details class="fill-mint">
+            <summary>Can you see my balance?</summary>
+            <p>
+              Not on the chain: Monero hides amounts. The scan server uses your view key, so it can see
+              your incoming payments and balance. It cannot spend your funds.
+            </p>
+          </details>
+          <details class="fill-paper">
+            <summary>Which browsers work?</summary>
+            <p>A recent Chrome, Safari or Firefox that supports passkeys with the PRF extension.</p>
+          </details>
+        </div>
+      </section>
+
+      <section class="page">
+        <div class="band band-violet">
+          <div class="band-copy">
+            <h2 class="display-lg">Create a<br />wallet</h2>
+            <p class="tagline">No email, no phone number, no identity check. Write down twelve words and the wallet is yours.</p>
+            <div class="actions">
+              <a class="pill sunburst" href="https://wallet.mon3ro.com/create">Create a wallet</a>
+              <a class="pill" href="https://wallet.mon3ro.com/restore">Restore from phrase</a>
+            </div>
+          </div>
+          <span class="sticker-big" aria-hidden="true">ɱ</span>
+        </div>
+      </section>
+    </main>
+
+    <footer class="strip footer">
+      <div class="page">
+        <div class="footer-links">
+          <nav aria-label="Wallet">
+            <span class="label">Wallet</span>
+            <a href="https://wallet.mon3ro.com/create">Create a wallet</a>
+            <a href="https://wallet.mon3ro.com/restore">Restore</a>
+            <a href="https://wallet.mon3ro.com/">Open wallet</a>
+          </nav>
+          <nav aria-label="Learn">
+            <span class="label">Learn</span>
+            <a href="#why">Why Monero</a>
+            <a href="#features">Features</a>
+            <a href="#faq">FAQ</a>
+          </nav>
+        </div>
+        <div class="footer-bottom">
+          <span class="label">mon3ro — non-custodial Monero wallet</span>
+          <span class="label muted">Your spend key never leaves your device.</span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

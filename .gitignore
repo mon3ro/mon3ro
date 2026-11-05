@@ -8,3 +8,4 @@ regtest
 
 .env
 .agents
+site/dist

@@ -81,7 +81,7 @@ async function restore() {
   } finally {
     busy.value = false;
   }
-  router.push('/wallet');
+  router.push('/');
 }
 </script>
 

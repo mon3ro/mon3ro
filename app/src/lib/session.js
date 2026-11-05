@@ -119,17 +119,18 @@ export async function create(secret, { height }, { isNew }) {
   settingsKey = settingsKeyFromSeed(seed);
   await vault.create(id, secret, settingsKey, settings);
   ids.value = [...ids.value, id].sort();
-  wallet = new Wallet(id, keys, settings.height, isNew);
+  const opened = new Wallet(id, keys, settings.height, isNew);
+  wallet = opened;
   Object.assign(state, {
     id,
-    address: wallet.address,
-    subaddress: wallet.subaddress,
+    address: opened.address,
+    subaddress: opened.subaddress,
     settings,
     loading: true,
   });
   updateRate();
-  await wallet.sync(keys).catch(() => undefined);
-  show(wallet);
+  await opened.sync(keys).catch(() => undefined);
+  show(opened);
 }
 
 /**
@@ -143,17 +144,18 @@ export async function open(id) {
   const keys = monero.keysFromSeed(seed);
   settingsKey = settingsKeyFromSeed(seed);
   const settings = await vault.readSettings(id, settingsKey);
-  wallet = new Wallet(id, keys, settings.height, false);
+  const opened = new Wallet(id, keys, settings.height, false);
+  wallet = opened;
   Object.assign(state, {
     id,
-    address: wallet.address,
-    subaddress: wallet.subaddress,
+    address: opened.address,
+    subaddress: opened.subaddress,
     settings,
     loading: true,
   });
   updateRate();
-  await wallet.sync(keys).catch(() => undefined);
-  show(wallet);
+  await opened.sync(keys).catch(() => undefined);
+  show(opened);
 }
 
 /**

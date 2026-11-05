@@ -39,11 +39,9 @@ async function unlock() {
     await open(id.value);
   } catch (err) {
     error.value = t(errorKey(err));
-    return;
   } finally {
     busy.value = false;
   }
-  router.push('/wallet');
 }
 </script>
 

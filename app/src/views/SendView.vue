@@ -120,7 +120,7 @@ function closeResult() {
     built.value = null;
     step.value = 'form';
   } else {
-    router.push('/wallet');
+    router.push('/');
   }
 }
 </script>

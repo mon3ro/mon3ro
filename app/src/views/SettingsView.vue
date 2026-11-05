@@ -8,14 +8,13 @@ import NoticeCard from '../components/NoticeCard.vue';
 import { errorKey } from '../lib/errors.js';
 import { isHeight } from '../lib/wallet.js';
 import {
-  current,
   rescan,
   setCurrency,
   state,
 } from '../lib/session.js';
 
 const { t, locale } = useI18n();
-const { id } = current.value;
+const { id } = state;
 const version = import.meta.env.APP_VERSION;
 
 const currencies = computed(() => CURRENCIES
@@ -26,6 +25,7 @@ const height = ref(String(state.snapshot?.startHeight ?? state.settings.height))
 const heightValid = computed(() => isHeight(height.value));
 const result = ref('');
 const error = ref('');
+const forgetOpen = ref(false);
 
 async function start() {
   result.value = '';
@@ -100,7 +100,16 @@ async function changeCurrency(event) {
         >{{ name }}</option>
       </select>
     </label>
-    <ForgetWallet :id="id" />
+    <button
+      type="button"
+      @click="forgetOpen = true"
+    >
+      {{ t('forget.button') }}
+    </button>
+    <ForgetWallet
+      :id="id"
+      v-model:open="forgetOpen"
+    />
     <small>{{ version }}</small>
   </form>
 </template>

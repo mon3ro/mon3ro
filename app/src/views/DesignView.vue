@@ -83,11 +83,6 @@ const history = [
 ];
 
 const details = ref(null);
-const detailsSheet = ref(null);
-function openDetails(tx) {
-  details.value = tx;
-  detailsSheet.value.open();
-}
 
 function shortHash(hash) {
   return `${hash.slice(0, 6)}…${hash.slice(-6)}`;
@@ -106,12 +101,12 @@ function formatDate(time) {
 // The flow of a real send: the transaction is signed first, the summary shows the signed
 // transaction, and "Send" sends the same bytes.
 const summary = ref(null);
-const signSheet = ref(null);
-const resultSheet = ref(null);
+const signing = ref(false);
+const resultOpen = ref(false);
 function sign() {
-  signSheet.value.open();
+  signing.value = true;
   setTimeout(() => {
-    signSheet.value.close();
+    signing.value = false;
     summary.value.scrollIntoView();
   }, 3000);
 }
@@ -315,7 +310,7 @@ function sign() {
           <button
             type="button"
             class="card tx"
-            @click="openDetails(tx)"
+            @click="details = tx"
           >
             <span
               class="direction"
@@ -439,7 +434,7 @@ function sign() {
       <button
         type="button"
         class="primary"
-        @click="resultSheet.open()"
+        @click="resultOpen = true"
       >
         Send
       </button>
@@ -488,7 +483,10 @@ function sign() {
       <small>v0.0.0 (0000000)</small>
     </section>
 
-    <BottomSheet ref="detailsSheet">
+    <BottomSheet
+      :open="details !== null"
+      @update:open="details = null"
+    >
       <template v-if="details">
         <h2>{{ details.net > 0n ? 'Received' : 'Sent' }}</h2>
         <XmrAmount
@@ -539,14 +537,14 @@ function sign() {
         </dl>
         <button
           type="button"
-          @click="detailsSheet.close()"
+          @click="details = null"
         >
           Close
         </button>
       </template>
     </BottomSheet>
 
-    <BottomSheet ref="resultSheet">
+    <BottomSheet v-model:open="resultOpen">
       <h2>Sent</h2>
       <NoticeCard
         tone="info"
@@ -565,14 +563,14 @@ function sign() {
       <button
         type="button"
         class="primary"
-        @click="resultSheet.close()"
+        @click="resultOpen = false"
       >
         Close
       </button>
     </BottomSheet>
 
     <BottomSheet
-      ref="signSheet"
+      :open="signing"
       :closable="false"
     >
       <h2>Signing</h2>

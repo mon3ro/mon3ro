@@ -1,11 +1,11 @@
 <script setup>
 import { useI18n } from 'vue-i18n';
-import { useRouter } from 'vue-router';
 import {
   computed,
   ref,
   watch,
 } from 'vue';
+import { onBeforeRouteLeave, useRouter } from 'vue-router';
 
 import AmountInput from '../components/AmountInput.vue';
 import BottomSheet from '../components/BottomSheet.vue';
@@ -37,9 +37,8 @@ const built = ref(/** @type {import('../lib/send.js').Built | null} */ (null));
 /** @typedef {{kind: 'sent'} | {kind: 'rejected', reason: string} | {kind: 'noAnswer'}} Result */
 const result = ref(/** @type {Result | null} */ (null));
 const error = ref('');
+const signing = ref(false);
 const busy = ref(false);
-const signSheet = ref(null);
-const resultSheet = ref(null);
 
 const recipient = computed(() => {
   try {
@@ -70,7 +69,7 @@ const amountError = computed(() => {
   return t(`send.errors.${selected.error}`);
 });
 const ready = computed(() => (
-  state.snapshot && recipient.value && amount.value > 0n && !amountError.value && !state.keysNeeded
+  state.snapshot && recipient.value && amount.value > 0n && !amountError.value && !state.keysNeeded && !state.loading
 ));
 const partial = computed(() => sweep.value && sweeps.value?.[priority.value].partial);
 
@@ -85,20 +84,23 @@ watch(amount, (value) => {
   }
 });
 
+// Leaving during the build or the submission hides its result from the user.
+onBeforeRouteLeave(() => !signing.value && !busy.value);
+
 async function paste() {
   text.value = (await navigator.clipboard.readText()).trim();
 }
 
 async function next() {
+  signing.value = true;
   error.value = '';
-  signSheet.value.open();
   try {
     built.value = await build(recipient.value, sweep.value ? null : amount.value, priority.value);
     step.value = 'summary';
   } catch (err) {
     error.value = t(errorKey(err, 'send.errors.build'));
   }
-  signSheet.value.close();
+  signing.value = false;
 }
 
 async function send() {
@@ -110,13 +112,13 @@ async function send() {
     result.value = { kind: 'noAnswer' };
   }
   busy.value = false;
-  resultSheet.value.open();
 }
 
 // After a rejection the user builds a new transaction from fresh data.
 function closeResult() {
-  resultSheet.value.close();
-  if (result.value.kind === 'rejected') {
+  const { kind } = result.value;
+  result.value = null;
+  if (kind === 'rejected') {
     built.value = null;
     step.value = 'form';
   } else {
@@ -245,7 +247,7 @@ function closeResult() {
     </template>
 
     <BottomSheet
-      ref="signSheet"
+      :open="signing"
       :closable="false"
     >
       <h2>{{ t('sign.title') }}</h2>
@@ -254,7 +256,7 @@ function closeResult() {
     </BottomSheet>
 
     <BottomSheet
-      ref="resultSheet"
+      :open="result !== null"
       :closable="false"
     >
       <template v-if="result?.kind === 'sent'">

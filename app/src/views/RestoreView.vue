@@ -1,11 +1,11 @@
 <script setup>
 import { useI18n } from 'vue-i18n';
-import { useRouter } from 'vue-router';
 import {
   computed,
   onMounted,
   ref,
 } from 'vue';
+import { onBeforeRouteLeave, useRouter } from 'vue-router';
 
 import NoticeCard from '../components/NoticeCard.vue';
 import { create } from '../lib/session.js';
@@ -47,6 +47,8 @@ onMounted(async () => {
   }
 });
 
+onBeforeRouteLeave(() => !busy.value);
+
 function secretFromForm() {
   const words = normalizeMnemonic(mnemonic.value);
   invalid.value = !isValidMnemonic(words);
@@ -69,11 +71,13 @@ async function restore() {
   error.value = '';
   try {
     await create(secret, Number(height.value.trim()), { isNew: false });
-    router.push('/wallet');
   } catch (err) {
     error.value = t(errorKey(err));
+    return;
+  } finally {
+    busy.value = false;
   }
-  busy.value = false;
+  router.push('/wallet');
 }
 </script>
 

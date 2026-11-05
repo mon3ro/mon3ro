@@ -9,7 +9,6 @@ import {
   seal,
   unseal,
 } from './seal.js';
-import { settingsKey, walletId } from './keys.js';
 
 /**
  * @typedef {object} WalletRecord
@@ -143,18 +142,18 @@ async function unlock(id) {
 
 /**
  * Makes a passkey and saves the secret under it.
+ * @param {string} id - from walletId
  * @param {import('./keys.js').WalletSecret} secret
+ * @param {Uint8Array} settingsKey - from settingsKeyFromSecret
  * @param {Settings} settings
- * @returns {Promise<string>} the id
+ * @returns {Promise<void>}
  */
-export async function create(secret, settings) {
+export async function create(id, secret, settingsKey, settings) {
   const prfSalt = randomBytes(32);
-  // A browser shows the passkey only soon after the click. The id takes milliseconds, so it can come first.
-  const id = await walletId(secret);
   const { credentialId, prf } = await passkey.register(prfSalt, id);
   try {
     const sealedSecret = sealJson(deriveKey(prf), aad(id, 'wallets'), secret);
-    const sealedSettings = sealJson(await settingsKey(secret), aad(id, 'settings'), settings);
+    const sealedSettings = sealJson(settingsKey, aad(id, 'settings'), settings);
     const tx = db.transaction(['wallets', 'settings'], 'readwrite');
     tx.objectStore('wallets').add({
       id,
@@ -176,7 +175,6 @@ export async function create(secret, settings) {
   // Without this the browser can delete the data when the disk is full. The browser decides, and
   // Firefox asks the user.
   navigator.storage.persist();
-  return id;
 }
 
 /**
@@ -207,33 +205,33 @@ export async function updateSecret(id, secret) {
 
 /**
  * @param {string} id
- * @param {Uint8Array} key - from settingsKey
+ * @param {Uint8Array} settingsKey - from settingsKeyFromSecret
  * @returns {Promise<Settings>}
  */
-export async function readSettings(id, key) {
+export async function readSettings(id, settingsKey) {
   const record = await read(db.transaction('settings').objectStore('settings'), id);
-  return unsealJson(key, aad(id, 'settings'), record.settings);
+  return unsealJson(settingsKey, aad(id, 'settings'), record.settings);
 }
 
 /**
  * The read and the write are one transaction, so two changes cannot lose each other. Do not wait for other
  * work between them: the transaction then ends.
  * @param {string} id
- * @param {Uint8Array} key - from settingsKey
+ * @param {Uint8Array} settingsKey - from settingsKeyFromSecret
  * @param {Partial<Settings>} changes
  * @returns {Promise<Settings>}
  */
-export async function updateSettings(id, key, changes) {
+export async function updateSettings(id, settingsKey, changes) {
   const tx = db.transaction('settings', 'readwrite');
   const store = tx.objectStore('settings');
   const record = await read(store, id);
   const settings = {
-    ...unsealJson(key, aad(id, 'settings'), record.settings),
+    ...unsealJson(settingsKey, aad(id, 'settings'), record.settings),
     ...changes,
   };
   store.put({
     id,
-    settings: sealJson(key, aad(id, 'settings'), settings),
+    settings: sealJson(settingsKey, aad(id, 'settings'), settings),
   });
   await done(tx);
   return settings;

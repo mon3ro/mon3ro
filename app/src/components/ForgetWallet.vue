@@ -10,9 +10,9 @@ import { forget } from '../lib/session.js';
 const props = defineProps({
   id: { type: String, required: true },
 });
+const open = defineModel('open', { type: Boolean, default: false });
 
 const { t } = useI18n();
-const sheet = ref(null);
 const busy = ref(false);
 const error = ref('');
 
@@ -21,7 +21,7 @@ async function confirm() {
   error.value = '';
   try {
     await forget(props.id);
-    sheet.value?.close();
+    open.value = false;
   } catch (err) {
     error.value = t(errorKey(err));
   }
@@ -30,13 +30,7 @@ async function confirm() {
 </script>
 
 <template>
-  <button
-    type="button"
-    @click="sheet.open()"
-  >
-    {{ t('forget.button') }}
-  </button>
-  <BottomSheet ref="sheet">
+  <BottomSheet v-model:open="open">
     <h2>{{ t('forget.title') }}</h2>
     <NoticeCard tone="warn">
       <p>{{ t('forget.warning') }}</p>
@@ -57,7 +51,7 @@ async function confirm() {
     </button>
     <button
       type="button"
-      @click="sheet.close()"
+      @click="open = false"
     >
       {{ t('forget.cancel') }}
     </button>

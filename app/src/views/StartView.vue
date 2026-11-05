@@ -1,11 +1,11 @@
 <script setup>
 import { useI18n } from 'vue-i18n';
-import { useRouter } from 'vue-router';
 import {
   computed,
   onMounted,
   ref,
 } from 'vue';
+import { onBeforeRouteLeave, useRouter } from 'vue-router';
 
 import ForgetWallet from '../components/ForgetWallet.vue';
 import NoticeCard from '../components/NoticeCard.vue';
@@ -23,22 +23,27 @@ const supported = ref(true);
 const id = computed(() => ids.value[0]);
 const busy = ref(false);
 const error = ref('');
+const forgetOpen = ref(false);
 
 onMounted(async () => {
   supported.value = await isSupported();
   ready.value = true;
 });
 
+onBeforeRouteLeave(() => !busy.value);
+
 async function unlock() {
   busy.value = true;
   error.value = '';
   try {
     await signInSaved(id.value);
-    router.push('/wallet');
   } catch (err) {
     error.value = t(errorKey(err));
+    return;
+  } finally {
+    busy.value = false;
   }
-  busy.value = false;
+  router.push('/wallet');
 }
 </script>
 
@@ -63,7 +68,17 @@ async function unlock() {
       >
         {{ t('start.unlock') }}
       </button>
-      <ForgetWallet :id="id" />
+      <button
+        type="button"
+        :disabled="busy"
+        @click="forgetOpen = true"
+      >
+        {{ t('forget.button') }}
+      </button>
+      <ForgetWallet
+        :id="id"
+        v-model:open="forgetOpen"
+      />
     </template>
     <NoticeCard
       v-else-if="!supported"

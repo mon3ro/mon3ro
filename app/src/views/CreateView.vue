@@ -1,7 +1,7 @@
 <script setup>
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useRouter } from 'vue-router';
+import { onBeforeRouteLeave, useRouter } from 'vue-router';
 
 import MnemonicPhrase from '../components/MnemonicPhrase.vue';
 import NoticeCard from '../components/NoticeCard.vue';
@@ -26,6 +26,8 @@ const confirm = randomIndexes(words.length, CONFIRM_WORDS);
 const confirmed = ref(false);
 const busy = ref(false);
 const error = ref('');
+
+onBeforeRouteLeave(() => !busy.value);
 
 function randomIndexes(length, count) {
   const indexes = new Set();
@@ -59,11 +61,13 @@ async function finish() {
   error.value = '';
   try {
     await create(secret, height, { isNew: true });
-    router.push('/wallet');
   } catch (err) {
     error.value = t(errorKey(err));
+    return;
+  } finally {
+    busy.value = false;
   }
-  busy.value = false;
+  router.push('/wallet');
 }
 </script>
 

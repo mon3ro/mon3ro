@@ -1,15 +1,20 @@
 <script setup>
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
 
 const props = defineProps({
   closable: { type: Boolean, default: true },
 });
+const open = defineModel('open', { type: Boolean, default: false });
 
 const dialog = ref(/** @type {HTMLDialogElement | null} */ (null));
 
-defineExpose({
-  open: () => dialog.value.showModal(),
-  close: () => dialog.value.close(),
+// showModal() and not the open attribute: the attribute gives a dialog that is not modal.
+watch(open, (value) => {
+  if (value) {
+    dialog.value.showModal();
+  } else {
+    dialog.value.close();
+  }
 });
 
 // closedby="none" keeps the dialog open. The cancel handler is for browsers without closedby.
@@ -25,6 +30,7 @@ function onCancel(event) {
     ref="dialog"
     :closedby="closable ? 'any' : 'none'"
     @cancel="onCancel"
+    @close="open = false"
   >
     <slot />
   </dialog>

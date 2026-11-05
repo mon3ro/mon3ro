@@ -7,16 +7,23 @@
 // One rate request at a time: a new request cancels the one in flight, so a late answer does not
 // replace a newer one.
 
-import { reactive, shallowRef } from 'vue';
+import { shallowReactive, shallowRef } from 'vue';
 
 import * as price from './clients/price.js';
 import * as send from './send.js';
 import * as vault from './vault.js';
 import { Wallet } from './wallet.js';
-import { keysFromSecret, settingsKey } from './keys.js';
+import {
+  keysFromSecret,
+  settingsKeyFromSecret,
+  walletId,
+} from './keys.js';
 
 /**
  * @typedef {import('./wallet.js').State & {
+ *   id: string | null,
+ *   address: string | null,
+ *   subaddress: string | null,
  *   loading: boolean,
  *   settings: import('./vault.js').Settings | null,
  *   rate: import('./amount.js').Rate | null,
@@ -26,6 +33,9 @@ import { keysFromSecret, settingsKey } from './keys.js';
 /** @returns {SessionState} */
 function emptyState() {
   return {
+    id: null,
+    address: null,
+    subaddress: null,
     snapshot: null,
     error: null,
     approvalNeeded: false,
@@ -48,22 +58,22 @@ async function fullKeys(id) {
 /** @type {import('vue').ShallowRef<string[]>} - of the saved wallets */
 export const ids = shallowRef([]);
 
-/** @type {import('vue').ShallowRef<Wallet | null>} - null until the sign-in */
-export const current = shallowRef(null);
+/** @type {SessionState} - of the open wallet */
+export const state = shallowReactive(emptyState());
 
-/** @type {SessionState} - of the current wallet */
-export const state = reactive(emptyState());
+/** @type {Wallet | null} - null until the sign-in */
+let wallet = null;
 
-/** @type {Uint8Array | null} - of the current wallet: the settings change without the passkey */
-let currentSettingsKey = null;
+/** @type {Uint8Array | null} - of the wallet: the settings change without the passkey */
+let settingsKey = null;
 
 /** The rate request in flight. */
 let rateController = new AbortController();
 
-/** @param {Wallet} wallet */
-function show(wallet) {
-  if (current.value === wallet) {
-    Object.assign(state, wallet.status());
+/** @param {Wallet} opened */
+function show(opened) {
+  if (wallet === opened) {
+    Object.assign(state, opened.status());
     state.loading = false;
   }
 }
@@ -93,20 +103,25 @@ export async function init() {
  * again. A failure of the network does not stop the sign-in: the state shows the error.
  * @param {string} id
  * @param {import('./keys.js').WalletSecret} secret
- * @param {import('./vault.js').Settings} settings
  * @param {object} options
  * @param {boolean} options.isNew - created here, not restored: only the admin of the server sees it
  * @returns {Promise<void>}
  */
-async function signIn(id, secret, settings, { isNew }) {
-  const key = await settingsKey(secret);
+async function signIn(id, secret, { isNew }) {
+  const openedSettingsKey = await settingsKeyFromSecret(secret);
+  const settings = await vault.readSettings(id, openedSettingsKey);
   const keys = await keysFromSecret(secret);
-  const wallet = new Wallet(id, keys, settings.height, isNew);
-  await wallet.sync(keys).catch(() => undefined);
-  current.value = wallet;
-  currentSettingsKey = key;
-  state.settings = settings;
-  show(wallet);
+  const opened = new Wallet(id, keys, settings.height, isNew);
+  await opened.sync(keys).catch(() => undefined);
+  wallet = opened;
+  settingsKey = openedSettingsKey;
+  Object.assign(state, {
+    id,
+    address: opened.address,
+    subaddress: opened.subaddress,
+    settings,
+  });
+  show(opened);
   updateRate();
 }
 
@@ -119,10 +134,12 @@ async function signIn(id, secret, settings, { isNew }) {
  * @returns {Promise<void>}
  */
 export async function create(secret, height, { isNew }) {
-  const settings = { currency: 'USD', height };
-  const id = await vault.create(secret, settings);
+  // A browser shows the passkey only soon after the click. The id and the settings key take
+  // milliseconds, so they can come first.
+  const id = await walletId(secret);
+  await vault.create(id, secret, await settingsKeyFromSecret(secret), { currency: 'USD', height });
   ids.value = [...ids.value, id].sort();
-  await signIn(id, secret, settings, { isNew });
+  await signIn(id, secret, { isNew });
 }
 
 /**
@@ -131,9 +148,7 @@ export async function create(secret, height, { isNew }) {
  * @returns {Promise<void>}
  */
 export async function signInSaved(id) {
-  const secret = await vault.readSecret(id);
-  const settings = await vault.readSettings(id, await settingsKey(secret));
-  await signIn(id, secret, settings, { isNew: false });
+  await signIn(id, await vault.readSecret(id), { isNew: false });
 }
 
 /**
@@ -144,8 +159,8 @@ export async function forget(id) {
   await vault.remove(id);
   ids.value = ids.value.filter((item) => item !== id);
   rateController.abort();
-  current.value = null;
-  currentSettingsKey = null;
+  wallet = null;
+  settingsKey = null;
   Object.assign(state, emptyState());
 }
 
@@ -154,22 +169,22 @@ export async function refresh() {
   if (state.loading) {
     return;
   }
-  const wallet = current.value;
+  const opened = wallet;
   state.loading = true;
   updateRate();
-  await wallet.refresh();
-  show(wallet);
+  await opened.refresh();
+  show(opened);
 }
 
 /** @returns {Promise<void>} a load with the full keys, it asks for the passkey */
 export async function sync() {
-  const wallet = current.value;
+  const opened = wallet;
   // Before the passkey: a refresh must not start while the user confirms it.
   state.loading = true;
   try {
-    await wallet.sync(await fullKeys(wallet.id));
+    await opened.sync(await fullKeys(opened.id));
   } finally {
-    show(wallet);
+    show(opened);
   }
 }
 
@@ -178,16 +193,16 @@ export async function sync() {
  * @returns {Promise<void>}
  */
 export async function rescan(height) {
-  const wallet = current.value;
+  const opened = wallet;
   state.loading = true;
   try {
-    const saved = await vault.updateSettings(wallet.id, currentSettingsKey, { height });
-    if (current.value === wallet) {
+    const saved = await vault.updateSettings(opened.id, settingsKey, { height });
+    if (wallet === opened) {
       state.settings = saved;
     }
-    await wallet.rescan(height);
+    await opened.rescan(height);
   } finally {
-    show(wallet);
+    show(opened);
   }
 }
 
@@ -196,9 +211,9 @@ export async function rescan(height) {
  * @returns {Promise<void>}
  */
 export async function setCurrency(currency) {
-  const wallet = current.value;
-  const saved = await vault.updateSettings(wallet.id, currentSettingsKey, { currency });
-  if (current.value === wallet) {
+  const opened = wallet;
+  const saved = await vault.updateSettings(opened.id, settingsKey, { currency });
+  if (wallet === opened) {
     state.settings = saved;
     state.rate = null;
     updateRate();
@@ -211,7 +226,7 @@ export async function setCurrency(currency) {
  * @returns {send.Preview[]}
  */
 export function preview(recipient, amount) {
-  return current.value.preview(recipient, amount);
+  return wallet.preview(recipient, amount);
 }
 
 /**
@@ -222,8 +237,8 @@ export function preview(recipient, amount) {
  * @returns {Promise<send.Built>}
  */
 export async function build(recipient, amount, priority) {
-  const wallet = current.value;
-  return wallet.build(await fullKeys(wallet.id), recipient, amount, priority);
+  const opened = wallet;
+  return opened.build(await fullKeys(opened.id), recipient, amount, priority);
 }
 
 /**

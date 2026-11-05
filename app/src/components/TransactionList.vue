@@ -1,13 +1,17 @@
 <script setup>
 import { useI18n } from 'vue-i18n';
-import { computed, ref } from 'vue';
+import {
+  computed,
+  ref,
+  watch,
+} from 'vue';
 
 import BaseIcon from './BaseIcon.vue';
 import BottomSheet from './BottomSheet.vue';
 import CopyButton from './CopyButton.vue';
 import XmrAmount from './XmrAmount.vue';
 
-defineProps({
+const props = defineProps({
   /** @type {import('vue').PropType<import('../lib/history.js').HistoryItem[]>} */
   items: { type: Array, required: true },
   /** @type {import('vue').PropType<import('../lib/amount.js').Rate | null>} */
@@ -15,16 +19,23 @@ defineProps({
 });
 
 const { t, d } = useI18n();
-const details = ref(/** @type {import('../lib/history.js').HistoryItem | null} */ (null));
-const sheet = ref(null);
+// The hash and not the record: each update of the wallet makes new records.
+const selectedHash = ref(/** @type {string | null} */ (null));
+const details = computed(() => props.items.find((item) => item.hash === selectedHash.value) ?? null);
 // Also unknown outputs: without the address the wallet cannot read the amount of an output.
 const recipients = computed(() => details.value?.outputs.filter((output) => (
   output.type === 'recipient' || output.type === 'unknown'
 )) ?? []);
 
+// Without this the sheet opens by itself when a record that left the history comes back.
+watch(details, (item) => {
+  if (!item) {
+    selectedHash.value = null;
+  }
+});
+
 function open(item) {
-  details.value = item;
-  sheet.value.open();
+  selectedHash.value = item.hash;
 }
 
 /** @param {import('../lib/history.js').HistoryItem} item - with an amount */
@@ -97,7 +108,10 @@ function formatDate(time) {
     </li>
   </ul>
 
-  <BottomSheet ref="sheet">
+  <BottomSheet
+    :open="details !== null"
+    @update:open="selectedHash = null"
+  >
     <template v-if="details">
       <h2>{{ details.direction === 'in' ? t('history.received') : t('history.sent') }}</h2>
       <XmrAmount
@@ -161,7 +175,7 @@ function formatDate(time) {
       </dl>
       <button
         type="button"
-        @click="sheet.close()"
+        @click="selectedHash = null"
       >
         {{ t('common.close') }}
       </button>

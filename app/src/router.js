@@ -8,7 +8,7 @@ import SendView from './views/SendView.vue';
 import SettingsView from './views/SettingsView.vue';
 import StartView from './views/StartView.vue';
 import WalletView from './views/WalletView.vue';
-import { current } from './lib/session.js';
+import { state } from './lib/session.js';
 
 /** @type {import('vue-router').RouteRecordRaw[]} */
 const routes = [{
@@ -68,17 +68,17 @@ export const router = createRouter({
 
 // The open wallet lives only in the memory of the tab, so after a reload the saved wallet must be unlocked.
 router.beforeEach((to) => {
-  if (to.meta.wallet && !current.value) {
+  if (to.meta.wallet && !state.id) {
     return '/';
   }
-  if (to.path === '/' && current.value) {
+  if (to.path === '/' && state.id) {
     return '/wallet';
   }
   return true;
 });
 
-watch(current, (wallet) => {
-  if (!wallet) {
+watch(() => state.id, (id) => {
+  if (!id) {
     router.replace('/');
   }
 });

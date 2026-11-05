@@ -78,6 +78,6 @@ export async function walletId(secret) {
  * @param {WalletSecret} secret
  * @returns {Promise<Uint8Array>} 32 bytes
  */
-export async function settingsKey(secret) {
+export async function settingsKeyFromSecret(secret) {
   return hkdf(sha256, await rootSeed(secret), undefined, utf8.decode('mon3ro/settings-key/v1'), 32);
 }

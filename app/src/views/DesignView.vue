@@ -1,5 +1,4 @@
 <script setup>
-import { useI18n } from 'vue-i18n';
 import { computed, ref } from 'vue';
 
 import AddressCard from '../components/AddressCard.vue';
@@ -11,9 +10,8 @@ import FeePicker from '../components/FeePicker.vue';
 import MnemonicPhrase from '../components/MnemonicPhrase.vue';
 import NoticeCard from '../components/NoticeCard.vue';
 import SummaryRecipients from '../components/SummaryRecipients.vue';
+import TransactionList from '../components/TransactionList.vue';
 import XmrAmount from '../components/XmrAmount.vue';
-
-const { d } = useI18n();
 
 // The words and addresses are the BIP39 test vector "abandon ... about".
 const ADDRESS = '41zKDTC9HEKJC3uwDW8K6mg5XCgczYKph4ZZLMcibQkFXdKWLp1F53UYoWPAwgD7XHeGZPLnQnGZ2dpbPmfS5RmP8Tq5uWn';
@@ -25,9 +23,15 @@ const ADDRESSES = [
 const WORDS = [...Array(11).fill('abandon'), 'about'];
 const TXID = '5f3c8e2a9b7d4f1e6a0c3b8d2e7f9a1c4b6d8e0f2a3c5b7d9e1f3a5c7b9d1e3f';
 const FEES = [30_720_000n, 122_880_000n, 614_400_000n, 12_288_000_000n];
-const CURRENCIES = ['USD', 'EUR', 'GBP', 'JPY'];
+const CURRENCIES = [
+  { code: 'GBP', name: 'British pound' },
+  { code: 'EUR', name: 'Euro' },
+  { code: 'JPY', name: 'Japanese yen' },
+  { code: 'USD', name: 'US dollar' },
+];
 
 const hasRate = ref(true);
+const loading = ref(false);
 
 const currency = ref('USD');
 const rate = computed(() => (hasRate.value
@@ -41,13 +45,13 @@ const rate = computed(() => (hasRate.value
 const amount = ref(/** @type {bigint | null} */ (null));
 const balance = 2_503_781_250_000n;
 const amountError = computed(() => (amount.value !== null && amount.value > balance
-  ? 'The amount is more than your balance.'
+  ? 'Not enough unlocked funds for the amount and fee.'
   : ''));
 const priority = ref(1);
 
 const recipient = ref('');
 const recipientError = computed(() => (recipient.value && !/^[1-9A-HJ-NP-Za-km-z]{95,106}$/.test(recipient.value)
-  ? 'This is not a Monero address. Check it and try again.'
+  ? 'Invalid Monero address.'
   : ''));
 async function paste() {
   recipient.value = (await navigator.clipboard.readText()).trim();
@@ -57,32 +61,26 @@ const mnemonic = ref('');
 const mnemonicError = computed(() => {
   const words = mnemonic.value.trim().split(/\s+/).length;
   return mnemonic.value.trim() && ![12, 15, 18, 21, 24].includes(words)
-    ? 'A recovery phrase has 12, 15, 18, 21 or 24 words.'
+    ? 'Enter a recovery phrase with 12, 15, 18, 21, or 24 words.'
     : '';
 });
 const restoreHeight = ref('3512960');
 const heightValid = computed(() => /^\d+$/.test(restoreHeight.value.trim()));
-const derivationPath = ref("m/44'/128'/0'");
 
 const confirmed = ref(false);
+const forgetOpen = ref(false);
 
 const scanned = 3_517_420;
-const daemonHeight = 3_518_000;
+const chainHeight = 3_518_000;
 
 const history = [
   {
-    txid: TXID,
-    net: 1_250_000_000_000n,
-    height: 3_517_380,
-    time: 1_790_320_000_000,
-    outputs: [],
-    fee: null,
-  },
-  {
-    txid: TXID.split('').reverse().join(''),
-    net: -350_000_000_000n,
+    hash: 'b65aa659e7e963786a2582457c2a4e7d7da7a130a18d351279efb81f9175a766',
     height: null,
-    time: 1_790_340_000_000,
+    time: null,
+    direction: 'out',
+    amount: 350_000_000_000n,
+    fee: FEES[1],
     outputs: [
       {
         type: 'recipient',
@@ -95,24 +93,35 @@ const history = [
         amount: 150_000_000_000n,
       },
     ],
-    fee: FEES[1],
   },
   {
-    txid: TXID.replace(/a/g, 'b'),
-    net: -100_000_000_000n,
+    hash: TXID,
+    height: 3_517_380,
+    time: 1_790_320_000_000,
+    direction: 'in',
+    amount: 1_250_000_000_000n,
+    fee: null,
+    outputs: [],
+  },
+  {
+    hash: '09fd42332934a8a1912f6323f76e018104641b3d7824ee61cb77c4896d46b0be',
     height: 3_516_900,
     time: 1_790_260_000_000,
-    paymentId: '1f2e3d4c5b6a7980',
-    outputs: [{ type: 'unknown' }],
+    direction: 'out',
+    amount: 100_000_000_000n,
     fee: FEES[1],
+    outputs: [{ type: 'unknown' }],
+  },
+  {
+    hash: '373b9bc3fa31931136bdac5c5facb53f19f4b088b1e52c4702247f85d52707fb',
+    height: 3_516_200,
+    time: 1_790_180_000_000,
+    direction: 'out',
+    amount: null,
+    fee: null,
+    outputs: [],
   },
 ];
-
-const details = ref(null);
-
-function shortHash(hash) {
-  return `${hash.slice(0, 6)}…${hash.slice(-6)}`;
-}
 
 // The flow of a real send: the transaction is signed first, the summary shows the signed
 // transaction, and "Send" sends the same bytes.
@@ -131,6 +140,28 @@ function sign() {
 
 <template>
   <div class="design">
+    <Teleport to="#bar-actions">
+      <button
+        type="button"
+        class="icon"
+        aria-label="Refresh"
+        :aria-disabled="loading"
+        @click="loading = !loading"
+      >
+        <BaseIcon
+          name="refresh"
+          :class="{ spin: loading }"
+        />
+      </button>
+      <button
+        type="button"
+        class="icon"
+        aria-label="Settings"
+      >
+        <BaseIcon name="gear" />
+      </button>
+    </Teleport>
+
     <div class="controls row">
       <button
         type="button"
@@ -142,14 +173,14 @@ function sign() {
     </div>
 
     <section class="type">
-      <h2>Type and colour</h2>
+      <h2>Type and color</h2>
       <h1>12.5 XMR</h1>
       <h2>Section title</h2>
       <p>Body text explains what happens and what to do next. It stays short and plain.</p>
       <small>Muted text for hints, dates and fiat values.</small>
       <div class="row">
         <span
-          v-for="c in ['paper', 'sky-wash', 'lavender', 'mint', 'sunburst', 'ember', 'concrete']"
+          v-for="c in ['paper', 'sky-wash', 'lavender', 'mint', 'sunburst', 'ember', 'concrete', 'soft-mist']"
           :key="c"
           class="tag"
           :style="{ '--fill': `var(--${c})` }"
@@ -163,10 +194,10 @@ function sign() {
         type="button"
         class="primary"
       >
-        Create a wallet
+        Create wallet
       </button>
       <button type="button">
-        Restore
+        Restore wallet
       </button>
       <button
         type="button"
@@ -174,24 +205,6 @@ function sign() {
       >
         Continue
       </button>
-      <div class="row">
-        <button
-          type="button"
-          class="icon"
-          aria-label="Back"
-        >
-          <BaseIcon name="arrow-left" />
-        </button>
-        <button type="button">
-          <BaseIcon name="send" />Send
-        </button>
-        <button type="button">
-          <BaseIcon name="receive" />Receive
-        </button>
-        <button type="button">
-          Refresh
-        </button>
-      </div>
     </section>
 
     <section>
@@ -203,32 +216,44 @@ function sign() {
         </p>
       </NoticeCard>
       <NoticeCard tone="warn">
-        <p>Write these words down on paper. Without them you cannot restore this wallet.</p>
+        <p>
+          Write these words down on paper, in order, and keep them private. Without them you cannot restore this
+          wallet.
+        </p>
       </NoticeCard>
-      <NoticeCard tone="info">
-        <p>The scan server waits for its administrator. The balance and the history can be incomplete.</p>
+      <NoticeCard tone="warn">
+        <p>The scan server has not approved this wallet yet. Your balance and history may be incomplete.</p>
+      </NoticeCard>
+      <NoticeCard
+        tone="warn"
+        title="Not synced"
+      >
+        <p>New funds received. Unlock to update your balance and transaction history.</p>
+        <button type="button">
+          Unlock
+        </button>
+      </NoticeCard>
+      <NoticeCard tone="error">
+        <p>The server did not answer. Try again.</p>
       </NoticeCard>
       <NoticeCard
         tone="info"
         title="Sent"
         icon="check"
       >
-        <p>The network accepted the payment.</p>
+        <p>Transaction submitted. Waiting for confirmation.</p>
       </NoticeCard>
       <NoticeCard
         tone="error"
         icon="alert"
       >
-        <p>The network rejected the payment: double spend. Your funds did not move.</p>
+        <p>The network rejected the transaction: double spend. Your funds were not sent.</p>
       </NoticeCard>
       <NoticeCard
         tone="warn"
         icon="alert"
       >
-        <p>
-          No response from the network. Refresh the wallet to see if the payment went through. Do not send it
-          again before you check.
-        </p>
+        <p>Transaction status unknown. Refresh your wallet and check the transaction before sending again.</p>
       </NoticeCard>
     </section>
 
@@ -259,7 +284,7 @@ function sign() {
           :class="{ error: !heightValid }"
         >{{ heightValid
           ? 'The scan starts at this block. Default: one week ago.'
-          : 'Enter a block number in digits.' }}</small>
+          : 'Enter a block height.' }}</small>
       </label>
       <button
         type="button"
@@ -272,6 +297,12 @@ function sign() {
     <section>
       <h2>Backup</h2>
       <MnemonicPhrase :words="WORDS" />
+      <button
+        type="button"
+        class="primary"
+      >
+        I've written them down
+      </button>
       <MnemonicPhrase
         v-model:valid="confirmed"
         :words="WORDS"
@@ -289,7 +320,7 @@ function sign() {
     <section>
       <h2>Wallet</h2>
       <div class="card balance">
-        <span class="tag">Balance</span>
+        <span class="tag">Mon3ro Wallet 5f3c8e2a</span>
         <XmrAmount
           :atomic="balance"
           :rate="rate"
@@ -301,10 +332,10 @@ function sign() {
         </p>
         <progress
           :value="scanned + 1 - 3_512_960"
-          :max="daemonHeight - 3_512_960"
+          :max="chainHeight - 3_512_960"
         />
         <small>
-          Scanned to block {{ scanned }} of {{ daemonHeight }}
+          Scanning from block 3512960: {{ chainHeight - scanned }} blocks left
         </small>
       </div>
       <div class="row">
@@ -318,42 +349,16 @@ function sign() {
           <BaseIcon name="receive" />Receive
         </button>
       </div>
-      <ul class="history">
-        <li
-          v-for="tx in history"
-          :key="tx.txid"
-        >
-          <button
-            type="button"
-            class="card tx"
-            @click="details = tx"
-          >
-            <span
-              class="direction"
-              :data-direction="tx.net > 0n ? 'in' : 'out'"
-            >
-              <BaseIcon :name="tx.net > 0n ? 'receive' : 'send'" />
-            </span>
-            <span class="what">
-              <b>{{ tx.net > 0n ? 'Received' : 'Sent' }}</b>
-              <span
-                v-if="tx.height === null"
-                class="tag"
-                data-tone="warn"
-              >Pending</span>
-              <small v-else>{{ d(tx.time, 'dateTime') }}</small>
-              <small><code>{{ shortHash(tx.txid) }}</code></small>
-            </span>
-            <XmrAmount
-              class="net"
-              :atomic="tx.net"
-              :rate="rate"
-              fiat
-              signed
-            />
-          </button>
-        </li>
-      </ul>
+      <TransactionList
+        :items="history"
+        :rate="rate"
+        :chain-height="chainHeight"
+      />
+      <TransactionList
+        :items="[]"
+        :rate="rate"
+        :chain-height="chainHeight"
+      />
     </section>
 
     <section>
@@ -378,11 +383,6 @@ function sign() {
             type="button"
             @click="paste"
           >Paste</button>
-          <button
-            type="button"
-            class="icon"
-            aria-label="Scan QR code"
-          ><BaseIcon name="scan" /></button>
         </div>
         <small class="message error">{{ recipientError }}</small>
       </label>
@@ -394,7 +394,7 @@ function sign() {
         :max="balance"
         :error="amountError"
       />
-      <small>Model value: {{ amount === null ? '—' : `${amount} pXMR` }}</small>
+      <small>Only part of your available balance fits in one transaction. The rest stays in your wallet.</small>
       <FeePicker
         v-model="priority"
         :fees="FEES"
@@ -448,7 +448,7 @@ function sign() {
           <dd><code>{{ TXID }}</code></dd>
         </dl>
       </div>
-      <p>This is the exact amount, including the fee. You cannot cancel a payment after it is sent.</p>
+      <p>The total includes the fee. Sent transactions cannot be canceled.</p>
       <button
         type="button"
         class="primary"
@@ -461,21 +461,6 @@ function sign() {
     <section>
       <h2>Settings</h2>
       <label>
-        Fiat currency
-        <select v-model="currency">
-          <option
-            v-for="c in CURRENCIES"
-            :key="c"
-            :value="c"
-          >{{ c }}</option>
-        </select>
-      </label>
-      <FeePicker
-        v-model="priority"
-        :fees="FEES"
-        :rate="rate"
-      />
-      <label>
         Restore height
         <input
           v-model="restoreHeight"
@@ -483,99 +468,72 @@ function sign() {
           autocomplete="off"
           :aria-invalid="!heightValid"
         >
-        <small class="message error">{{ heightValid ? '' : 'Enter a block number in digits.' }}</small>
+        <small
+          class="message"
+          :class="{ error: !heightValid }"
+        >{{ heightValid
+          ? 'Only a lower block starts a new scan.'
+          : 'Enter a block height.' }}</small>
       </label>
+      <NoticeCard tone="info">
+        <p>The server scans the wallet from block 3512960.</p>
+      </NoticeCard>
       <button type="button">
         Rescan
       </button>
       <label>
-        Derivation path
-        <input
-          v-model="derivationPath"
-          class="mono"
-          autocomplete="off"
-          spellcheck="false"
-        >
-        <small class="message">A change opens a different wallet.</small>
+        Fiat currency
+        <select v-model="currency">
+          <option
+            v-for="{ code, name } in CURRENCIES"
+            :key="code"
+            :value="code"
+          >{{ name }}</option>
+        </select>
       </label>
+      <button
+        type="button"
+        @click="forgetOpen = true"
+      >
+        Forget wallet on this device
+      </button>
       <small>v0.0.0 (0000000)</small>
     </section>
 
-    <BottomSheet
-      :open="details !== null"
-      @update:open="details = null"
-    >
-      <template v-if="details">
-        <h2>{{ details.net > 0n ? 'Received' : 'Sent' }}</h2>
-        <XmrAmount
-          :atomic="details.net"
-          :rate="rate"
-          fiat
-          signed
-          exact
-          display
-        />
-        <dl class="summary">
-          <dt>Status</dt>
-          <dd v-if="details.height === null">
-            Pending
-          </dd>
-          <dd v-else>
-            {{ daemonHeight - details.height + 1 }} confirmations
-          </dd>
-          <dt>Date</dt>
-          <dd>{{ d(details.time, 'dateTime') }}</dd>
-          <SummaryRecipients
-            :outputs="details.outputs"
-            :rate="rate"
-          />
-          <template v-if="details.fee !== null">
-            <dt>Fee</dt>
-            <dd>
-              <XmrAmount
-                :atomic="details.fee"
-                :rate="rate"
-                fiat
-                exact
-              />
-            </dd>
-            <dt>Total</dt>
-            <dd>
-              <XmrAmount
-                :atomic="-details.net + details.fee"
-                :rate="rate"
-                fiat
-                exact
-              />
-            </dd>
-          </template>
-          <dt>Transaction ID</dt>
-          <dd class="copyable">
-            <code>{{ details.txid }}</code>
-            <CopyButton :value="details.txid" />
-          </dd>
-          <template v-if="details.paymentId">
-            <dt>Payment ID</dt>
-            <dd><code>{{ details.paymentId }}</code></dd>
-          </template>
-        </dl>
-        <button
-          type="button"
-          @click="details = null"
-        >
-          Close
-        </button>
-      </template>
+    <BottomSheet v-model:open="forgetOpen">
+      <h2>Forget wallet</h2>
+      <NoticeCard tone="warn">
+        <p>
+          This removes the wallet and its settings from this device. Your funds stay on the network. You need your
+          recovery phrase to restore the wallet.
+        </p>
+      </NoticeCard>
+      <button
+        type="button"
+        class="primary"
+        @click="forgetOpen = false"
+      >
+        Forget
+      </button>
+      <button
+        type="button"
+        @click="forgetOpen = false"
+      >
+        Cancel
+      </button>
     </BottomSheet>
 
-    <BottomSheet v-model:open="resultOpen">
+    <BottomSheet
+      :open="resultOpen"
+      :closable="false"
+    >
       <h2>Sent</h2>
       <NoticeCard
         tone="info"
         title="Sent"
         icon="check"
       >
-        <p>The network accepted the payment.</p>
+        <p>Transaction submitted. Waiting for confirmation.</p>
       </NoticeCard>
       <dl class="summary">
         <dt>Transaction ID</dt>
@@ -599,7 +557,7 @@ function sign() {
     >
       <h2>Signing</h2>
       <progress />
-      <p>Signing the transaction. Keep this tab open.</p>
+      <p>Keep this tab open until signing is complete.</p>
     </BottomSheet>
   </div>
 </template>
@@ -636,7 +594,6 @@ section {
   }
 }
 
-
 .balance {
   --fill: var(--lavender);
 
@@ -648,77 +605,15 @@ section {
   gap: var(--space-2);
 }
 
-.history {
-  display: grid;
-  gap: var(--gap);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-
-}
-
-/* A row is a button that opens the details, so the button look of the base styles is reset here. */
-.tx {
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  gap: var(--space-3);
-  align-items: center;
-  inline-size: 100%;
-  padding: var(--space-4);
-  font: inherit;
-  letter-spacing: inherit;
-  text-align: start;
-  text-transform: none;
-
-  &:hover {
-    background: var(--soft-mist);
-  }
-
-  & .net {
-    justify-items: end;
-    text-align: end;
+@media (prefers-reduced-motion: no-preference) {
+  .spin {
+    animation: spin 1s linear infinite;
   }
 }
 
-.what {
-  display: grid;
-  gap: var(--space-1);
-  justify-items: start;
-  min-inline-size: 0;
-
-  & small {
-    white-space: nowrap;
-  }
-
-  /* The status tag takes the place of the date, so it keeps the height of a text line. */
-  & .tag {
-    block-size: calc(var(--text-body) * 1.39);
-    padding-block: 0;
-  }
-}
-
-/* On a narrow column the icon is hidden: the date and the txid need its room to stay on one line.
-   The sign and the title still show the direction. */
-@container (width < 20rem) {
-  .tx {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-
-  .tx .direction {
-    display: none;
-  }
-}
-
-.direction {
-  display: grid;
-  place-items: center;
-  inline-size: var(--tap);
-  aspect-ratio: 1;
-  border: var(--outline);
-  border-radius: var(--radius-field);
-  background: var(--paper);
-
-  &[data-direction="in"] {
-    background: var(--mint);
+@keyframes spin {
+  to {
+    rotate: 1turn;
   }
 }
 </style>

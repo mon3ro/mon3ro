@@ -147,6 +147,11 @@
     "scanStatus": "The server scans the wallet from block {height}.",
     "errors": {
       "height": "Enter a block height."
+    },
+    "sections": {
+      "scan": "Scanning",
+      "display": "Display",
+      "device": "This device"
     }
   },
   "sign": {

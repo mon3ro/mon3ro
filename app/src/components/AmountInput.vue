@@ -180,8 +180,8 @@ function fillMax() {
 
 .field {
   gap: var(--space-2);
-  padding: var(--space-4);
-  border-radius: var(--radius-field);
+  padding: var(--space-5);
+  border-radius: var(--radius-card);
 
   /* One 2px line, like the focus of other fields. */
   &:focus-within {

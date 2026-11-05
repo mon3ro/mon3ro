@@ -61,9 +61,9 @@ legend {
   justify-content: space-between;
   gap: var(--space-3);
   min-block-size: var(--tap);
-  padding: var(--space-3) var(--space-4);
+  padding: var(--space-3) var(--space-5);
   border: var(--outline);
-  border-radius: var(--radius-field);
+  border-radius: var(--radius-pill);
   background: var(--paper);
   cursor: pointer;
   transition: background var(--dur) var(--ease);

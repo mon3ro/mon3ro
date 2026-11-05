@@ -127,6 +127,10 @@ function closeResult() {
 
 <template>
   <div class="send">
+    <header class="intro">
+      <span class="tag">{{ t('send.step', { n: step === 'form' ? 1 : 2 }) }}</span>
+      <h2>{{ t(`send.headings.${step}`) }}</h2>
+    </header>
     <template v-if="step === 'form'">
       <SyncNotice />
       <label>
@@ -180,7 +184,7 @@ function closeResult() {
     </template>
 
     <template v-else-if="built">
-      <div class="card">
+      <div class="card review">
         <XmrAmount
           :atomic="built.parsed.amount"
           :rate="state.rate"

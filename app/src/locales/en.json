@@ -95,7 +95,12 @@
       "address": "Invalid Monero address."
     },
     "maxPartial": "Only part of your available balance fits in one transaction. The rest stays in your wallet.",
-    "confirm": "The total includes the fee. Sent transactions cannot be canceled."
+    "confirm": "The total includes the fee. Sent transactions cannot be canceled.",
+    "step": "Step {n} of 2",
+    "headings": {
+      "form": "Who and how much",
+      "summary": "Check and send"
+    }
   },
   "summary": {
     "recipient": "Recipient",

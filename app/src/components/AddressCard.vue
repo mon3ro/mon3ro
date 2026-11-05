@@ -52,15 +52,23 @@ function step(delta) {
       v-html="qr"
     />
     <!-- eslint-enable vue/no-v-html -->
-    <code>{{ shown.address }}</code>
+    <code class="address-text">{{ shown.address }}</code>
     <CopyButton
-      class="copy"
+      class="copy primary"
       :value="shown.address"
     />
   </div>
 </template>
 
 <style scoped>
+/* Mint is the colour of incoming funds, as on the received rows of the history. */
+.address {
+  --fill: var(--mint);
+
+  gap: var(--space-4);
+  border-radius: var(--radius-hero);
+}
+
 .pager {
   display: grid;
   grid-template-columns: auto 1fr auto;
@@ -78,8 +86,12 @@ function step(delta) {
 
 .qr {
   justify-self: center;
-  inline-size: min(100%, 14rem);
+  inline-size: min(100%, 16rem);
   aspect-ratio: 1;
+  padding: var(--space-4);
+  border: var(--outline);
+  border-radius: var(--radius-card);
+  background: var(--paper);
 
   & :deep(svg) {
     display: block;
@@ -89,7 +101,15 @@ function step(delta) {
   }
 }
 
+/* The address sits in a white box like a read-only field, so it reads as the thing to copy. */
+.address-text {
+  padding: var(--space-3) var(--space-4);
+  border: var(--outline);
+  border-radius: var(--radius-field);
+  background: var(--paper);
+}
+
 .copy {
-  justify-self: start;
+  inline-size: 100%;
 }
 </style>

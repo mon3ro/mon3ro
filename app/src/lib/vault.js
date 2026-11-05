@@ -4,6 +4,7 @@ import { utf8 } from '@scure/base';
 
 import * as passkey from './passkey.js';
 import { StorageError } from './errors.js';
+import { walletName } from './wallet.js';
 import {
   deriveKey,
   seal,
@@ -16,6 +17,7 @@ import {
  * @property {number} version
  * @property {number} createdAt - ms
  * @property {Uint8Array<ArrayBuffer>} credentialId
+ * @property {Uint8Array<ArrayBuffer>} userId
  * @property {Uint8Array<ArrayBuffer>} prfSalt
  * @property {Uint8Array} secret - the sealed WalletSecret
  */
@@ -150,7 +152,11 @@ async function unlock(id) {
  */
 export async function create(id, secret, settingsKey, settings) {
   const prfSalt = randomBytes(32);
-  const { credentialId, prf } = await passkey.register(prfSalt, id);
+  const {
+    credentialId,
+    userId,
+    prf,
+  } = await passkey.register(prfSalt, walletName(id));
   try {
     const sealedSecret = sealJson(deriveKey(prf), aad(id, 'wallets'), secret);
     const sealedSettings = sealJson(settingsKey, aad(id, 'settings'), settings);
@@ -160,6 +166,7 @@ export async function create(id, secret, settingsKey, settings) {
       version: 1,
       createdAt: Date.now(),
       credentialId,
+      userId,
       prfSalt,
       secret: sealedSecret,
     });

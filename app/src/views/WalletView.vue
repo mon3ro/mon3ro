@@ -13,6 +13,7 @@ import SyncNotice from '../components/SyncNotice.vue';
 import TransactionList from '../components/TransactionList.vue';
 import XmrAmount from '../components/XmrAmount.vue';
 import { errorKey } from '../lib/errors.js';
+import { walletName } from '../lib/wallet.js';
 import { refresh, state } from '../lib/session.js';
 
 const { t } = useI18n();
@@ -91,7 +92,7 @@ onUnmounted(() => {
       v-if="state.snapshot"
       class="card balance"
     >
-      <span class="tag">{{ t('wallet.balance') }}</span>
+      <span class="tag">{{ walletName(state.id) }}</span>
       <XmrAmount
         :atomic="state.snapshot.balance"
         :rate="state.rate"

@@ -84,17 +84,20 @@ export async function forget(credentialId) {
 /**
  * Some authenticators give the PRF output only on get and not on create, so then a get follows.
  * @param {Uint8Array<ArrayBuffer>} salt
- * @param {string} id - of the wallet
- * @returns {Promise<{credentialId: Uint8Array<ArrayBuffer>, prf: Uint8Array}>}
+ * @param {string} name
+ * @returns {Promise<{
+ *   credentialId: Uint8Array<ArrayBuffer>,
+ *   userId: Uint8Array<ArrayBuffer>,
+ *   prf: Uint8Array,
+ * }>}
  */
-export async function register(salt, id) {
-  // The password manager shows the name. The start of the id tells apart the passkeys of different wallets.
-  const name = `Mon3ro Wallet ${id.slice(0, 8)}`;
+export async function register(salt, name) {
+  const userId = randomBytes(16);
   const credential = await call(() => navigator.credentials.create({
     publicKey: {
       rp: { name: 'mon3ro' },
       user: {
-        id: randomBytes(16),
+        id: userId,
         name,
         displayName: name,
       },
@@ -110,7 +113,11 @@ export async function register(salt, id) {
     if (credential.getClientExtensionResults().prf?.enabled === false) {
       throw new PasskeyError('unsupported');
     }
-    return { credentialId, prf: prfResult(credential) ?? await evaluate(credentialId, salt) };
+    return {
+      credentialId,
+      userId,
+      prf: prfResult(credential) ?? await evaluate(credentialId, salt),
+    };
   } catch (error) {
     // The wallet does not keep this passkey, so it must not stay in the manager.
     await forget(credentialId);

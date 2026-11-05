@@ -5,15 +5,19 @@ import { onBeforeRouteLeave, useRouter } from 'vue-router';
 
 import MnemonicPhrase from '../components/MnemonicPhrase.vue';
 import NoticeCard from '../components/NoticeCard.vue';
-import { create } from '../lib/session.js';
 import { errorKey } from '../lib/errors.js';
 import { nextBlockHeight } from '../lib/wallet.js';
 import { DEFAULT_PATH, generateMnemonic } from '../lib/keys.js';
+import { create, ids } from '../lib/session.js';
 
 const CONFIRM_WORDS = 3;
 
 const { t } = useI18n();
 const router = useRouter();
+
+if (ids.value.length) {
+  router.replace('/');
+}
 
 // The steps share one route: the mnemonic stays in this component and not in the URL.
 const step = ref(/** @type {'notice' | 'backup' | 'confirm'} */ ('notice'));

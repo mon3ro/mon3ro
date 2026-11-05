@@ -46,7 +46,6 @@
     "approval": "The scan server has not approved this wallet yet. Your balance and history may be incomplete."
   },
   "wallet": {
-    "balance": "Balance",
     "locked": "Locked:",
     "scanning": "Scanning from block {start}: {left} block left | Scanning from block {start}: {left} blocks left",
     "scanned": "Scanned from block {start}, up to date",

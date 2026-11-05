@@ -104,6 +104,14 @@ export function isHeight(text) {
 }
 
 /**
+ * @param {string} id - from walletIdFromSeed
+ * @returns {string}
+ */
+export function walletName(id) {
+  return `Mon3ro Wallet ${id.slice(0, 8)}`;
+}
+
+/**
  * @param {lws.Output} output - a RingCT output, with rct
  * @returns {import('monerolib').wallet.TxOutput & {isCoinbase: boolean}}
  */

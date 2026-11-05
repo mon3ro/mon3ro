@@ -8,19 +8,23 @@ import {
 import { onBeforeRouteLeave, useRouter } from 'vue-router';
 
 import NoticeCard from '../components/NoticeCard.vue';
-import { create } from '../lib/session.js';
 import { errorKey } from '../lib/errors.js';
 import {
   DEFAULT_PATH,
   isValidMnemonic,
   normalizeMnemonic,
 } from '../lib/keys.js';
+import { create, ids } from '../lib/session.js';
 import { defaultRestoreHeight, isHeight } from '../lib/wallet.js';
 
 const WORD_COUNTS = [12, 15, 18, 21, 24];
 
 const { t } = useI18n();
 const router = useRouter();
+
+if (ids.value.length) {
+  router.replace('/');
+}
 
 const mnemonic = ref('');
 const height = ref('');

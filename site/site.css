@@ -698,11 +698,14 @@
 
 .reveal-armed .reveal:not(.is-in) {
   opacity: 0;
+}
+
+/* Keep unrevealed content in the a11y tree; only drop focusable CTAs from tab order. */
+.reveal-armed .reveal:not(.is-in) a {
   visibility: hidden;
 }
 
 .reveal.is-in {
-  visibility: visible;
   animation: slide-up 0.55s var(--ease) both;
 }
 
@@ -717,6 +720,9 @@
 @media print {
   .reveal-armed .reveal:not(.is-in) {
     opacity: 1;
+  }
+
+  .reveal-armed .reveal:not(.is-in) a {
     visibility: visible;
   }
 

@@ -1,4 +1,5 @@
 <script setup>
+import { useI18n } from 'vue-i18n';
 import { computed, ref } from 'vue';
 
 import AddressCard from '../components/AddressCard.vue';
@@ -9,7 +10,10 @@ import CopyButton from '../components/CopyButton.vue';
 import FeePicker from '../components/FeePicker.vue';
 import MnemonicPhrase from '../components/MnemonicPhrase.vue';
 import NoticeCard from '../components/NoticeCard.vue';
+import SummaryRecipients from '../components/SummaryRecipients.vue';
 import XmrAmount from '../components/XmrAmount.vue';
+
+const { d } = useI18n();
 
 // The words and addresses are the BIP39 test vector "abandon ... about".
 const ADDRESS = '41zKDTC9HEKJC3uwDW8K6mg5XCgczYKph4ZZLMcibQkFXdKWLp1F53UYoWPAwgD7XHeGZPLnQnGZ2dpbPmfS5RmP8Tq5uWn';
@@ -70,15 +74,37 @@ const history = [
     txid: TXID,
     net: 1_250_000_000_000n,
     height: 3_517_380,
-    time: 1_790_320_000,
+    time: 1_790_320_000_000,
+    outputs: [],
+    fee: null,
   },
   {
-    txid: TXID.split('').reverse().join(''), net: -350_000_000_000n, height: null, time: 1_790_340_000,
-    recipients: [{ address: SUBADDRESS, amount: 200_000_000_000n }, { address: ADDRESS, amount: 149_877_120_000n }],
+    txid: TXID.split('').reverse().join(''),
+    net: -350_000_000_000n,
+    height: null,
+    time: 1_790_340_000_000,
+    outputs: [
+      {
+        type: 'recipient',
+        address: SUBADDRESS,
+        amount: 200_000_000_000n,
+      },
+      {
+        type: 'recipient',
+        address: ADDRESS,
+        amount: 150_000_000_000n,
+      },
+    ],
+    fee: FEES[1],
   },
   {
-    txid: TXID.replace(/a/g, 'b'), net: -100_000_000_000n, height: 3_516_900, time: 1_790_260_000,
-    paymentId: '1f2e3d4c5b6a7980', recipients: [{ address: ADDRESS, amount: undefined }],
+    txid: TXID.replace(/a/g, 'b'),
+    net: -100_000_000_000n,
+    height: 3_516_900,
+    time: 1_790_260_000_000,
+    paymentId: '1f2e3d4c5b6a7980',
+    outputs: [{ type: 'unknown' }],
+    fee: FEES[1],
   },
 ];
 
@@ -86,16 +112,6 @@ const details = ref(null);
 
 function shortHash(hash) {
   return `${hash.slice(0, 6)}…${hash.slice(-6)}`;
-}
-
-function formatDate(time) {
-  return new Intl.DateTimeFormat('en', {
-    day: 'numeric',
-    month: 'short',
-    hour: '2-digit',
-    minute: '2-digit',
-    hourCycle: 'h23',
-  }).format(time * 1000);
 }
 
 // The flow of a real send: the transaction is signed first, the summary shows the signed
@@ -325,7 +341,7 @@ function sign() {
                 class="tag"
                 data-tone="warn"
               >Pending</span>
-              <small v-else>{{ formatDate(tx.time) }}</small>
+              <small v-else>{{ d(tx.time, 'dateTime') }}</small>
               <small><code>{{ shortHash(tx.txid) }}</code></small>
             </span>
             <XmrAmount
@@ -395,41 +411,43 @@ function sign() {
 
     <section ref="summary">
       <h2>Summary</h2>
-      <dl class="card summary">
-        <dt>To</dt>
-        <dd><code>{{ SUBADDRESS }}</code></dd>
-        <dt>Amount</dt>
-        <dd>
-          <XmrAmount
-            :atomic="350_000_000_000n"
+      <div class="card">
+        <XmrAmount
+          :atomic="350_000_000_000n"
+          :rate="rate"
+          fiat
+          exact
+          display
+        />
+        <dl class="summary">
+          <SummaryRecipients
+            :outputs="[{ type: 'recipient', address: SUBADDRESS, amount: 350_000_000_000n }]"
             :rate="rate"
-            fiat
-            exact
           />
-        </dd>
-        <dt>Fee</dt>
-        <dd>
-          <XmrAmount
-            :atomic="FEES[priority]"
-            :rate="rate"
-            fiat
-            exact
-          />
-        </dd>
-        <dt>Total</dt>
-        <dd>
-          <XmrAmount
-            :atomic="350_000_000_000n + FEES[priority]"
-            :rate="rate"
-            fiat
-            exact
-          />
-        </dd>
-        <dt>Inputs</dt>
-        <dd>2</dd>
-        <dt>Transaction ID</dt>
-        <dd><code>{{ TXID }}</code></dd>
-      </dl>
+          <dt>Fee</dt>
+          <dd>
+            <XmrAmount
+              :atomic="FEES[priority]"
+              :rate="rate"
+              fiat
+              exact
+            />
+          </dd>
+          <dt>Total</dt>
+          <dd>
+            <XmrAmount
+              :atomic="350_000_000_000n + FEES[priority]"
+              :rate="rate"
+              fiat
+              exact
+            />
+          </dd>
+          <dt>Inputs</dt>
+          <dd>2</dd>
+          <dt>Transaction ID</dt>
+          <dd><code>{{ TXID }}</code></dd>
+        </dl>
+      </div>
       <p>This is the exact amount, including the fee. You cannot cancel a payment after it is sent.</p>
       <button
         type="button"
@@ -503,33 +521,39 @@ function sign() {
             Pending
           </dd>
           <dd v-else>
-            Confirmed in block {{ details.height }}
+            {{ daemonHeight - details.height + 1 }} confirmations
           </dd>
           <dt>Date</dt>
-          <dd>{{ formatDate(details.time) }}</dd>
+          <dd>{{ d(details.time, 'dateTime') }}</dd>
+          <SummaryRecipients
+            :outputs="details.outputs"
+            :rate="rate"
+          />
+          <template v-if="details.fee !== null">
+            <dt>Fee</dt>
+            <dd>
+              <XmrAmount
+                :atomic="details.fee"
+                :rate="rate"
+                fiat
+                exact
+              />
+            </dd>
+            <dt>Total</dt>
+            <dd>
+              <XmrAmount
+                :atomic="-details.net + details.fee"
+                :rate="rate"
+                fiat
+                exact
+              />
+            </dd>
+          </template>
           <dt>Transaction ID</dt>
           <dd class="copyable">
             <code>{{ details.txid }}</code>
             <CopyButton :value="details.txid" />
           </dd>
-          <template v-if="details.recipients">
-            <dt>To</dt>
-            <dd
-              v-for="r in details.recipients"
-              :key="r.address"
-              class="recipient"
-            >
-              <code>{{ r.address }}</code>
-              <XmrAmount
-                v-if="r.amount !== undefined"
-                :atomic="r.amount"
-                :rate="rate"
-                fiat
-                exact
-              />
-              <small v-else>Unknown amount</small>
-            </dd>
-          </template>
           <template v-if="details.paymentId">
             <dt>Payment ID</dt>
             <dd><code>{{ details.paymentId }}</code></dd>

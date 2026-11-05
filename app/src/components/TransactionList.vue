@@ -9,6 +9,7 @@ import {
 import BaseIcon from './BaseIcon.vue';
 import BottomSheet from './BottomSheet.vue';
 import CopyButton from './CopyButton.vue';
+import SummaryRecipients from './SummaryRecipients.vue';
 import XmrAmount from './XmrAmount.vue';
 
 const props = defineProps({
@@ -16,16 +17,14 @@ const props = defineProps({
   items: { type: Array, required: true },
   /** @type {import('vue').PropType<import('../lib/amount.js').Rate | null>} */
   rate: { type: Object, default: null },
+  /** The last block of the chain. */
+  chainHeight: { type: Number, required: true },
 });
 
 const { t, d } = useI18n();
 // The hash and not the record: each update of the wallet makes new records.
 const selectedHash = ref(/** @type {string | null} */ (null));
 const details = computed(() => props.items.find((item) => item.hash === selectedHash.value) ?? null);
-// Also unknown outputs: without the address the wallet cannot read the amount of an output.
-const recipients = computed(() => details.value?.outputs.filter((output) => (
-  output.type === 'recipient' || output.type === 'unknown'
-)) ?? []);
 
 // Without this the sheet opens by itself when a record that left the history comes back.
 watch(details, (item) => {
@@ -47,14 +46,13 @@ function shortHash(hash) {
   return `${hash.slice(0, 6)}…${hash.slice(-6)}`;
 }
 
-function formatDate(time) {
-  return d(time, {
-    day: 'numeric',
-    month: 'short',
-    hour: '2-digit',
-    minute: '2-digit',
-    hourCycle: 'h23',
-  });
+/**
+ * As in wallet2, the block of the transaction is its first confirmation.
+ * @param {import('../lib/history.js').HistoryItem} item - in a block
+ * @returns {number}
+ */
+function confirmations(item) {
+  return props.chainHeight - item.height + 1;
 }
 </script>
 
@@ -101,7 +99,7 @@ function formatDate(time) {
             class="tag"
             data-tone="warn"
           >{{ t('history.pending') }}</span>
-          <small v-else>{{ formatDate(item.time) }}</small>
+          <small v-else>{{ d(item.time, 'dateTime') }}</small>
           <small><code>{{ shortHash(item.hash) }}</code></small>
         </span>
       </button>
@@ -132,30 +130,36 @@ function formatDate(time) {
           {{ t('history.pending') }}
         </dd>
         <dd v-else>
-          {{ t('history.confirmed', { height: details.height }) }}
+          {{ t('history.confirmations', confirmations(details)) }}
         </dd>
         <template v-if="details.time !== null">
           <dt>{{ t('history.date') }}</dt>
-          <dd>{{ formatDate(details.time) }}</dd>
+          <dd>{{ d(details.time, 'dateTime') }}</dd>
         </template>
-        <template v-if="recipients.length">
-          <dt>{{ t('summary.to') }}</dt>
-          <dd
-            v-for="(output, i) in recipients"
-            :key="i"
-            class="recipient"
-          >
-            <template v-if="output.type === 'recipient'">
-              <code>{{ output.address }}</code>
-              <XmrAmount
-                :atomic="output.amount"
-                exact
-              />
-            </template>
-            <template v-else>
-              <span>{{ t('summary.stealthAddress') }}</span>
-              <span>{{ t('summary.hiddenAmount') }}</span>
-            </template>
+        <SummaryRecipients
+          :outputs="details.outputs"
+          :rate="rate"
+        />
+        <template v-if="details.fee !== null">
+          <dt>{{ t('summary.fee') }}</dt>
+          <dd>
+            <XmrAmount
+              :atomic="details.fee"
+              :rate="rate"
+              fiat
+              exact
+            />
+          </dd>
+        </template>
+        <template v-if="details.amount !== null && details.fee !== null">
+          <dt>{{ t('summary.total') }}</dt>
+          <dd>
+            <XmrAmount
+              :atomic="details.amount + details.fee"
+              :rate="rate"
+              fiat
+              exact
+            />
           </dd>
         </template>
         <dt>{{ t('summary.txid') }}</dt>
@@ -163,15 +167,6 @@ function formatDate(time) {
           <code>{{ details.hash }}</code>
           <CopyButton :value="details.hash" />
         </dd>
-        <template v-if="details.fee !== null">
-          <dt>{{ t('summary.fee') }}</dt>
-          <dd>
-            <XmrAmount
-              :atomic="details.fee"
-              exact
-            />
-          </dd>
-        </template>
       </dl>
       <button
         type="button"

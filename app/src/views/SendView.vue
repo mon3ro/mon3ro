@@ -12,6 +12,7 @@ import BottomSheet from '../components/BottomSheet.vue';
 import CopyButton from '../components/CopyButton.vue';
 import FeePicker from '../components/FeePicker.vue';
 import NoticeCard from '../components/NoticeCard.vue';
+import SummaryRecipients from '../components/SummaryRecipients.vue';
 import SyncNotice from '../components/SyncNotice.vue';
 import XmrAmount from '../components/XmrAmount.vue';
 import { DEFAULT_PRIORITY, parseAddress } from '../lib/send.js';
@@ -47,9 +48,6 @@ const recipient = computed(() => {
     return null;
   }
 });
-const recipients = computed(() => built.value?.parsed.outputs.filter((output) => (
-  output.type === 'recipient' || output.type === 'unknown'
-)) ?? []);
 const addressError = computed(() => (text.value.trim() && !recipient.value ? t('send.errors.address') : ''));
 
 const sweeps = computed(() => state.snapshot && recipient.value && preview(recipient.value, null));
@@ -182,59 +180,43 @@ function closeResult() {
     </template>
 
     <template v-else-if="built">
-      <dl class="card summary">
-        <template v-if="recipients.length">
-          <dt>{{ t('summary.to') }}</dt>
-          <dd
-            v-for="(output, i) in recipients"
-            :key="i"
-            class="recipient"
-          >
-            <template v-if="output.type === 'recipient'">
-              <code>{{ output.address }}</code>
-              <XmrAmount
-                :atomic="output.amount"
-                exact
-              />
-            </template>
-            <template v-else>
-              <span>{{ t('summary.stealthAddress') }}</span>
-              <span>{{ t('summary.hiddenAmount') }}</span>
-            </template>
+      <div class="card">
+        <XmrAmount
+          :atomic="built.parsed.amount"
+          :rate="state.rate"
+          fiat
+          exact
+          display
+        />
+        <dl class="summary">
+          <SummaryRecipients
+            :outputs="built.parsed.outputs"
+            :rate="state.rate"
+          />
+          <dt>{{ t('summary.fee') }}</dt>
+          <dd>
+            <XmrAmount
+              :atomic="built.parsed.fee"
+              :rate="state.rate"
+              fiat
+              exact
+            />
           </dd>
-        </template>
-        <dt>{{ t('summary.amount') }}</dt>
-        <dd>
-          <XmrAmount
-            :atomic="built.parsed.amount"
-            :rate="state.rate"
-            fiat
-            exact
-          />
-        </dd>
-        <dt>{{ t('summary.fee') }}</dt>
-        <dd>
-          <XmrAmount
-            :atomic="built.parsed.fee"
-            :rate="state.rate"
-            fiat
-            exact
-          />
-        </dd>
-        <dt>{{ t('summary.total') }}</dt>
-        <dd>
-          <XmrAmount
-            :atomic="built.parsed.amount + built.parsed.fee"
-            :rate="state.rate"
-            fiat
-            exact
-          />
-        </dd>
-        <dt>{{ t('summary.inputs') }}</dt>
-        <dd>{{ built.parsed.inputs.length }}</dd>
-        <dt>{{ t('summary.txid') }}</dt>
-        <dd><code>{{ built.txid }}</code></dd>
-      </dl>
+          <dt>{{ t('summary.total') }}</dt>
+          <dd>
+            <XmrAmount
+              :atomic="built.parsed.amount + built.parsed.fee"
+              :rate="state.rate"
+              fiat
+              exact
+            />
+          </dd>
+          <dt>{{ t('summary.inputs') }}</dt>
+          <dd>{{ built.parsed.inputs.length }}</dd>
+          <dt>{{ t('summary.txid') }}</dt>
+          <dd><code>{{ built.txid }}</code></dd>
+        </dl>
+      </div>
       <p>{{ t('send.confirm') }}</p>
       <button
         type="button"

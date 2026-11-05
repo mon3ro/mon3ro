@@ -125,6 +125,7 @@ onUnmounted(() => {
       v-if="state.snapshot"
       :items="state.snapshot.history"
       :rate="state.rate"
+      :chain-height="state.snapshot.chainHeight"
     />
   </div>
 </template>

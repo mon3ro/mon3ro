@@ -59,7 +59,7 @@
     "sent": "Sent",
     "received": "Received",
     "status": "Status",
-    "confirmed": "Confirmed in block {height}",
+    "confirmations": "{n} confirmation | {n} confirmations",
     "date": "Date",
     "empty": "No transactions yet."
   },
@@ -86,7 +86,8 @@
     "confirm": "The total includes the fee. Sent transactions cannot be canceled."
   },
   "summary": {
-    "to": "To",
+    "recipient": "Recipient",
+    "recipientNumber": "Recipient #{n}",
     "amount": "Amount",
     "fee": "Fee",
     "total": "Total",

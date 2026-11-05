@@ -11,7 +11,7 @@ import ForgetWallet from '../components/ForgetWallet.vue';
 import NoticeCard from '../components/NoticeCard.vue';
 import { errorKey } from '../lib/errors.js';
 import { isSupported } from '../lib/passkey.js';
-import { ids, signInSaved } from '../lib/session.js';
+import { ids, open } from '../lib/session.js';
 
 const { t } = useI18n();
 const router = useRouter();
@@ -36,7 +36,7 @@ async function unlock() {
   busy.value = true;
   error.value = '';
   try {
-    await signInSaved(id.value);
+    await open(id.value);
   } catch (err) {
     error.value = t(errorKey(err));
     return;

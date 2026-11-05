@@ -70,7 +70,7 @@ async function restore() {
   busy.value = true;
   error.value = '';
   try {
-    await create(secret, Number(height.value.trim()), { isNew: false });
+    await create(secret, { height: Number(height.value.trim()) }, { isNew: false });
   } catch (err) {
     error.value = t(errorKey(err));
     return;

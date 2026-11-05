@@ -7,6 +7,7 @@
 // One rate request at a time: a new request cancels the one in flight, so a late answer does not
 // replace a newer one.
 
+import { wallet as monero } from 'monerolib';
 import { shallowReactive, shallowRef } from 'vue';
 
 import * as price from './clients/price.js';
@@ -14,9 +15,9 @@ import * as send from './send.js';
 import * as vault from './vault.js';
 import { Wallet } from './wallet.js';
 import {
-  keysFromSecret,
-  settingsKeyFromSecret,
-  walletId,
+  seedFromSecret,
+  settingsKeyFromSeed,
+  walletIdFromSeed,
 } from './keys.js';
 
 /**
@@ -52,7 +53,7 @@ function emptyState() {
  * @returns {Promise<import('monerolib').wallet.WalletKeys>}
  */
 async function fullKeys(id) {
-  return keysFromSecret(await vault.readSecret(id));
+  return monero.keysFromSeed(await seedFromSecret(await vault.readSecret(id)));
 }
 
 /** @type {import('vue').ShallowRef<string[]>} - of the saved wallets */
@@ -99,56 +100,60 @@ export async function init() {
 }
 
 /**
- * The first load has the full keys: it gets all key images, so the wallet does not ask for the passkey
- * again. A failure of the network does not stop the sign-in: the state shows the error.
- * @param {string} id
+ * Asks for a new passkey. The first load has the full keys: it gets all key images, so the wallet does not
+ * ask for the passkey again. A failure of the network does not stop the sign-in: the state shows the error.
  * @param {import('./keys.js').WalletSecret} secret
+ * @param {object} settings
+ * @param {number} settings.height - the block where the scan of the wallet starts
  * @param {object} options
  * @param {boolean} options.isNew - created here, not restored: only the admin of the server sees it
  * @returns {Promise<void>}
  */
-async function signIn(id, secret, { isNew }) {
-  const openedSettingsKey = await settingsKeyFromSecret(secret);
-  const settings = await vault.readSettings(id, openedSettingsKey);
-  const keys = await keysFromSecret(secret);
-  const opened = new Wallet(id, keys, settings.height, isNew);
-  await opened.sync(keys).catch(() => undefined);
-  wallet = opened;
-  settingsKey = openedSettingsKey;
+export async function create(secret, { height }, { isNew }) {
+  // Before the passkey: after the save nothing may fail, so the keys come first too. It takes
+  // milliseconds, and a browser shows the passkey only soon after the click.
+  const seed = await seedFromSecret(secret);
+  const id = walletIdFromSeed(seed);
+  const keys = monero.keysFromSeed(seed);
+  const settings = { currency: 'USD', height };
+  settingsKey = settingsKeyFromSeed(seed);
+  await vault.create(id, secret, settingsKey, settings);
+  ids.value = [...ids.value, id].sort();
+  wallet = new Wallet(id, keys, settings.height, isNew);
   Object.assign(state, {
     id,
-    address: opened.address,
-    subaddress: opened.subaddress,
+    address: wallet.address,
+    subaddress: wallet.subaddress,
     settings,
+    loading: true,
   });
-  show(opened);
   updateRate();
+  await wallet.sync(keys).catch(() => undefined);
+  show(wallet);
 }
 
 /**
- * Asks for a new passkey.
- * @param {import('./keys.js').WalletSecret} secret
- * @param {number} height - the block where the scan of the wallet starts
- * @param {object} options
- * @param {boolean} options.isNew - created here, not restored: only the admin of the server sees it
- * @returns {Promise<void>}
- */
-export async function create(secret, height, { isNew }) {
-  // A browser shows the passkey only soon after the click. The id and the settings key take
-  // milliseconds, so they can come first.
-  const id = await walletId(secret);
-  await vault.create(id, secret, await settingsKeyFromSecret(secret), { currency: 'USD', height });
-  ids.value = [...ids.value, id].sort();
-  await signIn(id, secret, { isNew });
-}
-
-/**
- * Asks for the passkey.
+ * Asks for the passkey. The first load has the full keys: it gets all key images, so the wallet does not
+ * ask for the passkey again. A failure of the network does not stop the sign-in: the state shows the error.
  * @param {string} id
  * @returns {Promise<void>}
  */
-export async function signInSaved(id) {
-  await signIn(id, await vault.readSecret(id), { isNew: false });
+export async function open(id) {
+  const seed = await seedFromSecret(await vault.readSecret(id));
+  const keys = monero.keysFromSeed(seed);
+  settingsKey = settingsKeyFromSeed(seed);
+  const settings = await vault.readSettings(id, settingsKey);
+  wallet = new Wallet(id, keys, settings.height, false);
+  Object.assign(state, {
+    id,
+    address: wallet.address,
+    subaddress: wallet.subaddress,
+    settings,
+    loading: true,
+  });
+  updateRate();
+  await wallet.sync(keys).catch(() => undefined);
+  show(wallet);
 }
 
 /**

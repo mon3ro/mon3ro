@@ -60,7 +60,7 @@ async function finish() {
   busy.value = true;
   error.value = '';
   try {
-    await create(secret, height, { isNew: true });
+    await create(secret, { height }, { isNew: true });
   } catch (err) {
     error.value = t(errorKey(err));
     return;

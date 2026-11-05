@@ -12,7 +12,7 @@ import {
 
 /**
  * @typedef {object} WalletRecord
- * @property {string} id - from walletId
+ * @property {string} id - from walletIdFromSeed
  * @property {number} version
  * @property {number} createdAt - ms
  * @property {Uint8Array<ArrayBuffer>} credentialId
@@ -142,9 +142,9 @@ async function unlock(id) {
 
 /**
  * Makes a passkey and saves the secret under it.
- * @param {string} id - from walletId
+ * @param {string} id - from walletIdFromSeed
  * @param {import('./keys.js').WalletSecret} secret
- * @param {Uint8Array} settingsKey - from settingsKeyFromSecret
+ * @param {Uint8Array} settingsKey - from settingsKeyFromSeed
  * @param {Settings} settings
  * @returns {Promise<void>}
  */
@@ -188,24 +188,8 @@ export async function readSecret(id) {
 }
 
 /**
- * Asks for the passkey.
  * @param {string} id
- * @param {import('./keys.js').WalletSecret} secret
- * @returns {Promise<void>}
- */
-export async function updateSecret(id, secret) {
-  const { record, key } = await unlock(id);
-  const tx = db.transaction('wallets', 'readwrite');
-  tx.objectStore('wallets').put({
-    ...record,
-    secret: sealJson(key, aad(id, 'wallets'), secret),
-  });
-  await done(tx);
-}
-
-/**
- * @param {string} id
- * @param {Uint8Array} settingsKey - from settingsKeyFromSecret
+ * @param {Uint8Array} settingsKey - from settingsKeyFromSeed
  * @returns {Promise<Settings>}
  */
 export async function readSettings(id, settingsKey) {
@@ -217,7 +201,7 @@ export async function readSettings(id, settingsKey) {
  * The read and the write are one transaction, so two changes cannot lose each other. Do not wait for other
  * work between them: the transaction then ends.
  * @param {string} id
- * @param {Uint8Array} settingsKey - from settingsKeyFromSecret
+ * @param {Uint8Array} settingsKey - from settingsKeyFromSeed
  * @param {Partial<Settings>} changes
  * @returns {Promise<Settings>}
  */

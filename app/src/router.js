@@ -71,7 +71,7 @@ router.beforeEach((to) => {
   if (to.meta.wallet && !state.id) {
     return '/';
   }
-  if (to.path === '/' && state.id) {
+  if (['/', '/create', '/restore'].includes(to.path) && state.id) {
     return '/wallet';
   }
   return true;

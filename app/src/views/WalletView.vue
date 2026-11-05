@@ -11,7 +11,7 @@ import BaseIcon from '../components/BaseIcon.vue';
 import NoticeCard from '../components/NoticeCard.vue';
 import SyncNotice from '../components/SyncNotice.vue';
 import TransactionList from '../components/TransactionList.vue';
-import XmrAmount from '../components/XmrAmount.vue';
+import WalletSummary from '../components/WalletSummary.vue';
 import { errorKey } from '../lib/errors.js';
 import { walletName } from '../lib/wallet.js';
 import { refresh, state } from '../lib/session.js';
@@ -88,39 +88,22 @@ onUnmounted(() => {
     </NoticeCard>
     <SyncNotice />
 
-    <div
+    <WalletSummary
+      :name="walletName(state.id)"
+      :balance="state.snapshot?.balance ?? null"
+      :locked="state.snapshot?.locked"
+      :rate="state.rate"
+      :progress="state.snapshot ? scanProgress : 0"
+      :progress-text="state.snapshot ? scanText : ''"
+      @send="router.push('/send')"
+      @receive="router.push('/receive')"
+    />
+    <h2
       v-if="state.snapshot"
-      class="card balance"
+      class="activity"
     >
-      <span class="tag">{{ walletName(state.id) }}</span>
-      <XmrAmount
-        :atomic="state.snapshot.balance"
-        :rate="state.rate"
-        fiat
-        display
-      />
-      <p class="locked">
-        {{ t('wallet.locked') }} <XmrAmount :atomic="state.snapshot.locked" />
-      </p>
-      <progress :value="scanProgress" />
-      <small>{{ scanText }}</small>
-    </div>
-    <div class="row">
-      <button
-        type="button"
-        class="primary"
-        :disabled="!state.snapshot"
-        @click="router.push('/send')"
-      >
-        <BaseIcon name="send" />{{ t('wallet.send') }}
-      </button>
-      <button
-        type="button"
-        @click="router.push('/receive')"
-      >
-        <BaseIcon name="receive" />{{ t('wallet.receive') }}
-      </button>
-    </div>
+      {{ t('wallet.activity') }}
+    </h2>
     <TransactionList
       v-if="state.snapshot"
       :items="state.snapshot.history"
@@ -136,21 +119,8 @@ onUnmounted(() => {
   gap: var(--space-4);
 }
 
-.balance {
-  --fill: var(--lavender);
-
-  border-radius: var(--radius-hero);
-}
-
-.locked {
-  display: flex;
-  gap: var(--space-2);
-}
-
-.row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
+.activity {
+  margin-block-start: var(--space-4);
 }
 
 @media (prefers-reduced-motion: no-preference) {

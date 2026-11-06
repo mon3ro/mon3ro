@@ -75,6 +75,7 @@
   button,
   .tag,
   .marquee,
+  .label,
   label,
   legend,
   .summary dt {
@@ -310,30 +311,19 @@
     margin-block-start: var(--space-1);
   }
 
-  /* The head of a step in a flow: a yellow step tag and a display heading. */
   .intro {
     display: grid;
     gap: var(--space-3);
     padding-block-end: var(--space-2);
-
-    & h2 {
-      font-size: var(--text-display);
-      line-height: 0.9;
-    }
-
-    & .tag {
-      --fill: var(--sunburst);
-    }
   }
 
-  /* A card to check before an action: the amount on a lavender band, the details below. */
   .review {
     gap: 0;
     padding: 0;
     overflow: hidden;
     border-radius: var(--radius-hero);
 
-    & > :first-child {
+    & > .amount {
       padding: var(--space-6);
       border-block-end: var(--outline);
       background: var(--lavender);
@@ -342,5 +332,17 @@
     & > .summary {
       padding: var(--space-6);
     }
+  }
+
+  .sticker {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    inline-size: 3.5rem;
+    block-size: 3.5rem;
+    border: var(--outline);
+    border-radius: var(--radius-card);
+    /* The brand fonts do not have these glyphs. */
+    font: 700 var(--text-title) / 1 system-ui, sans-serif;
   }
 }

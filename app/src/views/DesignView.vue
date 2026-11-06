@@ -351,8 +351,13 @@ function sign() {
     <section>
       <h2>Send</h2>
       <header class="intro">
-        <span class="tag">Step 1 of 2</span>
-        <h2>Who and how much</h2>
+        <span
+          class="tag"
+          data-tone="warn"
+        >Step 1 of 2</span>
+        <h2 class="display">
+          Who and how much
+        </h2>
       </header>
       <label>
         Recipient address
@@ -398,8 +403,13 @@ function sign() {
     <section ref="summary">
       <h2>Summary</h2>
       <header class="intro">
-        <span class="tag">Step 2 of 2</span>
-        <h2>Check and send</h2>
+        <span
+          class="tag"
+          data-tone="warn"
+        >Step 2 of 2</span>
+        <h2 class="display">
+          Check and send
+        </h2>
       </header>
       <div class="card review">
         <XmrAmount
@@ -597,13 +607,8 @@ section {
   margin-block-start: var(--space-4);
 }
 
-/* As on the Settings screen. */
 .group {
   gap: var(--space-4);
-
-  & label {
-    gap: var(--space-2);
-  }
 }
 
 .version {

@@ -129,13 +129,8 @@ async function changeCurrency(event) {
   gap: var(--space-4);
 }
 
-/* Each group of settings is its own outlined card, as the bands of the brand: no dividers. */
 .group {
   gap: var(--space-4);
-
-  & label {
-    gap: var(--space-2);
-  }
 }
 
 .version {

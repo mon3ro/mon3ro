@@ -250,7 +250,7 @@ function confirmations(item) {
   inline-size: var(--tap);
   aspect-ratio: 1;
   border: var(--outline);
-  border-radius: 1rem;
+  border-radius: var(--radius-tile);
   background: var(--lavender);
 
   &[data-direction="in"] {

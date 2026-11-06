@@ -82,7 +82,7 @@ async function finish() {
       <span
         class="tag"
         data-tone="warn"
-      >{{ t('create.step', { n: STEPS.indexOf(step) + 1, total: STEPS.length }) }}</span>
+      >{{ t('common.step', { n: STEPS.indexOf(step) + 1, total: STEPS.length }) }}</span>
       <h2 class="display">
         {{ t(`create.headings.${step}`) }}
       </h2>

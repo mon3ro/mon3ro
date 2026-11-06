@@ -25,8 +25,8 @@
     "icons": "svgo -f app/src/icons"
   },
   "dependencies": {
-    "@fontsource/antonio": "^5.3.0",
-    "@fontsource/plus-jakarta-sans": "^5.3.0",
+    "@fontsource/manrope": "^5.3.0",
+    "@fontsource/oswald": "^5.3.0",
     "@noble/ciphers": "~2.2.0",
     "@noble/curves": "~2.2.0",
     "@noble/hashes": "~2.2.0",

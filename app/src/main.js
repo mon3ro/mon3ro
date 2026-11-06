@@ -1,10 +1,11 @@
 // TODO Sentry
 import { createApp } from 'vue';
 
-// Brand fonts ship with the app, latin subset only: no request goes to a font service.
-import '@fontsource/antonio/latin-700.css';
-import '@fontsource/plus-jakarta-sans/latin-500.css';
-import '@fontsource/plus-jakarta-sans/latin-700.css';
+// Brand fonts ship with the app: no request goes to a font service. Each subset has its own
+// unicode-range, so a browser downloads only the scripts on the page, Latin or Cyrillic.
+import '@fontsource/oswald/700.css';
+import '@fontsource/manrope/500.css';
+import '@fontsource/manrope/700.css';
 import './styles/tokens.css';
 import './styles/base.css';
 

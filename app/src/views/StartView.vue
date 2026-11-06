@@ -182,9 +182,10 @@ async function unlock() {
 
   & h2 {
     position: relative;
-    max-inline-size: 5ch;
+    /* As wide as the longest word, so each word takes its own line and the block stays centred. */
+    max-inline-size: min-content;
     margin-inline: auto;
-    font-size: clamp(4rem, 26cqi, 7.5rem);
+    font-size: clamp(3.5rem, 22cqi, 7rem);
     line-height: 0.8;
     text-align: center;
   }

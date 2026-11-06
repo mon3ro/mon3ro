@@ -17,10 +17,11 @@
     --violet: light-dark(#5c4ade, #5c4ade);
     --muted: color-mix(in srgb, var(--carbon) 60%, transparent);
 
-    /* Antonio and Plus Jakarta Sans ship with the app (main.js). The condensed DIN stacks are the
-       fallback while they load; use the display stack with font-stretch: condensed, which Bahnschrift needs. */
-    --font-display: Antonio, "DIN Condensed", Bahnschrift, "Nimbus Sans Narrow", sans-serif-condensed, sans-serif;
-    --font-ui: "Plus Jakarta Sans", system-ui, sans-serif;
+    /* Oswald and Manrope ship with the app (main.js) and cover Latin and Cyrillic. The condensed DIN
+       stacks are the fallback while they load; use the display stack with font-stretch: condensed,
+       which Bahnschrift needs. */
+    --font-display: Oswald, "DIN Condensed", Bahnschrift, "Nimbus Sans Narrow", sans-serif-condensed, sans-serif;
+    --font-ui: Manrope, system-ui, sans-serif;
     --font-mono: ui-monospace, monospace;
     --text-display: clamp(2.5rem, 12cqi, 4rem);
     /* Smaller than --text-display: 12 decimals of XMR must fit a phone width. */

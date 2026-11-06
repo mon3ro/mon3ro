@@ -13,12 +13,15 @@
     --mint: light-dark(#55db9c, #55db9c);
     --sunburst: light-dark(#ffd731, #ffd731);
     --ember: light-dark(#fb4903, #fb4903);
+    --blue: light-dark(#4da2ff, #4da2ff);
+    --violet: light-dark(#5c4ade, #5c4ade);
     --muted: color-mix(in srgb, var(--carbon) 60%, transparent);
 
-    /* System fonts only, nothing to download. The display stack is a condensed DIN on each system:
-       Apple, Windows, Linux, Android. Use it with font-stretch: condensed, which Bahnschrift needs. */
-    --font-display: "DIN Condensed", Bahnschrift, "Nimbus Sans Narrow", sans-serif-condensed, sans-serif;
-    --font-ui: system-ui, sans-serif;
+    /* Oswald and Manrope ship with the app (main.js) and cover Latin and Cyrillic. The condensed DIN
+       stacks are the fallback while they load; use the display stack with font-stretch: condensed,
+       which Bahnschrift needs. */
+    --font-display: Oswald, "DIN Condensed", Bahnschrift, "Nimbus Sans Narrow", sans-serif-condensed, sans-serif;
+    --font-ui: Manrope, system-ui, sans-serif;
     --font-mono: ui-monospace, monospace;
     --text-display: clamp(2.5rem, 12cqi, 4rem);
     /* Smaller than --text-display: 12 decimals of XMR must fit a phone width. */

@@ -11,6 +11,7 @@ import { DEFAULT_PATH, generateMnemonic } from '../lib/keys.js';
 import { create, ids } from '../lib/session.js';
 
 const CONFIRM_WORDS = 3;
+const STEPS = ['notice', 'backup', 'confirm'];
 
 const { t } = useI18n();
 const router = useRouter();
@@ -77,6 +78,10 @@ async function finish() {
 
 <template>
   <div class="create">
+    <header class="intro">
+      <span class="tag step">{{ t('create.step', { n: STEPS.indexOf(step) + 1 }) }}</span>
+      <h2>{{ t(`create.headings.${step}`) }}</h2>
+    </header>
     <template v-if="step === 'notice'">
       <NoticeCard tone="warn">
         <p>{{ t('create.viewKey') }}</p>
@@ -139,5 +144,20 @@ async function finish() {
 .create {
   display: grid;
   gap: var(--space-4);
+}
+
+.intro {
+  display: grid;
+  gap: var(--space-3);
+  padding-block-end: var(--space-2);
+}
+
+.intro h2 {
+  font-size: var(--text-display);
+  line-height: 0.9;
+}
+
+.step {
+  --fill: var(--sunburst);
 }
 </style>

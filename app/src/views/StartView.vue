@@ -50,7 +50,6 @@ async function unlock() {
     v-if="ready"
     class="start"
   >
-    <!-- The strip repeats one line; a copy moves in while the other moves out, so it never shows a gap. -->
     <div
       class="marquee"
       aria-hidden="true"
@@ -149,9 +148,7 @@ async function unlock() {
   border-radius: var(--radius-pill);
   background: var(--carbon);
   color: var(--paper);
-  font: 700 var(--text-label) / 1 var(--font-ui);
-  letter-spacing: 0.032em;
-  text-transform: uppercase;
+  line-height: 1;
   white-space: nowrap;
 }
 
@@ -161,13 +158,11 @@ async function unlock() {
   padding-block: var(--space-3);
   animation: marquee 24s linear infinite;
 
-  /* The space sits inside each copy, not between them, so half the track is exactly two copies. */
   & span {
     padding-inline-end: var(--space-2);
   }
 }
 
-/* Four copies of the line: moving by half shows the third copy where the first was. */
 @keyframes marquee {
   to {
     transform: translateX(-50%);
@@ -182,7 +177,6 @@ async function unlock() {
 
   & h2 {
     position: relative;
-    /* As wide as the longest word, so each word takes its own line and the block stays centred. */
     max-inline-size: min-content;
     margin-inline: auto;
     font-size: clamp(3.5rem, 22cqi, 7rem);
@@ -200,7 +194,6 @@ async function unlock() {
   }
 }
 
-/* Coin stickers float behind the headline; the headline and text sit above them. */
 .sticker {
   position: absolute;
   display: grid;
@@ -209,7 +202,8 @@ async function unlock() {
   block-size: 3.5rem;
   border: var(--outline);
   border-radius: var(--radius-card);
-  font: 700 1.75rem / 1 var(--font-display);
+  /* The brand fonts do not have these glyphs. */
+  font: 700 var(--text-title) / 1 system-ui, sans-serif;
   animation: drift 7s ease-in-out infinite;
 
   &.ember {

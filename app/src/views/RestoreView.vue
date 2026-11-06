@@ -90,7 +90,9 @@ async function restore() {
     class="restore"
     @submit.prevent="restore"
   >
-    <h2>{{ t('restore.heading') }}</h2>
+    <h2 class="display intro">
+      {{ t('restore.heading') }}
+    </h2>
     <label>
       {{ t('restore.mnemonic') }}
       <textarea
@@ -139,9 +141,7 @@ async function restore() {
   gap: var(--space-4);
 }
 
-.restore > h2 {
+.intro {
   padding-block-end: var(--space-4);
-  font-size: var(--text-display);
-  line-height: 0.9;
 }
 </style>

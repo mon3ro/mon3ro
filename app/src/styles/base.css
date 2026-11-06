@@ -42,6 +42,10 @@
   h2 {
     font-size: var(--text-title);
     line-height: 0.9;
+
+    &.display {
+      font-size: var(--text-display);
+    }
   }
 
   p {
@@ -70,6 +74,7 @@
 
   button,
   .tag,
+  .marquee,
   label,
   legend,
   .summary dt {

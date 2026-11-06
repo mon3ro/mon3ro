@@ -79,8 +79,13 @@ async function finish() {
 <template>
   <div class="create">
     <header class="intro">
-      <span class="tag step">{{ t('create.step', { n: STEPS.indexOf(step) + 1 }) }}</span>
-      <h2>{{ t(`create.headings.${step}`) }}</h2>
+      <span
+        class="tag"
+        data-tone="warn"
+      >{{ t('create.step', { n: STEPS.indexOf(step) + 1, total: STEPS.length }) }}</span>
+      <h2 class="display">
+        {{ t(`create.headings.${step}`) }}
+      </h2>
     </header>
     <template v-if="step === 'notice'">
       <NoticeCard tone="warn">
@@ -150,14 +155,5 @@ async function finish() {
   display: grid;
   gap: var(--space-3);
   padding-block-end: var(--space-2);
-}
-
-.intro h2 {
-  font-size: var(--text-display);
-  line-height: 0.9;
-}
-
-.step {
-  --fill: var(--sunburst);
 }
 </style>

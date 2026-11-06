@@ -61,7 +61,6 @@ function step(delta) {
 </template>
 
 <style scoped>
-/* Mint is the colour of incoming funds, as on the received rows of the history. */
 .address {
   --fill: var(--mint);
 
@@ -101,7 +100,6 @@ function step(delta) {
   }
 }
 
-/* The address sits in a white box like a read-only field, so it reads as the thing to copy. */
 .address-text {
   padding: var(--space-3) var(--space-4);
   border: var(--outline);

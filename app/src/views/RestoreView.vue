@@ -90,9 +90,11 @@ async function restore() {
     class="restore"
     @submit.prevent="restore"
   >
-    <h2 class="display intro">
-      {{ t('restore.heading') }}
-    </h2>
+    <header class="intro">
+      <h2 class="display">
+        {{ t('restore.heading') }}
+      </h2>
+    </header>
     <label>
       {{ t('restore.mnemonic') }}
       <textarea

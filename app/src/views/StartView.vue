@@ -195,15 +195,6 @@ async function unlock() {
 }
 
 .sticker {
-  position: absolute;
-  display: grid;
-  place-items: center;
-  inline-size: 3.5rem;
-  block-size: 3.5rem;
-  border: var(--outline);
-  border-radius: var(--radius-card);
-  /* The brand fonts do not have these glyphs. */
-  font: 700 var(--text-title) / 1 system-ui, sans-serif;
   animation: drift 7s ease-in-out infinite;
 
   &.ember {
@@ -224,7 +215,7 @@ async function unlock() {
     inset: var(--space-4) var(--space-6) auto auto;
     inline-size: 2.75rem;
     block-size: 2.75rem;
-    border-radius: 1rem;
+    border-radius: var(--radius-tile);
     background: var(--lavender);
     font-size: 1.25rem;
     rotate: 6deg;

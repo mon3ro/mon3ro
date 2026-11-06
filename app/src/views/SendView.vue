@@ -25,6 +25,8 @@ import {
 
 import { errorKey } from '../lib/errors.js';
 
+const STEPS = ['form', 'summary'];
+
 const { t } = useI18n();
 const router = useRouter();
 
@@ -128,8 +130,13 @@ function closeResult() {
 <template>
   <div class="send">
     <header class="intro">
-      <span class="tag">{{ t('send.step', { n: step === 'form' ? 1 : 2 }) }}</span>
-      <h2>{{ t(`send.headings.${step}`) }}</h2>
+      <span
+        class="tag"
+        data-tone="warn"
+      >{{ t('common.step', { n: STEPS.indexOf(step) + 1, total: STEPS.length }) }}</span>
+      <h2 class="display">
+        {{ t(`send.headings.${step}`) }}
+      </h2>
     </header>
     <template v-if="step === 'form'">
       <SyncNotice />

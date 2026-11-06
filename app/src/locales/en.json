@@ -4,7 +4,8 @@
   },
   "common": {
     "copy": "Copy",
-    "close": "Close"
+    "close": "Close",
+    "step": "Step {n} of {total}"
   },
   "nav": {
     "back": "Back"
@@ -27,7 +28,6 @@
     "viewKey": "Your private view key goes to the scan server. The server can see incoming payments and your balance. It cannot spend your funds.",
     "title": "New wallet",
     "ok": "Got it",
-    "step": "Step {n} of {total}",
     "headings": {
       "notice": "Before you start",
       "backup": "Write down your phrase",
@@ -96,7 +96,6 @@
     },
     "maxPartial": "Only part of your available balance fits in one transaction. The rest stays in your wallet.",
     "confirm": "The total includes the fee. Sent transactions cannot be canceled.",
-    "step": "Step {n} of 2",
     "headings": {
       "form": "Who and how much",
       "summary": "Check and send"

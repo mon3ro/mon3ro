@@ -41,6 +41,7 @@
 
     --radius-pill: 100vmax;
     --radius-field: 0.75rem;
+    --radius-tile: 1rem;
     --radius-card: 1.25rem;
     --radius-hero: 2.5rem;
     --outline: 1px solid var(--carbon);

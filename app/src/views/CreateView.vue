@@ -1,14 +1,21 @@
 <script setup>
-import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import {
+  computed,
+  reactive,
+  ref,
+} from 'vue';
 import { onBeforeRouteLeave, useRouter } from 'vue-router';
 
-import MnemonicPhrase from '../components/MnemonicPhrase.vue';
 import NoticeCard from '../components/NoticeCard.vue';
 import { errorKey } from '../lib/errors.js';
-import { nextBlockHeight } from '../lib/wallet.js';
-import { DEFAULT_PATH, generateMnemonic } from '../lib/keys.js';
-import { create, ids } from '../lib/session.js';
+import { generateMnemonic } from '../lib/keys.js';
+import { walletHeight } from '../lib/wallet.js';
+import {
+  create,
+  ids,
+  nextHeight,
+} from '../lib/session.js';
 
 const CONFIRM_WORDS = 3;
 const STEPS = ['notice', 'backup', 'confirm'];
@@ -22,13 +29,11 @@ if (ids.value.length) {
 
 // The steps share one route: the mnemonic stays in this component and not in the URL.
 const step = ref(/** @type {'notice' | 'backup' | 'confirm'} */ ('notice'));
-const mnemonic = generateMnemonic();
-const words = mnemonic.split(' ');
-/** @type {import('../lib/keys.js').WalletSecret | null} */
-let secret = null;
-let height = 0;
+const { secret, birthday } = generateMnemonic();
+const words = secret.mnemonic.split(' ');
 const confirm = randomIndexes(words.length, CONFIRM_WORDS);
-const confirmed = ref(false);
+const answers = reactive(/** @type {Record<number, string>} */ ({}));
+const confirmed = computed(() => confirm.every((i) => answers[i]?.trim().toLowerCase() === words[i]));
 const busy = ref(false);
 const error = ref('');
 
@@ -42,31 +47,13 @@ function randomIndexes(length, count) {
   return [...indexes].sort((a, b) => a - b);
 }
 
-// The height comes before the words: the wallet is complete before the user writes it down.
-// The next block is the first one that can pay the new wallet, so the wallet gets its height.
-async function start() {
-  busy.value = true;
-  error.value = '';
-  try {
-    secret = {
-      type: 'bip39',
-      mnemonic,
-      path: DEFAULT_PATH,
-    };
-    height = await nextBlockHeight();
-    step.value = 'backup';
-  } catch {
-    error.value = t('error.network');
-  }
-  busy.value = false;
-}
-
 async function finish() {
   busy.value = true;
   error.value = '';
   try {
-    await create(secret, { height }, { isNew: true });
+    await create(secret, { height: walletHeight(nextHeight.value, birthday) }, { isNew: true });
   } catch (err) {
+    console.error(err);
     error.value = t(errorKey(err));
     return;
   } finally {
@@ -91,24 +78,25 @@ async function finish() {
       <NoticeCard tone="warn">
         <p>{{ t('create.viewKey') }}</p>
       </NoticeCard>
-      <NoticeCard
-        v-if="error"
-        tone="error"
-      >
-        <p>{{ error }}</p>
-      </NoticeCard>
       <button
         type="button"
         class="primary"
-        :disabled="busy"
-        @click="start"
+        @click="step = 'backup'"
       >
         {{ t('create.ok') }}
       </button>
     </template>
 
     <template v-else-if="step === 'backup'">
-      <MnemonicPhrase :words="words" />
+      <ol class="card phrase">
+        <li
+          v-for="(word, i) in words"
+          :key="i"
+          class="word"
+        >
+          {{ word }}
+        </li>
+      </ol>
       <NoticeCard tone="warn">
         <p>{{ t('backup.warning') }}</p>
       </NoticeCard>
@@ -122,11 +110,18 @@ async function finish() {
     </template>
 
     <template v-else>
-      <MnemonicPhrase
-        v-model:valid="confirmed"
-        :words="words"
-        :confirm="confirm"
-      />
+      <label
+        v-for="i in confirm"
+        :key="i"
+      >
+        {{ t('mnemonic.word', { n: i + 1 }) }}
+        <input
+          v-model="answers[i]"
+          autocomplete="off"
+          autocapitalize="none"
+          spellcheck="false"
+        >
+      </label>
       <NoticeCard
         v-if="error"
         tone="error"
@@ -149,5 +144,17 @@ async function finish() {
 .create {
   display: grid;
   gap: var(--space-4);
+}
+
+.phrase {
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+  padding-inline-start: calc(var(--space-6) + 2.5ch);
+  font: var(--text-field) / 1.5 var(--font-mono);
+}
+
+.word::marker {
+  color: var(--muted);
 }
 </style>

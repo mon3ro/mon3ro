@@ -14,6 +14,7 @@ async function unlock() {
   try {
     await sync();
   } catch (err) {
+    console.error(err);
     error.value = t(errorKey(err));
   }
 }

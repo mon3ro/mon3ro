@@ -102,6 +102,7 @@ function unsealJson(key, aad, data) {
 
 /**
  * @returns {Promise<void>}
+ * @throws {StorageError}
  */
 export function init() {
   return new Promise((resolve, reject) => {
@@ -118,9 +119,11 @@ export function init() {
         db.close();
         location.reload();
       };
-      resolve();
+      resolve(undefined);
     };
     req.onerror = () => reject(req.error);
+  }).catch((err) => {
+    throw new StorageError(err);
   });
 }
 

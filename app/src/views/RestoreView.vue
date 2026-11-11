@@ -1,23 +1,19 @@
 <script setup>
 import { useI18n } from 'vue-i18n';
-import {
-  computed,
-  onMounted,
-  ref,
-} from 'vue';
+import { computed, ref } from 'vue';
 import { onBeforeRouteLeave, useRouter } from 'vue-router';
 
 import NoticeCard from '../components/NoticeCard.vue';
 import { errorKey } from '../lib/errors.js';
 import {
-  DEFAULT_PATH,
-  isValidMnemonic,
-  normalizeMnemonic,
-} from '../lib/keys.js';
-import { create, ids } from '../lib/session.js';
-import { defaultRestoreHeight, isHeight } from '../lib/wallet.js';
+  create,
+  ids,
+  nextHeight,
+} from '../lib/session.js';
+import { isHeight, walletHeight } from '../lib/wallet.js';
+import { normalizeMnemonic, parseMnemonic } from '../lib/keys.js';
 
-const WORD_COUNTS = [12, 15, 18, 21, 24];
+const WORD_COUNTS = [12, 15, 16, 18, 21, 24];
 
 const { t } = useI18n();
 const router = useRouter();
@@ -27,43 +23,43 @@ if (ids.value.length) {
 }
 
 const mnemonic = ref('');
-const height = ref('');
-const invalid = ref(false);
+const typed = ref(/** @type {string | null} */ (null));
+const invalid = ref(/** @type {import('../lib/keys.js').MnemonicErrorCode | null} */ (null));
 const busy = ref(false);
 const error = ref('');
 
+const parsed = computed(() => parseMnemonic(mnemonic.value));
 const mnemonicError = computed(() => {
   const words = normalizeMnemonic(mnemonic.value);
   if (words && !WORD_COUNTS.includes(words.split(' ').length)) {
     return t('restore.errors.wordCount');
   }
-  return invalid.value ? t('restore.errors.phrase') : '';
+  return invalid.value ? t(`restore.errors.${invalid.value}`) : '';
 });
-const heightValid = computed(() => isHeight(height.value));
-// The field is empty until the default height comes from the server: this is not an error.
-const heightError = computed(() => height.value.trim() !== '' && !heightValid.value);
-
-onMounted(async () => {
-  try {
-    height.value = String(await defaultRestoreHeight());
-  } catch {
-    error.value = t('error.network');
-  }
+const defaultHeight = computed(() => {
+  const result = parsed.value;
+  return walletHeight(nextHeight.value, 'error' in result ? null : result.birthday);
+});
+const height = computed({
+  get: () => typed.value ?? String(defaultHeight.value),
+  set: (value) => { typed.value = value; },
+});
+// An empty field takes the default height: this is not an error.
+const heightError = computed(() => height.value.trim() !== '' && !isHeight(height.value));
+const heightHint = computed(() => {
+  const result = parsed.value;
+  return 'error' in result || result.birthday === null ? t('restore.heightHint') : t('restore.heightHintPhrase');
 });
 
 onBeforeRouteLeave(() => !busy.value);
 
 function secretFromForm() {
-  const words = normalizeMnemonic(mnemonic.value);
-  invalid.value = !isValidMnemonic(words);
-  if (mnemonicError.value || !heightValid.value) {
+  const result = parsed.value;
+  invalid.value = 'error' in result ? result.error : null;
+  if ('error' in result || mnemonicError.value || heightError.value) {
     return null;
   }
-  return {
-    type: 'bip39',
-    mnemonic: words,
-    path: DEFAULT_PATH,
-  };
+  return result.secret;
 }
 
 async function restore() {
@@ -73,9 +69,11 @@ async function restore() {
   }
   busy.value = true;
   error.value = '';
+  const text = height.value.trim();
   try {
-    await create(secret, { height: Number(height.value.trim()) }, { isNew: false });
+    await create(secret, { height: text === '' ? defaultHeight.value : Number(text) }, { isNew: false });
   } catch (err) {
+    console.error(err);
     error.value = t(errorKey(err));
     return;
   } finally {
@@ -104,7 +102,7 @@ async function restore() {
         autocapitalize="none"
         spellcheck="false"
         :aria-invalid="Boolean(mnemonicError)"
-        @input="invalid = false"
+        @input="invalid = null"
       />
       <small class="message error">{{ mnemonicError }}</small>
     </label>
@@ -119,7 +117,7 @@ async function restore() {
       <small
         class="message"
         :class="{ error: heightError }"
-      >{{ heightError ? t('restore.errors.height') : t('restore.heightHint') }}</small>
+      >{{ heightError ? t('restore.errors.height') : heightHint }}</small>
     </label>
     <NoticeCard
       v-if="error"

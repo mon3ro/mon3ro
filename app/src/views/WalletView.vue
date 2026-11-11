@@ -5,11 +5,14 @@ import {
   computed,
   onMounted,
   onUnmounted,
+  ref,
+  watch,
 } from 'vue';
 
 import BaseIcon from '../components/BaseIcon.vue';
 import NoticeCard from '../components/NoticeCard.vue';
 import SyncNotice from '../components/SyncNotice.vue';
+import TransactionDetails from '../components/TransactionDetails.vue';
 import TransactionList from '../components/TransactionList.vue';
 import WalletSummary from '../components/WalletSummary.vue';
 import { errorKey } from '../lib/errors.js';
@@ -32,6 +35,16 @@ const scanText = computed(() => {
   return scanLeft.value > 0
     ? t('wallet.scanning', { start, left: scanLeft.value }, scanLeft.value)
     : t('wallet.scanned', { start });
+});
+// The hash and not the record: each update of the wallet makes new records.
+const selectedHash = ref(/** @type {string | null} */ (null));
+const selected = computed(() => state.snapshot?.history.find((item) => item.hash === selectedHash.value) ?? null);
+
+// Without this the sheet opens by itself when a record that left the history comes back.
+watch(selected, (item) => {
+  if (!item) {
+    selectedHash.value = null;
+  }
 });
 
 // The data changes while the tab is in the background.
@@ -95,9 +108,23 @@ onUnmounted(() => {
       :rate="state.rate"
       :progress="state.snapshot ? scanProgress : 0"
       :progress-text="state.snapshot ? scanText : ''"
-      @send="router.push('/send')"
-      @receive="router.push('/receive')"
     />
+    <div class="actions">
+      <button
+        type="button"
+        class="primary"
+        :disabled="!state.snapshot"
+        @click="router.push('/send')"
+      >
+        <BaseIcon name="send" />{{ t('wallet.send') }}
+      </button>
+      <button
+        type="button"
+        @click="router.push('/receive')"
+      >
+        <BaseIcon name="receive" />{{ t('wallet.receive') }}
+      </button>
+    </div>
     <h2
       v-if="state.snapshot"
       class="activity"
@@ -108,7 +135,14 @@ onUnmounted(() => {
       v-if="state.snapshot"
       :items="state.snapshot.history"
       :rate="state.rate"
+      @select="selectedHash = $event"
+    />
+    <TransactionDetails
+      v-if="state.snapshot"
+      :item="selected"
+      :rate="state.rate"
       :chain-height="state.snapshot.chainHeight"
+      @close="selectedHash = null"
     />
   </div>
 </template>
@@ -117,6 +151,16 @@ onUnmounted(() => {
 .wallet {
   display: grid;
   gap: var(--space-4);
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+
+  & button {
+    min-block-size: calc(var(--tap) + var(--space-2));
+  }
 }
 
 .activity {

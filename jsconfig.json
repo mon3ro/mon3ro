@@ -11,5 +11,6 @@
     "resolveJsonModule": true,
     "types": ["vite/client"]
   },
-  "include": ["app/src/**/*.js", "app/src/vue.d.ts"]
+  "include": ["app/src/**/*.js", "app/src/vue.d.ts"],
+  "exclude": ["app/src/**/*.test.js"]
 }

@@ -42,12 +42,14 @@
   "restore": {
     "mnemonic": "Recovery phrase",
     "height": "Restore height",
-    "heightHint": "The scan starts at this block. Default: one week ago.",
+    "heightHint": "The scan starts at this block. Default: one month ago.",
+    "heightHintPhrase": "The scan starts at this block. Default: one month before the date in the phrase.",
     "title": "Restore wallet",
     "submit": "Restore",
     "errors": {
-      "wordCount": "Enter a recovery phrase with 12, 15, 18, 21, or 24 words.",
+      "wordCount": "Enter a recovery phrase with 12, 15, 16, 18, 21, or 24 words.",
       "phrase": "Invalid recovery phrase. Check the words and their order.",
+      "encrypted": "This phrase is protected with a passphrase. Mon3ro does not support passphrases.",
       "height": "Enter a block height."
     },
     "heading": "Bring your wallet back"

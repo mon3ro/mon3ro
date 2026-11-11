@@ -44,3 +44,11 @@ export function buildHistory(txs) {
     };
   }).reverse();
 }
+
+/**
+ * @param {HistoryItem} item - with an amount
+ * @returns {bigint}
+ */
+export function signedAmount(item) {
+  return item.direction === 'out' ? -item.amount : item.amount;
+}

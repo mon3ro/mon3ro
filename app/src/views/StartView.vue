@@ -38,6 +38,7 @@ async function unlock() {
   try {
     await open(id.value);
   } catch (err) {
+    console.error(err);
     error.value = t(errorKey(err));
   } finally {
     busy.value = false;

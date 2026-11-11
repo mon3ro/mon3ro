@@ -1,58 +1,23 @@
 <script setup>
 import { useI18n } from 'vue-i18n';
-import {
-  computed,
-  ref,
-  watch,
-} from 'vue';
 
 import BaseIcon from './BaseIcon.vue';
-import BottomSheet from './BottomSheet.vue';
-import CopyButton from './CopyButton.vue';
-import SummaryRecipients from './SummaryRecipients.vue';
 import XmrAmount from './XmrAmount.vue';
+import { signedAmount } from '../lib/history.js';
 
-const props = defineProps({
+defineProps({
   /** @type {import('vue').PropType<import('../lib/history.js').HistoryItem[]>} */
   items: { type: Array, required: true },
   /** @type {import('vue').PropType<import('../lib/amount.js').Rate | null>} */
   rate: { type: Object, default: null },
-  /** The last block of the chain. */
-  chainHeight: { type: Number, required: true },
 });
+
+defineEmits(['select']);
 
 const { t, d } = useI18n();
-// The hash and not the record: each update of the wallet makes new records.
-const selectedHash = ref(/** @type {string | null} */ (null));
-const details = computed(() => props.items.find((item) => item.hash === selectedHash.value) ?? null);
-
-// Without this the sheet opens by itself when a record that left the history comes back.
-watch(details, (item) => {
-  if (!item) {
-    selectedHash.value = null;
-  }
-});
-
-function open(item) {
-  selectedHash.value = item.hash;
-}
-
-/** @param {import('../lib/history.js').HistoryItem} item - with an amount */
-function signedAmount(item) {
-  return item.direction === 'out' ? -item.amount : item.amount;
-}
 
 function shortHash(hash) {
   return `${hash.slice(0, 6)}…${hash.slice(-6)}`;
-}
-
-/**
- * As in wallet2, the block of the transaction is its first confirmation.
- * @param {import('../lib/history.js').HistoryItem} item - in a block
- * @returns {number}
- */
-function confirmations(item) {
-  return props.chainHeight - item.height + 1;
 }
 </script>
 
@@ -71,7 +36,7 @@ function confirmations(item) {
       <button
         type="button"
         class="card tx"
-        @click="open(item)"
+        @click="$emit('select', item.hash)"
       >
         <span
           class="direction"
@@ -105,77 +70,6 @@ function confirmations(item) {
       </button>
     </li>
   </ul>
-
-  <BottomSheet
-    :open="details !== null"
-    @update:open="selectedHash = null"
-  >
-    <template v-if="details">
-      <h2>{{ details.direction === 'in' ? t('history.received') : t('history.sent') }}</h2>
-      <XmrAmount
-        v-if="details.amount !== null"
-        :atomic="signedAmount(details)"
-        :rate="rate"
-        fiat
-        signed
-        exact
-        display
-      />
-      <p v-else>
-        {{ t('summary.hiddenAmount') }}
-      </p>
-      <dl class="summary">
-        <dt>{{ t('history.status') }}</dt>
-        <dd v-if="details.height === null">
-          {{ t('history.pending') }}
-        </dd>
-        <dd v-else>
-          {{ t('history.confirmations', confirmations(details)) }}
-        </dd>
-        <template v-if="details.time !== null">
-          <dt>{{ t('history.date') }}</dt>
-          <dd>{{ d(details.time, 'dateTime') }}</dd>
-        </template>
-        <SummaryRecipients
-          :outputs="details.outputs"
-          :rate="rate"
-        />
-        <template v-if="details.fee !== null">
-          <dt>{{ t('summary.fee') }}</dt>
-          <dd>
-            <XmrAmount
-              :atomic="details.fee"
-              :rate="rate"
-              fiat
-              exact
-            />
-          </dd>
-        </template>
-        <template v-if="details.amount !== null && details.fee !== null">
-          <dt>{{ t('summary.total') }}</dt>
-          <dd>
-            <XmrAmount
-              :atomic="details.amount + details.fee"
-              :rate="rate"
-              fiat
-              exact
-            />
-          </dd>
-        </template>
-        <dt>{{ t('summary.txid') }}</dt>
-        <dd class="copyable">
-          <code>{{ details.hash }}</code>
-          <CopyButton :value="details.hash" />
-        </dd>
-      </dl>
-      <button
-        type="button"
-        @click="selectedHash = null"
-      >
-        {{ t('common.close') }}
-      </button>
-    </template>
-  </BottomSheet>
 </template>
 
 <style scoped>

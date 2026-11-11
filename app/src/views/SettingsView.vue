@@ -36,6 +36,7 @@ async function start() {
       ? t('server.approval')
       : t('settings.scanStatus', { height: state.snapshot.startHeight });
   } catch (err) {
+    console.error(err);
     error.value = t(errorKey(err));
   }
 }
@@ -46,6 +47,7 @@ async function changeCurrency(event) {
   try {
     await setCurrency(/** @type {HTMLSelectElement} */ (event.target).value);
   } catch (err) {
+    console.error(err);
     error.value = t(errorKey(err));
   }
 }

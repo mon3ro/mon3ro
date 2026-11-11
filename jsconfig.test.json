@@ -4,5 +4,6 @@
     "types": ["vite/client", "node"],
     "maxNodeModuleJsDepth": 0
   },
-  "include": ["test/**/*.js", "app/src/vue.d.ts"]
+  "include": ["test/**/*.js", "app/src/**/*.test.js", "app/src/vue.d.ts"],
+  "exclude": []
 }

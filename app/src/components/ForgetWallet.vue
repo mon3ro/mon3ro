@@ -23,6 +23,7 @@ async function confirm() {
     await forget(props.id);
     open.value = false;
   } catch (err) {
+    console.error(err);
     error.value = t(errorKey(err));
   }
   busy.value = false;

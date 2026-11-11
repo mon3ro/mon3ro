@@ -90,9 +90,17 @@ export async function nextBlockHeight() {
   return height;
 }
 
-/** @returns {Promise<number>} one week before the next block, at the target 120 seconds per block */
-export async function defaultRestoreHeight() {
-  return Math.max(MIN_HEIGHT, await nextBlockHeight() - 5040);
+/**
+ * As wallet2 estimate_blockchain_height: the month covers changes of the time between blocks and a wrong
+ * clock.
+ * @param {number} next - from nextBlockHeight
+ * @param {number | null} birthday
+ * @returns {number}
+ */
+export function walletHeight(next, birthday) {
+  const now = Date.now() / 1000;
+  const blocks = Math.floor((now - Math.min(birthday ?? now, now)) / 120);
+  return Math.max(MIN_HEIGHT, next - blocks - 21600);
 }
 
 /**
@@ -271,9 +279,9 @@ export class Wallet {
   /**
    * Login makes the account when the server does not have it. The import asks for the scan from the
    * height of the wallet: for an account that has it the import changes nothing, for a new account it
-   * brings back the history. A block can come between the height of a new wallet and its login: then
-   * the import asks for a scan of some blocks more. The import sends the same lookahead as login: an
-   * import without it sets the lookahead to {0, 0}.
+   * brings back the history. A new wallet has a height below the block of its login: the import asks for a
+   * scan of the blocks between them. The import sends the same lookahead as login: an import without it
+   * sets the lookahead to {0, 0}.
    * @returns {Promise<boolean>} true when the server scans the account from the height of the wallet,
    *   false when the server waits for its admin
    */

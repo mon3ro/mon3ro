@@ -1,7 +1,6 @@
 <script setup>
 import { useI18n } from 'vue-i18n';
 
-import BaseIcon from './BaseIcon.vue';
 import XmrAmount from './XmrAmount.vue';
 
 defineProps({
@@ -13,8 +12,6 @@ defineProps({
   progress: { type: Number, default: 0 },
   progressText: { type: String, default: '' },
 });
-
-defineEmits(['send', 'receive']);
 
 const { t } = useI18n();
 </script>
@@ -47,22 +44,6 @@ const { t } = useI18n();
       <small>{{ progressText }}</small>
     </div>
   </section>
-  <div class="actions">
-    <button
-      type="button"
-      class="primary"
-      :disabled="balance === null"
-      @click="$emit('send')"
-    >
-      <BaseIcon name="send" />{{ t('wallet.send') }}
-    </button>
-    <button
-      type="button"
-      @click="$emit('receive')"
-    >
-      <BaseIcon name="receive" />{{ t('wallet.receive') }}
-    </button>
-  </div>
 </template>
 
 <style scoped>
@@ -104,16 +85,6 @@ const { t } = useI18n();
 
   & small {
     font-size: var(--text-fiat);
-  }
-}
-
-.actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-2);
-
-  & button {
-    min-block-size: calc(var(--tap) + var(--space-2));
   }
 }
 </style>

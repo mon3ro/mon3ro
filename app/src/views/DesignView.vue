@@ -1,5 +1,9 @@
 <script setup>
-import { computed, ref } from 'vue';
+import {
+  computed,
+  reactive,
+  ref,
+} from 'vue';
 
 import AddressCard from '../components/AddressCard.vue';
 import AmountInput from '../components/AmountInput.vue';
@@ -7,21 +11,22 @@ import BaseIcon from '../components/BaseIcon.vue';
 import BottomSheet from '../components/BottomSheet.vue';
 import CopyButton from '../components/CopyButton.vue';
 import FeePicker from '../components/FeePicker.vue';
-import MnemonicPhrase from '../components/MnemonicPhrase.vue';
 import NoticeCard from '../components/NoticeCard.vue';
 import SummaryRecipients from '../components/SummaryRecipients.vue';
+import TransactionDetails from '../components/TransactionDetails.vue';
 import TransactionList from '../components/TransactionList.vue';
 import WalletSummary from '../components/WalletSummary.vue';
 import XmrAmount from '../components/XmrAmount.vue';
 
-// The words and addresses are the BIP39 test vector "abandon ... about".
+// The addresses are the BIP39 test vector "abandon ... about".
 const ADDRESS = '41zKDTC9HEKJC3uwDW8K6mg5XCgczYKph4ZZLMcibQkFXdKWLp1F53UYoWPAwgD7XHeGZPLnQnGZ2dpbPmfS5RmP8Tq5uWn';
 const SUBADDRESS = '85hXRhy1ybwhtaK8nMGwwvYonZPkZBTNXByyw3wT7mMz2cbHpqTjhyCVosSAkUNDY8RXSjGywptAy979ArfdLmyTDUY1aRq';
 const ADDRESSES = [
   { address: ADDRESS, label: 'Primary address 0/0' },
   { address: SUBADDRESS, label: 'Subaddress 0/1' },
 ];
-const WORDS = [...Array(11).fill('abandon'), 'about'];
+const WORDS = 'raven tail swear infant grief assist regular lamp duck valid someone little harsh puppy airport language'
+  .split(' ');
 const TXID = '5f3c8e2a9b7d4f1e6a0c3b8d2e7f9a1c4b6d8e0f2a3c5b7d9e1f3a5c7b9d1e3f';
 const FEES = [30_720_000n, 122_880_000n, 614_400_000n, 12_288_000_000n];
 const CURRENCIES = [
@@ -61,18 +66,21 @@ async function paste() {
 const mnemonic = ref('');
 const mnemonicError = computed(() => {
   const words = mnemonic.value.trim().split(/\s+/).length;
-  return mnemonic.value.trim() && ![12, 15, 18, 21, 24].includes(words)
-    ? 'Enter a recovery phrase with 12, 15, 18, 21, or 24 words.'
+  return mnemonic.value.trim() && ![12, 15, 16, 18, 21, 24].includes(words)
+    ? 'Enter a recovery phrase with 12, 15, 16, 18, 21, or 24 words.'
     : '';
 });
 const restoreHeight = ref('3512960');
 const heightValid = computed(() => /^\d+$/.test(restoreHeight.value.trim()));
 
-const confirmed = ref(false);
+const CONFIRM = [2, 6, 11];
+const answers = reactive(/** @type {Record<number, string>} */ ({}));
+const confirmed = computed(() => CONFIRM.every((i) => answers[i]?.trim().toLowerCase() === WORDS[i]));
 const forgetOpen = ref(false);
 
 const scanned = 3_517_420;
 const chainHeight = 3_518_000;
+const selectedHash = ref(/** @type {string | null} */ (null));
 
 const history = [
   {
@@ -284,7 +292,7 @@ function sign() {
           class="message"
           :class="{ error: !heightValid }"
         >{{ heightValid
-          ? 'The scan starts at this block. Default: one week ago.'
+          ? 'The scan starts at this block. Default: one month ago.'
           : 'Enter a block height.' }}</small>
       </label>
       <button
@@ -297,18 +305,33 @@ function sign() {
 
     <section>
       <h2>Backup</h2>
-      <MnemonicPhrase :words="WORDS" />
+      <ol class="card phrase">
+        <li
+          v-for="(word, i) in WORDS"
+          :key="i"
+          class="word"
+        >
+          {{ word }}
+        </li>
+      </ol>
       <button
         type="button"
         class="primary"
       >
         I've written them down
       </button>
-      <MnemonicPhrase
-        v-model:valid="confirmed"
-        :words="WORDS"
-        :confirm="[2, 6, 11]"
-      />
+      <label
+        v-for="i in CONFIRM"
+        :key="i"
+      >
+        Word {{ i + 1 }}
+        <input
+          v-model="answers[i]"
+          autocomplete="off"
+          autocapitalize="none"
+          spellcheck="false"
+        >
+      </label>
       <button
         type="button"
         class="primary"
@@ -328,18 +351,34 @@ function sign() {
         :progress="(scanned + 1 - 3_512_960) / (chainHeight - 3_512_960)"
         :progress-text="`Scanning from block 3512960: ${chainHeight - scanned} blocks left`"
       />
+      <div class="actions">
+        <button
+          type="button"
+          class="primary"
+        >
+          <BaseIcon name="send" />Send
+        </button>
+        <button type="button">
+          <BaseIcon name="receive" />Receive
+        </button>
+      </div>
       <h2 class="activity">
         Activity
       </h2>
       <TransactionList
         :items="history"
         :rate="rate"
+        @select="selectedHash = $event"
+      />
+      <TransactionDetails
+        :item="history.find((item) => item.hash === selectedHash) ?? null"
+        :rate="rate"
         :chain-height="chainHeight"
+        @close="selectedHash = null"
       />
       <TransactionList
         :items="[]"
         :rate="rate"
-        :chain-height="chainHeight"
       />
     </section>
 
@@ -603,8 +642,30 @@ section {
   }
 }
 
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+
+  & button {
+    min-block-size: calc(var(--tap) + var(--space-2));
+  }
+}
+
 .activity {
   margin-block-start: var(--space-4);
+}
+
+.phrase {
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+  padding-inline-start: calc(var(--space-6) + 2.5ch);
+  font: var(--text-field) / 1.5 var(--font-mono);
+}
+
+.word::marker {
+  color: var(--muted);
 }
 
 .group {

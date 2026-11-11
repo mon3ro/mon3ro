@@ -13,7 +13,7 @@ import { shallowReactive, shallowRef } from 'vue';
 import * as price from './clients/price.js';
 import * as send from './send.js';
 import * as vault from './vault.js';
-import { Wallet } from './wallet.js';
+import { Wallet, nextBlockHeight } from './wallet.js';
 import {
   seedFromSecret,
   settingsKeyFromSeed,
@@ -59,6 +59,9 @@ async function fullKeys(id) {
 /** @type {import('vue').ShallowRef<string[]>} - of the saved wallets */
 export const ids = shallowRef([]);
 
+/** @type {import('vue').ShallowRef<number>} - the next block of the chain */
+export const nextHeight = shallowRef(0);
+
 /** @type {SessionState} - of the open wallet */
 export const state = shallowReactive(emptyState());
 
@@ -76,6 +79,9 @@ function show(opened) {
   if (wallet === opened) {
     Object.assign(state, opened.status());
     state.loading = false;
+    if (state.snapshot) {
+      nextHeight.value = state.snapshot.chainHeight + 1;
+    }
   }
 }
 
@@ -93,10 +99,14 @@ async function updateRate() {
   }
 }
 
-/** @returns {Promise<void>} */
+/**
+ * @returns {Promise<void>}
+ * @throws {import('./errors.js').StorageError}
+ */
 export async function init() {
   await vault.init();
   ids.value = await vault.list();
+  nextHeight.value = await nextBlockHeight();
 }
 
 /**

@@ -32,7 +32,7 @@ rm -rf regtest    # delete the chain and the LWS database, after down
 Mine blocks. The address is the mainnet address of the BIP39 test mnemonic `abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about`, so the wallet can open the coins. Coinbase outputs unlock after 60 blocks, so mine at least 100 blocks on a new chain.
 
 ```sh
-curl -s http://127.0.0.1:18081/json_rpc -d '{"method":"generateblocks","params":{"amount_of_blocks":100,"wallet_address":"41zKDTC9HEKJC3uwDW8K6mg5XCgczYKph4ZZLMcibQkFXdKWLp1F53UYoWPAwgD7XHeGZPLnQnGZ2dpbPmfS5RmP8Tq5uWn"}}'
+curl -s http://127.0.0.1:18081/json_rpc -d '{"method":"generateblocks","params":{"amount_of_blocks":10,"wallet_address":"41zKDTC9HEKJC3uwDW8K6mg5XCgczYKph4ZZLMcibQkFXdKWLp1F53UYoWPAwgD7XHeGZPLnQnGZ2dpbPmfS5RmP8Tq5uWn"}}'
 ```
 
 Other commands:

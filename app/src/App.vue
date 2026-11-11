@@ -5,19 +5,21 @@ import { useRoute, useRouter } from 'vue-router';
 
 import BaseIcon from './components/BaseIcon.vue';
 import NoticeCard from './components/NoticeCard.vue';
+import { StorageError } from './lib/errors.js';
 import { init } from './lib/session.js';
 
 const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
 
-// The screens open after the storage: the wallet does not work without it.
-const storage = ref(/** @type {'opening' | 'ready' | 'error'} */ ('opening'));
+// The screens open after the start: the wallet does not work without the storage and the server.
+const ready = ref(false);
+const error = ref('');
 init().then(() => {
-  storage.value = 'ready';
+  ready.value = true;
 }, (err) => {
   console.error(err);
-  storage.value = 'error';
+  error.value = t(err instanceof StorageError ? 'storage.errors.open' : 'error.network');
 });
 </script>
 
@@ -45,12 +47,12 @@ init().then(() => {
     </div>
   </header>
   <main>
-    <RouterView v-if="storage === 'ready'" />
+    <RouterView v-if="ready" />
     <NoticeCard
-      v-else-if="storage === 'error'"
+      v-else-if="error"
       tone="error"
     >
-      <p>{{ t('storage.errors.open') }}</p>
+      <p>{{ error }}</p>
     </NoticeCard>
     <progress v-else />
   </main>

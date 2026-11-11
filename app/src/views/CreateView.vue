@@ -7,6 +7,7 @@ import {
 } from 'vue';
 import { onBeforeRouteLeave, useRouter } from 'vue-router';
 
+import CopyButton from '../components/CopyButton.vue';
 import NoticeCard from '../components/NoticeCard.vue';
 import { errorKey } from '../lib/errors.js';
 import { generateMnemonic } from '../lib/keys.js';
@@ -97,6 +98,7 @@ async function finish() {
           {{ word }}
         </li>
       </ol>
+      <CopyButton :value="secret.mnemonic" />
       <NoticeCard tone="warn">
         <p>{{ t('backup.warning') }}</p>
       </NoticeCard>

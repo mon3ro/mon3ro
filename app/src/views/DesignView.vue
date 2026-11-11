@@ -314,6 +314,7 @@ function sign() {
           {{ word }}
         </li>
       </ol>
+      <CopyButton :value="WORDS.join(' ')" />
       <button
         type="button"
         class="primary"

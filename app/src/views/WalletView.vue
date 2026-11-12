@@ -40,6 +40,18 @@ const scanText = computed(() => {
     ? t('wallet.scanning', { start, left: scanLeft.value }, scanLeft.value)
     : t('wallet.scanned', { start });
 });
+const progress = computed(() => {
+  if (state.loading) {
+    return null;
+  }
+  return state.snapshot ? scanProgress.value : 0;
+});
+const progressText = computed(() => {
+  if (state.loading) {
+    return t('wallet.updating');
+  }
+  return state.snapshot ? scanText.value : '';
+});
 // The hash and not the record: each update of the wallet makes new records.
 const selectedHash = ref(/** @type {string | null} */ (null));
 const selected = computed(() => state.snapshot?.history.find((item) => item.hash === selectedHash.value) ?? null);
@@ -111,8 +123,8 @@ onUnmounted(() => {
       :balance="state.snapshot?.balance ?? null"
       :locked="state.snapshot?.locked"
       :rate="state.rate"
-      :progress="state.snapshot ? scanProgress : 0"
-      :progress-text="state.snapshot ? scanText : ''"
+      :progress="progress"
+      :progress-text="progressText"
     />
     <div class="actions">
       <button

@@ -111,7 +111,7 @@ export async function init() {
 
 /**
  * Asks for a new passkey. The first load has the full keys: it gets all key images, so the wallet does not
- * ask for the passkey again. A failure of the network does not stop the sign-in: the state shows the error.
+ * ask for the passkey again. It goes on after the sign-in: state.loading shows it, its error goes to the state.
  * @param {import('./keys.js').WalletSecret} secret
  * @param {object} settings
  * @param {number} settings.height - the block where the scan of the wallet starts
@@ -139,13 +139,12 @@ export async function create(secret, { height }, { isNew }) {
     loading: true,
   });
   updateRate();
-  await opened.sync(keys).catch(() => undefined);
-  show(opened);
+  opened.sync(keys).catch((error) => console.error(error)).then(() => show(opened));
 }
 
 /**
  * Asks for the passkey. The first load has the full keys: it gets all key images, so the wallet does not
- * ask for the passkey again. A failure of the network does not stop the sign-in: the state shows the error.
+ * ask for the passkey again. It goes on after the sign-in: state.loading shows it, its error goes to the state.
  * @param {string} id
  * @returns {Promise<void>}
  */
@@ -164,8 +163,7 @@ export async function open(id) {
     loading: true,
   });
   updateRate();
-  await opened.sync(keys).catch(() => undefined);
-  show(opened);
+  opened.sync(keys).catch((error) => console.error(error)).then(() => show(opened));
 }
 
 /**

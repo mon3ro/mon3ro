@@ -67,6 +67,7 @@
     "locked": "Locked:",
     "scanning": "Scanning from block {start}: {left} block left | Scanning from block {start}: {left} blocks left",
     "scanned": "Scanned from block {start}, up to date",
+    "updating": "Updating balance and history…",
     "send": "Send",
     "receive": "Receive",
     "refresh": "Refresh",

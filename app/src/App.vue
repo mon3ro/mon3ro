@@ -94,11 +94,9 @@ init().then(() => {
 }
 
 .loader {
-  animation: appear var(--dur) 0.5s backwards;
-}
+  transition: opacity var(--dur) 0.5s;
 
-@keyframes appear {
-  from {
+  @starting-style {
     opacity: 0;
   }
 }

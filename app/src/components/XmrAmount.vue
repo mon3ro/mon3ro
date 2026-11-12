@@ -8,7 +8,8 @@ import {
 } from '../lib/amount.js';
 
 const props = defineProps({
-  atomic: { type: BigInt, required: true },
+  /** Null while the amount is not known: shows "—". */
+  atomic: { type: BigInt, default: null },
   /** Shows the fiat line. Without a rate the line stays as "≈ —", so the layout does not change. */
   fiat: Boolean,
   /** @type {import('vue').PropType<import('../lib/amount.js').Rate | null>} */
@@ -25,7 +26,12 @@ const sign = computed(() => {
   return props.atomic > 0n ? '+' : '−';
 });
 const abs = computed(() => (props.atomic < 0n ? -props.atomic : props.atomic));
-const value = computed(() => `${sign.value}${formatXmr(abs.value, { exact: props.exact })}`);
+const value = computed(() => {
+  if (props.atomic === null) {
+    return '—';
+  }
+  return `${sign.value}${formatXmr(abs.value, { exact: props.exact })}`;
+});
 // About 12 characters fit a phone-wide column at the full display size.
 const long = computed(() => props.exact || value.value.length > 12);
 </script>
@@ -36,7 +42,7 @@ const long = computed(() => props.exact || value.value.length > 12);
     :class="{ display, long }"
   >
     <span class="xmr">{{ value }}&nbsp;<span class="unit">XMR</span></span>
-    <small v-if="fiat">≈ {{ rate ? formatFiat(atomicToFiat(abs, rate), rate) : '—' }}</small>
+    <small v-if="fiat">≈ {{ rate && atomic !== null ? formatFiat(atomicToFiat(abs, rate), rate) : '—' }}</small>
   </span>
 </template>
 

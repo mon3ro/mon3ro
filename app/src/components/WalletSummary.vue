@@ -9,6 +9,7 @@ defineProps({
   locked: { type: BigInt, default: 0n },
   /** @type {import('vue').PropType<import('../lib/amount.js').Rate | null>} */
   rate: { type: Object, default: null },
+  /** Null while the wallet loads: the bar runs. */
   progress: { type: Number, default: 0 },
   progressText: { type: String, default: '' },
 });
@@ -17,10 +18,7 @@ const { t } = useI18n();
 </script>
 
 <template>
-  <section
-    v-if="balance !== null"
-    class="card summary-card"
-  >
+  <section class="card summary-card">
     <span
       class="sticker"
       aria-hidden="true"

@@ -213,8 +213,12 @@
   }
 
   progress {
-    appearance: none;
     inline-size: 100%;
+    accent-color: var(--carbon);
+  }
+
+  progress[value] {
+    appearance: none;
     block-size: var(--space-3);
     overflow: hidden;
     border: var(--outline);

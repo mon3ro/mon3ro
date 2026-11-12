@@ -54,7 +54,10 @@ init().then(() => {
     >
       <p>{{ error }}</p>
     </NoticeCard>
-    <progress v-else />
+    <progress
+      v-else
+      class="loader"
+    />
   </main>
 </template>
 
@@ -87,6 +90,16 @@ init().then(() => {
     display: flex;
     gap: var(--space-2);
     margin-inline-start: auto;
+  }
+}
+
+.loader {
+  animation: appear var(--dur) 0.5s backwards;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
   }
 }
 </style>

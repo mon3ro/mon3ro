@@ -9,7 +9,7 @@ import { mnemonicToSeed, validateMnemonic } from '@scure/bip39';
 import { Polyseed, PolyseedError } from './mnemonic/polyseed.js';
 
 // The path of Coin Wallet: its mnemonic opens the same wallet here.
-const DEFAULT_PATH = "m/44'/128'/0'";
+export const DEFAULT_PATH = "m/44'/128'/0'";
 
 /**
  * @typedef {object} Bip39Secret
@@ -29,7 +29,7 @@ const DEFAULT_PATH = "m/44'/128'/0'";
  * @typedef {Bip39Secret | PolyseedSecret} WalletSecret
  */
 
-/** @typedef {'phrase' | 'encrypted'} MnemonicErrorCode */
+/** @typedef {'wordCount' | 'phrase' | 'encrypted'} MnemonicErrorCode */
 
 /**
  * @typedef {object} ParsedMnemonic
@@ -41,8 +41,22 @@ const DEFAULT_PATH = "m/44'/128'/0'";
  * @param {string} text - words as the user typed them
  * @returns {string}
  */
-export function normalizeMnemonic(text) {
-  return text.trim().toLowerCase().split(/\s+/).join(' ');
+function normalizeMnemonic(text) {
+  return text.normalize('NFKD').trim().toLowerCase().split(/\s+/).join(' ');
+}
+
+/**
+ * HDKey derive takes at most 255 levels and indexes below 2^31. Leading zeros are not taken, so the saved
+ * path stays canonical.
+ * @param {string} text - as the user typed it
+ * @returns {boolean}
+ */
+export function isDerivationPath(text) {
+  const path = text.trim();
+  const indexes = path.split('/').slice(1);
+  return /^m(\/(0|[1-9]\d*)'?)*$/.test(path) &&
+    indexes.length <= 255 &&
+    indexes.every((index) => parseInt(index, 10) < 2 ** 31);
 }
 
 /**
@@ -71,7 +85,8 @@ export function generateMnemonic() {
  */
 export function parseMnemonic(text) {
   const mnemonic = normalizeMnemonic(text);
-  if (mnemonic.split(' ').length === 16) {
+  const words = mnemonic.split(' ').length;
+  if (words === 16) {
     /** @type {Polyseed} */
     let seed;
     try {
@@ -86,6 +101,9 @@ export function parseMnemonic(text) {
       return { error: 'encrypted' };
     }
     return polyseedMnemonic(seed);
+  }
+  if (![12, 15, 18, 21, 24].includes(words)) {
+    return { error: 'wordCount' };
   }
   if (!validateMnemonic(mnemonic, wordlist)) {
     return { error: 'phrase' };

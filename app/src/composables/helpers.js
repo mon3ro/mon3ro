@@ -1,0 +1,30 @@
+import {
+  computed,
+  reactive,
+  ref,
+} from 'vue';
+
+/**
+ * The field of an optional parameter. It shows the default until the user types in it, and an empty
+ * field takes the default: this is not an error.
+ * @param {() => string} defaultText
+ * @param {(text: string) => boolean} isValid
+ * @returns {{
+ *   text: string,
+ *   error: boolean,
+ *   chosen: string,
+ *   reset: () => void,
+ * }}
+ */
+export function optionalField(defaultText, isValid) {
+  const typed = ref(/** @type {string | null} */ (null));
+  return reactive({
+    text: computed({
+      get: () => typed.value ?? defaultText(),
+      set: (value) => { typed.value = value; },
+    }),
+    error: computed(() => Boolean(typed.value?.trim()) && !isValid(typed.value)),
+    chosen: computed(() => typed.value?.trim() || defaultText()),
+    reset: () => { typed.value = null; },
+  });
+}

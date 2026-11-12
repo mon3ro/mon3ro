@@ -1,19 +1,22 @@
 <script setup>
 import { useI18n } from 'vue-i18n';
-import { computed, ref } from 'vue';
+import {
+  computed,
+  ref,
+  watch,
+} from 'vue';
 import { onBeforeRouteLeave, useRouter } from 'vue-router';
 
 import NoticeCard from '../components/NoticeCard.vue';
 import { errorKey } from '../lib/errors.js';
+import { optionalField } from '../composables/helpers.js';
 import {
   create,
   ids,
   nextHeight,
 } from '../lib/session.js';
+import { isDerivationPath, parseMnemonic } from '../lib/keys.js';
 import { isHeight, walletHeight } from '../lib/wallet.js';
-import { normalizeMnemonic, parseMnemonic } from '../lib/keys.js';
-
-const WORD_COUNTS = [12, 15, 16, 18, 21, 24];
 
 const { t } = useI18n();
 const router = useRouter();
@@ -23,55 +26,58 @@ if (ids.value.length) {
 }
 
 const mnemonic = ref('');
-const typed = ref(/** @type {string | null} */ (null));
-const invalid = ref(/** @type {import('../lib/keys.js').MnemonicErrorCode | null} */ (null));
+const tried = ref(false);
+const advanced = ref(/** @type {HTMLDetailsElement | null} */ (null));
 const busy = ref(false);
 const error = ref('');
 
 const parsed = computed(() => parseMnemonic(mnemonic.value));
+const height = optionalField(
+  () => String(walletHeight(nextHeight.value, 'error' in parsed.value ? null : parsed.value.birthday)),
+  isHeight
+);
+const path = optionalField(
+  () => ('error' in parsed.value || parsed.value.secret.type !== 'bip39' ? '' : parsed.value.secret.path),
+  isDerivationPath
+);
+
 const mnemonicError = computed(() => {
-  const words = normalizeMnemonic(mnemonic.value);
-  if (words && !WORD_COUNTS.includes(words.split(' ').length)) {
-    return t('restore.errors.wordCount');
+  if (!('error' in parsed.value)) {
+    return '';
   }
-  return invalid.value ? t(`restore.errors.${invalid.value}`) : '';
+  const wordCount = parsed.value.error === 'wordCount' && mnemonic.value.trim() !== '';
+  return wordCount || tried.value ? t(`restore.errors.${parsed.value.error}`) : '';
 });
-const defaultHeight = computed(() => {
-  const result = parsed.value;
-  return walletHeight(nextHeight.value, 'error' in result ? null : result.birthday);
-});
-const height = computed({
-  get: () => typed.value ?? String(defaultHeight.value),
-  set: (value) => { typed.value = value; },
-});
-// An empty field takes the default height: this is not an error.
-const heightError = computed(() => height.value.trim() !== '' && !isHeight(height.value));
-const heightHint = computed(() => {
-  const result = parsed.value;
-  return 'error' in result || result.birthday === null ? t('restore.heightHint') : t('restore.heightHintPhrase');
+const heightHint = computed(() => ('error' in parsed.value || parsed.value.birthday === null
+  ? t('restore.heightHint')
+  : t('restore.heightHintPhrase')));
+
+watch(() => ('error' in parsed.value ? null : parsed.value.secret.mnemonic), () => {
+  height.reset();
+  path.reset();
 });
 
 onBeforeRouteLeave(() => !busy.value);
 
-function secretFromForm() {
-  const result = parsed.value;
-  invalid.value = 'error' in result ? result.error : null;
-  if ('error' in result || mnemonicError.value || heightError.value) {
-    return null;
-  }
-  return result.secret;
-}
-
 async function restore() {
-  const secret = secretFromForm();
-  if (!secret) {
+  tried.value = true;
+  if ('error' in parsed.value) {
+    return;
+  }
+  const { secret } = parsed.value;
+  const withPath = secret.type === 'bip39';
+  if (height.error || (withPath && path.error)) {
+    advanced.value.open = true;
     return;
   }
   busy.value = true;
   error.value = '';
-  const text = height.value.trim();
   try {
-    await create(secret, { height: text === '' ? defaultHeight.value : Number(text) }, { isNew: false });
+    await create(
+      withPath ? { ...secret, path: path.chosen } : secret,
+      { height: Number(height.chosen) },
+      { isNew: false }
+    );
   } catch (err) {
     console.error(err);
     error.value = t(errorKey(err));
@@ -102,23 +108,49 @@ async function restore() {
         autocapitalize="none"
         spellcheck="false"
         :aria-invalid="Boolean(mnemonicError)"
-        @input="invalid = null"
+        @input="tried = false"
       />
       <small class="message error">{{ mnemonicError }}</small>
     </label>
-    <label>
-      {{ t('restore.height') }}
-      <input
-        v-model="height"
-        inputmode="numeric"
-        autocomplete="off"
-        :aria-invalid="heightError"
+    <details
+      ref="advanced"
+      class="advanced"
+    >
+      <summary class="advanced-toggle">
+        {{ t('restore.advanced') }}
+      </summary>
+      <label>
+        {{ t('restore.height') }}
+        <input
+          v-model="height.text"
+          inputmode="numeric"
+          autocomplete="off"
+          :aria-invalid="height.error"
+        >
+        <small
+          class="message"
+          :class="{ error: height.error }"
+        >{{ height.error ? t('restore.errors.height') : heightHint }}</small>
+      </label>
+      <label
+        v-if="parsed.secret?.type === 'bip39'"
+        class="path"
       >
-      <small
-        class="message"
-        :class="{ error: heightError }"
-      >{{ heightError ? t('restore.errors.height') : heightHint }}</small>
-    </label>
+        {{ t('restore.path') }}
+        <input
+          v-model="path.text"
+          class="mono"
+          autocomplete="off"
+          autocapitalize="none"
+          spellcheck="false"
+          :aria-invalid="path.error"
+        >
+        <small
+          class="message"
+          :class="{ error: path.error }"
+        >{{ path.error ? t('restore.errors.path') : t('restore.pathHint') }}</small>
+      </label>
+    </details>
     <NoticeCard
       v-if="error"
       tone="error"
@@ -143,5 +175,13 @@ async function restore() {
 
 .intro {
   padding-block-end: var(--space-4);
+}
+
+.advanced[open] .advanced-toggle {
+  margin-block-end: var(--space-4);
+}
+
+.path {
+  margin-block-start: var(--space-4);
 }
 </style>

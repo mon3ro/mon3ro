@@ -17,6 +17,7 @@ import TransactionDetails from '../components/TransactionDetails.vue';
 import TransactionList from '../components/TransactionList.vue';
 import WalletSummary from '../components/WalletSummary.vue';
 import XmrAmount from '../components/XmrAmount.vue';
+import { DEFAULT_PATH, isDerivationPath } from '../lib/keys.js';
 
 // The addresses are the BIP39 test vector "abandon ... about".
 const ADDRESS = '41zKDTC9HEKJC3uwDW8K6mg5XCgczYKph4ZZLMcibQkFXdKWLp1F53UYoWPAwgD7XHeGZPLnQnGZ2dpbPmfS5RmP8Tq5uWn';
@@ -72,6 +73,8 @@ const mnemonicError = computed(() => {
 });
 const restoreHeight = ref('3512960');
 const heightValid = computed(() => /^\d+$/.test(restoreHeight.value.trim()));
+const restorePath = ref(DEFAULT_PATH);
+const pathValid = computed(() => isDerivationPath(restorePath.value));
 
 const CONFIRM = [2, 6, 11];
 const answers = reactive(/** @type {Record<number, string>} */ ({}));
@@ -280,21 +283,43 @@ function sign() {
         />
         <small class="message error">{{ mnemonicError }}</small>
       </label>
-      <label>
-        Restore height
-        <input
-          v-model="restoreHeight"
-          inputmode="numeric"
-          autocomplete="off"
-          :aria-invalid="!heightValid"
-        >
-        <small
-          class="message"
-          :class="{ error: !heightValid }"
-        >{{ heightValid
-          ? 'The scan starts at this block. Default: one month ago.'
-          : 'Enter a block height.' }}</small>
-      </label>
+      <details class="advanced">
+        <summary class="advanced-toggle">
+          Advanced
+        </summary>
+        <label>
+          Restore height
+          <input
+            v-model="restoreHeight"
+            inputmode="numeric"
+            autocomplete="off"
+            :aria-invalid="!heightValid"
+          >
+          <small
+            class="message"
+            :class="{ error: !heightValid }"
+          >{{ heightValid
+            ? 'The scan starts at this block. Default: one month ago.'
+            : 'Enter a block height.' }}</small>
+        </label>
+        <label class="path">
+          Derivation path
+          <input
+            v-model="restorePath"
+            class="mono"
+            autocomplete="off"
+            autocapitalize="none"
+            spellcheck="false"
+            :aria-invalid="!pathValid"
+          >
+          <small
+            class="message"
+            :class="{ error: !pathValid }"
+          >{{ pathValid
+            ? 'Change it only if your wallet uses another path.'
+            : "Enter a derivation path, for example m/44'/128'/0'." }}</small>
+        </label>
+      </details>
       <button
         type="button"
         class="primary"
@@ -667,6 +692,14 @@ section {
 
 .word::marker {
   color: var(--muted);
+}
+
+.advanced[open] .advanced-toggle {
+  margin-block-end: var(--space-4);
+}
+
+.path {
+  margin-block-start: var(--space-4);
 }
 
 .group {

@@ -5,6 +5,7 @@ import { hex } from '@scure/base';
 
 import {
   generateMnemonic,
+  isDerivationPath,
   parseMnemonic,
   seedFromSecret,
 } from '../app/src/lib/keys.js';
@@ -47,6 +48,7 @@ test('parseMnemonic reads a polyseed with full words or with 4-letter prefixes',
 
 test('parseMnemonic reads BIP39 with the path of Coin Wallet', () => {
   assert.deepEqual(parseMnemonic(` ${BIP39.toUpperCase()}\n`), BIP39_PARSED);
+  assert.deepEqual(parseMnemonic(BIP39.replace('abandon', 'ａｂａｎｄｏｎ')), BIP39_PARSED);
 });
 
 test('parseMnemonic rejects a polyseed with a wrong word or of another coin', () => {
@@ -58,8 +60,9 @@ test('parseMnemonic rejects an encrypted polyseed', () => {
   assert.deepEqual(parseMnemonic(POLYSEED_ENCRYPTED), { error: 'encrypted' });
 });
 
-test('parseMnemonic rejects BIP39 with a wrong word count', () => {
-  assert.deepEqual(parseMnemonic(`${BIP39} abandon`), { error: 'phrase' });
+test('parseMnemonic rejects a wrong number of words', () => {
+  assert.deepEqual(parseMnemonic(`${BIP39} abandon`), { error: 'wordCount' });
+  assert.deepEqual(parseMnemonic(''), { error: 'wordCount' });
 });
 
 test('generateMnemonic gives the polyseed of the time and the random bytes', (t) => {
@@ -69,6 +72,35 @@ test('generateMnemonic gives the polyseed of the time and the random bytes', (t)
     return array;
   });
   assert.deepEqual(generateMnemonic(), POLYSEED_PARSED);
+});
+
+test('isDerivationPath takes BIP32 paths up to 255 levels with indexes below 2^31', () => {
+  const valid = [
+    'm',
+    "m/44'/128'/0'",
+    "m/44'/128'/0'/0/1",
+    " m/44'/128'/0' ",
+    "m/2147483647'",
+    `m${"/0'".repeat(255)}`,
+  ];
+  const invalid = [
+    '',
+    "44'/128'",
+    "M/44'",
+    "m/44''",
+    "m/44'/",
+    'm/x',
+    'm/2147483648',
+    "m/044'",
+    `m${"/0'".repeat(256)}`,
+    'm/44’/128’/0’',
+  ];
+  for (const path of valid) {
+    assert.ok(isDerivationPath(path), path);
+  }
+  for (const path of invalid) {
+    assert.ok(!isDerivationPath(path), path);
+  }
 });
 
 test('seedFromSecret gives the polyseed key for Monero and the BIP39 key at the path', async () => {

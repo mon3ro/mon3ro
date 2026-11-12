@@ -42,7 +42,7 @@ init().then(() => {
       </h1>
       <div
         id="bar-actions"
-        class="actions"
+        class="bar-actions"
       />
     </div>
   </header>
@@ -83,7 +83,7 @@ init().then(() => {
     line-height: 1;
   }
 
-  & .actions {
+  & .bar-actions {
     display: flex;
     gap: var(--space-2);
     margin-inline-start: auto;

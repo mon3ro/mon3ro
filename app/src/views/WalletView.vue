@@ -17,7 +17,11 @@ import TransactionList from '../components/TransactionList.vue';
 import WalletSummary from '../components/WalletSummary.vue';
 import { errorKey } from '../lib/errors.js';
 import { walletName } from '../lib/wallet.js';
-import { refresh, state } from '../lib/session.js';
+import {
+  nextHeight,
+  refresh,
+  state,
+} from '../lib/session.js';
 
 const { t } = useI18n();
 const router = useRouter();
@@ -71,6 +75,7 @@ onUnmounted(() => {
         class="icon"
         :aria-label="t('wallet.refresh')"
         :aria-disabled="state.loading"
+        :title="t('wallet.height', { height: nextHeight - 1 })"
         @click="refresh"
       >
         <BaseIcon

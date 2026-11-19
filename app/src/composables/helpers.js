@@ -1,8 +1,21 @@
 import {
   computed,
+  onMounted,
+  onUnmounted,
   reactive,
   ref,
 } from 'vue';
+
+/** @param {() => unknown} callback */
+export function onVisible(callback) {
+  function onVisibilityChange() {
+    if (document.visibilityState === 'visible') {
+      callback();
+    }
+  }
+  onMounted(() => document.addEventListener('visibilitychange', onVisibilityChange));
+  onUnmounted(() => document.removeEventListener('visibilitychange', onVisibilityChange));
+}
 
 /**
  * The field of an optional parameter. It shows the default until the user types in it, and an empty

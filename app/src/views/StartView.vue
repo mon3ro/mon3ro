@@ -10,7 +10,9 @@ import { onBeforeRouteLeave, useRouter } from 'vue-router';
 import ForgetWallet from '../components/ForgetWallet.vue';
 import NoticeCard from '../components/NoticeCard.vue';
 import { errorKey } from '../lib/errors.js';
+import { isOpenElsewhere } from '../lib/tabs.js';
 import { isSupported } from '../lib/passkey.js';
+import { onVisible } from '../composables/helpers.js';
 import { ids, open } from '../lib/session.js';
 
 const { t } = useI18n();
@@ -21,14 +23,25 @@ const ready = ref(false);
 const supported = ref(true);
 // One wallet for now: the start opens the first saved one.
 const id = computed(() => ids.value[0]);
+const elsewhere = ref(false);
 const busy = ref(false);
 const error = ref('');
 const forgetOpen = ref(false);
 
+async function checkElsewhere() {
+  if (id.value) {
+    elsewhere.value = await isOpenElsewhere(id.value);
+  }
+}
+
 onMounted(async () => {
   supported.value = await isSupported();
+  await checkElsewhere();
   ready.value = true;
 });
+
+// Another tab opens or closes the wallet while this tab is in the background.
+onVisible(checkElsewhere);
 
 onBeforeRouteLeave(() => !busy.value);
 
@@ -82,6 +95,12 @@ async function unlock() {
     </section>
     <template v-if="id">
       <NoticeCard
+        v-if="elsewhere"
+        tone="info"
+      >
+        <p>{{ t('start.elsewhere') }}</p>
+      </NoticeCard>
+      <NoticeCard
         v-if="error"
         tone="error"
       >
@@ -93,7 +112,7 @@ async function unlock() {
         :disabled="busy"
         @click="unlock"
       >
-        {{ t('start.unlock') }}
+        {{ elsewhere ? t('start.unlockHere') : t('start.unlock') }}
       </button>
       <button
         type="button"

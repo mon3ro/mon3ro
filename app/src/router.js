@@ -1,4 +1,3 @@
-import { watch } from 'vue';
 import { createRouter, createWebHistory } from 'vue-router';
 
 import CreateView from './views/CreateView.vue';
@@ -70,10 +69,4 @@ router.beforeEach((to) => {
     return '/';
   }
   return true;
-});
-
-watch(() => state.id, (id) => {
-  if (!id) {
-    router.replace('/');
-  }
 });

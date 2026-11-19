@@ -17,7 +17,9 @@
     "create": "Create wallet",
     "restore": "Restore wallet",
     "unlock": "Unlock",
-    "unlockText": "Unlock the wallet with your passkey."
+    "unlockText": "Unlock the wallet with your passkey.",
+    "elsewhere": "The wallet is open in another tab. Unlock it here to close it there.",
+    "unlockHere": "Unlock here"
   },
   "notice": {
     "important": "Important",

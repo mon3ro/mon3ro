@@ -3,8 +3,6 @@ import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import {
   computed,
-  onMounted,
-  onUnmounted,
   ref,
   watch,
 } from 'vue';
@@ -16,6 +14,7 @@ import TransactionDetails from '../components/TransactionDetails.vue';
 import TransactionList from '../components/TransactionList.vue';
 import WalletSummary from '../components/WalletSummary.vue';
 import { errorKey } from '../lib/errors.js';
+import { onVisible } from '../composables/helpers.js';
 import { walletName } from '../lib/wallet.js';
 import {
   nextHeight,
@@ -64,19 +63,7 @@ watch(selected, (item) => {
 });
 
 // The data changes while the tab is in the background.
-function onVisibilityChange() {
-  if (document.visibilityState === 'visible') {
-    refresh();
-  }
-}
-
-onMounted(() => {
-  document.addEventListener('visibilitychange', onVisibilityChange);
-});
-
-onUnmounted(() => {
-  document.removeEventListener('visibilitychange', onVisibilityChange);
-});
+onVisible(refresh);
 </script>
 
 <template>

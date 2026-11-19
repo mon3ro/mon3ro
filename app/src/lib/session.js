@@ -1,5 +1,4 @@
-// The wallet that the screens show. Each sign-in makes a new wallet: an action of an old wallet that
-// ends after the sign-out does not change the screens.
+// The wallet that the screens show. It does not change until the page unloads.
 //
 // One load at a time (see Wallet): refresh does nothing while a load runs, and the screens disable
 // sync and rescan by state.loading.
@@ -12,6 +11,7 @@ import { shallowReactive, shallowRef } from 'vue';
 
 import * as price from './clients/price.js';
 import * as send from './send.js';
+import * as tabs from './tabs.js';
 import * as vault from './vault.js';
 import { Wallet, nextBlockHeight } from './wallet.js';
 import {
@@ -31,22 +31,6 @@ import {
  * }} SessionState
  */
 
-/** @returns {SessionState} */
-function emptyState() {
-  return {
-    id: null,
-    address: null,
-    subaddress: null,
-    snapshot: null,
-    error: null,
-    approvalNeeded: false,
-    keysNeeded: false,
-    loading: false,
-    settings: null,
-    rate: null,
-  };
-}
-
 /**
  * Asks for the passkey.
  * @param {string} id
@@ -63,7 +47,18 @@ export const ids = shallowRef([]);
 export const nextHeight = shallowRef(0);
 
 /** @type {SessionState} - of the open wallet */
-export const state = shallowReactive(emptyState());
+export const state = shallowReactive({
+  id: null,
+  address: null,
+  subaddress: null,
+  snapshot: null,
+  error: null,
+  approvalNeeded: false,
+  keysNeeded: false,
+  loading: false,
+  settings: null,
+  rate: null,
+});
 
 /** @type {Wallet | null} - null until the sign-in */
 let wallet = null;
@@ -74,14 +69,11 @@ let settingsKey = null;
 /** The rate request in flight. */
 let rateController = new AbortController();
 
-/** @param {Wallet} opened */
-function show(opened) {
-  if (wallet === opened) {
-    Object.assign(state, opened.status());
-    state.loading = false;
-    if (state.snapshot) {
-      nextHeight.value = state.snapshot.chainHeight + 1;
-    }
+function show() {
+  Object.assign(state, wallet.status());
+  state.loading = false;
+  if (state.snapshot) {
+    nextHeight.value = state.snapshot.chainHeight + 1;
   }
 }
 
@@ -128,18 +120,18 @@ export async function create(secret, { height }, { isNew }) {
   const settings = { currency: 'USD', height };
   settingsKey = settingsKeyFromSeed(seed);
   await vault.create(id, secret, settingsKey, settings);
+  await tabs.take(id);
   ids.value = [...ids.value, id].sort();
-  const opened = new Wallet(id, keys, settings.height, isNew);
-  wallet = opened;
+  wallet = new Wallet(id, keys, settings.height, isNew);
   Object.assign(state, {
     id,
-    address: opened.address,
-    subaddress: opened.subaddress,
+    address: wallet.address,
+    subaddress: wallet.subaddress,
     settings,
     loading: true,
   });
   updateRate();
-  opened.sync(keys).catch((error) => console.error(error)).then(() => show(opened));
+  wallet.sync(keys).catch((error) => console.error(error)).then(show);
 }
 
 /**
@@ -153,17 +145,17 @@ export async function open(id) {
   const keys = monero.keysFromSeed(seed);
   settingsKey = settingsKeyFromSeed(seed);
   const settings = await vault.readSettings(id, settingsKey);
-  const opened = new Wallet(id, keys, settings.height, false);
-  wallet = opened;
+  await tabs.take(id);
+  wallet = new Wallet(id, keys, settings.height, false);
   Object.assign(state, {
     id,
-    address: opened.address,
-    subaddress: opened.subaddress,
+    address: wallet.address,
+    subaddress: wallet.subaddress,
     settings,
     loading: true,
   });
   updateRate();
-  opened.sync(keys).catch((error) => console.error(error)).then(() => show(opened));
+  wallet.sync(keys).catch((error) => console.error(error)).then(show);
 }
 
 /**
@@ -173,10 +165,8 @@ export async function open(id) {
 export async function forget(id) {
   await vault.remove(id);
   ids.value = ids.value.filter((item) => item !== id);
-  rateController.abort();
-  wallet = null;
-  settingsKey = null;
-  Object.assign(state, emptyState());
+  // After the remove: a reload must not stop the transaction.
+  await tabs.close(id);
 }
 
 /** @returns {Promise<void>} a load without the keys, its error goes to the state */
@@ -184,22 +174,20 @@ export async function refresh() {
   if (state.loading) {
     return;
   }
-  const opened = wallet;
   state.loading = true;
   updateRate();
-  await opened.refresh();
-  show(opened);
+  await wallet.refresh();
+  show();
 }
 
 /** @returns {Promise<void>} a load with the full keys, it asks for the passkey */
 export async function sync() {
-  const opened = wallet;
   // Before the passkey: a refresh must not start while the user confirms it.
   state.loading = true;
   try {
-    await opened.sync(await fullKeys(opened.id));
+    await wallet.sync(await fullKeys(wallet.id));
   } finally {
-    show(opened);
+    show();
   }
 }
 
@@ -208,16 +196,12 @@ export async function sync() {
  * @returns {Promise<void>}
  */
 export async function rescan(height) {
-  const opened = wallet;
   state.loading = true;
   try {
-    const saved = await vault.updateSettings(opened.id, settingsKey, { height });
-    if (wallet === opened) {
-      state.settings = saved;
-    }
-    await opened.rescan(height);
+    state.settings = await vault.updateSettings(wallet.id, settingsKey, { height });
+    await wallet.rescan(height);
   } finally {
-    show(opened);
+    show();
   }
 }
 
@@ -226,13 +210,9 @@ export async function rescan(height) {
  * @returns {Promise<void>}
  */
 export async function setCurrency(currency) {
-  const opened = wallet;
-  const saved = await vault.updateSettings(opened.id, settingsKey, { currency });
-  if (wallet === opened) {
-    state.settings = saved;
-    state.rate = null;
-    updateRate();
-  }
+  state.settings = await vault.updateSettings(wallet.id, settingsKey, { currency });
+  state.rate = null;
+  updateRate();
 }
 
 /**
@@ -252,8 +232,7 @@ export function preview(recipient, amount) {
  * @returns {Promise<send.Built>}
  */
 export async function build(recipient, amount, priority) {
-  const opened = wallet;
-  return opened.build(await fullKeys(opened.id), recipient, amount, priority);
+  return wallet.build(await fullKeys(wallet.id), recipient, amount, priority);
 }
 
 /**

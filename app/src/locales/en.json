@@ -42,6 +42,12 @@
   "restore": {
     "mnemonic": "Recovery phrase",
     "advanced": "Advanced",
+    "type": "Recovery phrase type",
+    "types": {
+      "bip39": "BIP39",
+      "polyseed": "Polyseed",
+      "legacy": "Legacy"
+    },
     "height": "Restore height",
     "heightHint": "The scan starts at this block. Default: one month ago.",
     "heightHintPhrase": "The scan starts at this block. Default: one month before the date in the phrase.",

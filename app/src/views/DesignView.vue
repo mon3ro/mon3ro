@@ -287,6 +287,13 @@ function sign() {
         <summary class="advanced-toggle">
           Advanced
         </summary>
+        <label class="phrase-type">
+          Recovery phrase type
+          <input
+            value="BIP39"
+            readonly
+          >
+        </label>
         <label>
           Restore height
           <input
@@ -695,6 +702,10 @@ section {
 }
 
 .advanced[open] .advanced-toggle {
+  margin-block-end: var(--space-4);
+}
+
+.phrase-type {
   margin-block-end: var(--space-4);
 }
 

@@ -51,6 +51,7 @@ const mnemonicError = computed(() => {
 const heightHint = computed(() => ('error' in parsed.value || parsed.value.birthday === null
   ? t('restore.heightHint')
   : t('restore.heightHintPhrase')));
+const phraseType = computed(() => ('error' in parsed.value ? '' : t(`restore.types.${parsed.value.secret.type}`)));
 
 watch(() => ('error' in parsed.value ? null : parsed.value.secret.mnemonic), () => {
   height.reset();
@@ -119,6 +120,13 @@ async function restore() {
       <summary class="advanced-toggle">
         {{ t('restore.advanced') }}
       </summary>
+      <label class="phrase-type">
+        {{ t('restore.type') }}
+        <input
+          :value="phraseType"
+          readonly
+        >
+      </label>
       <label>
         {{ t('restore.height') }}
         <input
@@ -178,6 +186,10 @@ async function restore() {
 }
 
 .advanced[open] .advanced-toggle {
+  margin-block-end: var(--space-4);
+}
+
+.phrase-type {
   margin-block-end: var(--space-4);
 }
 

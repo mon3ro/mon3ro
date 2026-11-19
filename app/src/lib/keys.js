@@ -6,7 +6,20 @@ import { wordlist } from '@scure/bip39/wordlists/english.js';
 import { hex, utf8 } from '@scure/base';
 import { mnemonicToSeed, validateMnemonic } from '@scure/bip39';
 
-import { Polyseed, PolyseedError } from './mnemonic/polyseed.js';
+import { wordlist as legacyWordlist } from './mnemonic/legacy-english.js';
+import {
+  LegacySeedError,
+  bytesToMnemonic,
+  mnemonicToBytes,
+} from './mnemonic/legacy.js';
+import {
+  PolyseedError,
+  createPolyseed,
+  deriveKey,
+  isEncrypted,
+  mnemonicToPolyseed,
+  polyseedToMnemonic,
+} from './mnemonic/polyseed.js';
 
 // The path of Coin Wallet: its mnemonic opens the same wallet here.
 export const DEFAULT_PATH = "m/44'/128'/0'";
@@ -21,12 +34,18 @@ export const DEFAULT_PATH = "m/44'/128'/0'";
 /**
  * @typedef {object} PolyseedSecret
  * @property {'polyseed'} type
- * @property {string} mnemonic - from Polyseed toMnemonic
+ * @property {string} mnemonic - from polyseedToMnemonic
+ */
+
+/**
+ * @typedef {object} LegacySecret
+ * @property {'legacy'} type
+ * @property {string} mnemonic - from bytesToMnemonic
  */
 
 /**
  * This object is what we save.
- * @typedef {Bip39Secret | PolyseedSecret} WalletSecret
+ * @typedef {Bip39Secret | PolyseedSecret | LegacySecret} WalletSecret
  */
 
 /** @typedef {'wordCount' | 'phrase' | 'encrypted'} MnemonicErrorCode */
@@ -34,7 +53,7 @@ export const DEFAULT_PATH = "m/44'/128'/0'";
 /**
  * @typedef {object} ParsedMnemonic
  * @property {WalletSecret} secret
- * @property {number | null} birthday - Unix time in seconds, null for BIP39
+ * @property {number | null} birthday - Unix time in seconds, null for BIP39 and legacy
  */
 
 /**
@@ -60,26 +79,50 @@ export function isDerivationPath(text) {
 }
 
 /**
- * @param {Polyseed} seed
+ * @param {import('./mnemonic/polyseed.js').Polyseed} polyseed
  * @returns {ParsedMnemonic}
  */
-function polyseedMnemonic(seed) {
+function polyseedMnemonic(polyseed) {
   return {
     secret: {
       type: 'polyseed',
-      mnemonic: seed.toMnemonic(wordlist),
+      mnemonic: polyseedToMnemonic(polyseed, wordlist),
     },
-    birthday: seed.birthday,
+    birthday: polyseed.birthday,
   };
+}
+
+/**
+ * @param {string} mnemonic - 24 or 25 words from normalizeMnemonic
+ * @returns {ParsedMnemonic | {error: MnemonicErrorCode}}
+ */
+function legacyMnemonic(mnemonic) {
+  try {
+    const bytes = mnemonicToBytes(mnemonic, legacyWordlist);
+    return {
+      secret: {
+        type: 'legacy',
+        mnemonic: bytesToMnemonic(bytes, legacyWordlist),
+      },
+      birthday: null,
+    };
+  } catch (err) {
+    if (err instanceof LegacySeedError) {
+      return { error: 'phrase' };
+    }
+    throw err;
+  }
 }
 
 /** @returns {ParsedMnemonic} */
 export function generateMnemonic() {
-  return polyseedMnemonic(Polyseed.create());
+  return polyseedMnemonic(createPolyseed());
 }
 
 /**
- * The number of words gives the type: a polyseed has 16 words, BIP39 has 12 to 24 words in steps of 3.
+ * The number of words gives the type: a polyseed has 16 words, a legacy phrase has 25 words, BIP39 has 12 to
+ * 24 words in steps of 3. A legacy phrase without the checksum word has 24 words too. BIP39 goes first,
+ * because the legacy phrase of 24 words has no checksum.
  * @param {string} text - words as the user typed them
  * @returns {ParsedMnemonic | {error: MnemonicErrorCode}}
  */
@@ -87,26 +130,26 @@ export function parseMnemonic(text) {
   const mnemonic = normalizeMnemonic(text);
   const words = mnemonic.split(' ').length;
   if (words === 16) {
-    /** @type {Polyseed} */
-    let seed;
     try {
-      seed = Polyseed.fromMnemonic(mnemonic, wordlist);
+      const polyseed = mnemonicToPolyseed(mnemonic, wordlist);
+      return isEncrypted(polyseed)
+        ? { error: 'encrypted' }
+        : polyseedMnemonic(polyseed);
     } catch (err) {
       if (err instanceof PolyseedError) {
         return { error: 'phrase' };
       }
       throw err;
     }
-    if (seed.encrypted) {
-      return { error: 'encrypted' };
-    }
-    return polyseedMnemonic(seed);
+  }
+  if (words === 25) {
+    return legacyMnemonic(mnemonic);
   }
   if (![12, 15, 18, 21, 24].includes(words)) {
     return { error: 'wordCount' };
   }
   if (!validateMnemonic(mnemonic, wordlist)) {
-    return { error: 'phrase' };
+    return words === 24 ? legacyMnemonic(mnemonic) : { error: 'phrase' };
   }
   return {
     secret: {
@@ -120,13 +163,17 @@ export function parseMnemonic(text) {
 
 /**
  * The seed of the Monero keys. For BIP39 it is the key at the path of the BIP39 seed. For polyseed it is
- * the key of polyseed_keygen for Monero: Feather and Cake Wallet open the same wallet with it.
+ * the key of polyseed_keygen for Monero: Feather and Cake Wallet open the same wallet with it. For a legacy
+ * phrase it is the decoded words, as in Monero.
  * @param {WalletSecret} secret
  * @returns {Promise<Uint8Array>} 32 bytes
  */
 export async function seedFromSecret(secret) {
   if (secret.type === 'polyseed') {
-    return Polyseed.fromMnemonic(secret.mnemonic, wordlist).deriveKey();
+    return deriveKey(mnemonicToPolyseed(secret.mnemonic, wordlist));
+  }
+  if (secret.type === 'legacy') {
+    return mnemonicToBytes(secret.mnemonic, legacyWordlist);
   }
   return HDKey.fromMasterSeed(await mnemonicToSeed(secret.mnemonic)).derive(secret.path).privateKey;
 }

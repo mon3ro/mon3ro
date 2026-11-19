@@ -50,7 +50,7 @@
     "title": "Restore wallet",
     "submit": "Restore",
     "errors": {
-      "wordCount": "Enter a recovery phrase with 12, 15, 16, 18, 21, or 24 words.",
+      "wordCount": "Enter a recovery phrase with 12, 15, 16, 18, 21, 24, or 25 words.",
       "phrase": "Invalid recovery phrase. Check the words and their order.",
       "encrypted": "This phrase is protected with a passphrase. Mon3ro does not support passphrases.",
       "height": "Enter a block height.",

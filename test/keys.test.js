@@ -21,6 +21,13 @@ const POLYSEED_ENCRYPTED =
   'hold cancel exhibit arch bird twelve easy member globe antenna jar match exotic tooth lady eager';
 const BIP39 = 'abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about';
 const BIP39_KEY = '509a0e187f9b7292f3c1e98d95485b499650646bc1af285276e32ce9fffc8fb1';
+// The legacy vector is from app/src/lib/mnemonic/legacy.test.js.
+const LEGACY = 'velvet lymph giddy number token physics poetry unquoted nibs useful sabotage limits benches ' +
+  'lifestyle eden nitrogen anvil fewest avoid batch vials washing fences goat unquoted';
+const LEGACY_KEY = '148d78d2aba7dbca5cd8f6abcfb0b3c009ffbdbea1ff373d50ed94d78286640e';
+const LEGACY_WORDS = LEGACY.split(' ');
+// Valid BIP39, and each word is also in the legacy wordlist.
+const BIP39_AND_LEGACY = `${'absorb '.repeat(23)}token`;
 
 /** @type {import('../app/src/lib/keys.js').ParsedMnemonic} */
 const POLYSEED_PARSED = {
@@ -37,6 +44,15 @@ const BIP39_PARSED = {
     type: 'bip39',
     mnemonic: BIP39,
     path: "m/44'/128'/0'",
+  },
+  birthday: null,
+};
+
+/** @type {import('../app/src/lib/keys.js').ParsedMnemonic} */
+const LEGACY_PARSED = {
+  secret: {
+    type: 'legacy',
+    mnemonic: LEGACY,
   },
   birthday: null,
 };
@@ -60,8 +76,32 @@ test('parseMnemonic rejects an encrypted polyseed', () => {
   assert.deepEqual(parseMnemonic(POLYSEED_ENCRYPTED), { error: 'encrypted' });
 });
 
+test('parseMnemonic reads a legacy phrase with full words, 3-letter prefixes, or without the checksum word', () => {
+  assert.deepEqual(parseMnemonic(LEGACY), LEGACY_PARSED);
+  assert.deepEqual(parseMnemonic(LEGACY_WORDS.map((word) => word.slice(0, 3)).join(' ')), LEGACY_PARSED);
+  assert.deepEqual(parseMnemonic(LEGACY_WORDS.slice(0, 24).join(' ')), LEGACY_PARSED);
+});
+
+test('parseMnemonic rejects a legacy phrase with a wrong word', () => {
+  assert.deepEqual(parseMnemonic(LEGACY.replace('giddy', 'gecko')), { error: 'phrase' });
+  // Without the checksum word, the legacy phrase takes only full words.
+  const prefixes = LEGACY_WORDS.slice(0, 24).map((word) => word.slice(0, 3)).join(' ');
+  assert.deepEqual(parseMnemonic(prefixes), { error: 'phrase' });
+});
+
+test('parseMnemonic reads 24 words that are valid in both wordlists as BIP39', () => {
+  assert.deepEqual(parseMnemonic(BIP39_AND_LEGACY), {
+    secret: {
+      ...BIP39_PARSED.secret,
+      mnemonic: BIP39_AND_LEGACY,
+    },
+    birthday: null,
+  });
+});
+
 test('parseMnemonic rejects a wrong number of words', () => {
   assert.deepEqual(parseMnemonic(`${BIP39} abandon`), { error: 'wordCount' });
+  assert.deepEqual(parseMnemonic(`${LEGACY} velvet`), { error: 'wordCount' });
   assert.deepEqual(parseMnemonic(''), { error: 'wordCount' });
 });
 
@@ -103,7 +143,8 @@ test('isDerivationPath takes BIP32 paths up to 255 levels with indexes below 2^3
   }
 });
 
-test('seedFromSecret gives the polyseed key for Monero and the BIP39 key at the path', async () => {
+test('seedFromSecret gives the polyseed key for Monero, the BIP39 key at the path and the legacy bytes', async () => {
   assert.equal(hex.encode(await seedFromSecret(POLYSEED_PARSED.secret)), POLYSEED_KEY);
   assert.equal(hex.encode(await seedFromSecret(BIP39_PARSED.secret)), BIP39_KEY);
+  assert.equal(hex.encode(await seedFromSecret(LEGACY_PARSED.secret)), LEGACY_KEY);
 });

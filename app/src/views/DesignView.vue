@@ -67,8 +67,8 @@ async function paste() {
 const mnemonic = ref('');
 const mnemonicError = computed(() => {
   const words = mnemonic.value.trim().split(/\s+/).length;
-  return mnemonic.value.trim() && ![12, 15, 16, 18, 21, 24].includes(words)
-    ? 'Enter a recovery phrase with 12, 15, 16, 18, 21, or 24 words.'
+  return mnemonic.value.trim() && ![12, 15, 16, 18, 21, 24, 25].includes(words)
+    ? 'Enter a recovery phrase with 12, 15, 16, 18, 21, 24, or 25 words.'
     : '';
 });
 const restoreHeight = ref('3512960');

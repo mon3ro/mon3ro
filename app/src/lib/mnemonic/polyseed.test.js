@@ -3,14 +3,33 @@ import { Buffer } from 'node:buffer';
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { wallet } from 'monerolib';
 import { wordlist } from '@scure/bip39/wordlists/english.js';
 import { bytesToHex, hexToBytes } from '@noble/hashes/utils.js';
 
-import { COIN, Polyseed } from './polyseed.js';
+import {
+  COIN,
+  bytesToPolyseed,
+  createPolyseed,
+  decryptPolyseed,
+  decryptPolyseedSync,
+  deriveKey,
+  deriveKeySync,
+  encryptPolyseed,
+  encryptPolyseedSync,
+  isEncrypted,
+  mnemonicToPolyseed,
+  polyseedToBytes,
+  polyseedToMnemonic,
+} from './polyseed.js';
 
 const FEATURE_FOO = 1;
 const FEATURE_BAR = 2;
 const FEATURE_QUX = 4;
+const ENCRYPTED = 0b10000;
+
+const EPOCH = 1635768000;
+const TIME_STEP = 2629746;
 
 /**
  * @typedef {object} Vector
@@ -125,6 +144,13 @@ const SEED_LONG = {
   birthday: 1656805968,
 };
 
+// https://github.com/monero-project/monero/blob/717a423501bc19de0bf200715149b1525fe955dc/tests/functional_tests/wallet.py
+const SEED_MONERO_WALLET = {
+  phrase: 'pulse tone truth head invite orphan sock wet crumble oven price corn pilot antenna luxury strategy',
+  birthday: 1783033776,
+  address: '455jFA8HBVzH6nMt2AnNXGR77VR3BypYJXYiYCRkHmTY6XtqebWpu9RhA8gv6q68fC9cuSg2NUX49Wtgtr9Az5ynGgogCzt',
+};
+
 /** @type {Vector[]} */
 const VECTORS = [
   SEED1,
@@ -201,9 +227,11 @@ const ROUNDTRIP_INPUTS = [
 
 const polyseedError = (code) => ({ name: 'PolyseedError', code });
 
-const fromHex = (storage, allowedFeatures) => Polyseed.fromBytes(hexToBytes(storage), { allowedFeatures });
+const fromHex = (storage, allowedFeatures) => bytesToPolyseed(hexToBytes(storage), { allowedFeatures });
 
-const toHex = (seed) => bytesToHex(seed.toBytes());
+const toHex = (polyseed) => bytesToHex(polyseedToBytes(polyseed));
+
+const allFeatures = (v) => v.features | (v.encrypted ? ENCRYPTED : 0);
 
 function createWith(t, time, rand, features) {
   t.mock.timers.enable({ apis: ['Date'], now: time * 1000 });
@@ -212,30 +240,30 @@ function createWith(t, time, rand, features) {
     arr.set(rand);
     return arr;
   });
-  return Polyseed.create({ features });
+  return createPolyseed({ features });
 }
 
-describe('Polyseed', () => {
-  describe('create', () => {
+describe('polyseed', () => {
+  describe('createPolyseed', () => {
     for (const [v, time, rand] of CREATE_INPUTS) {
       it(`creates ${v.name}`, (t) => {
-        const seed = createWith(t, time, hexToBytes(rand), v.features);
-        assert.equal(toHex(seed), v.storage);
-        assert.ok(seed.birthday <= time && seed.birthday + 2630000 > time);
-        assert.equal(seed.features, v.features);
-        assert.equal(seed.encrypted, false);
+        const polyseed = createWith(t, time, hexToBytes(rand), v.features);
+        assert.equal(toHex(polyseed), v.storage);
+        assert.ok(polyseed.birthday <= time && polyseed.birthday + 2630000 > time);
+        assert.equal(polyseed.features, v.features);
+        assert.equal(isEncrypted(polyseed), false);
       });
     }
 
-    it('creates seeds with user features', () => {
+    it('creates polyseeds with user features', () => {
       for (const features of [FEATURE_FOO, FEATURE_BAR, FEATURE_QUX, FEATURE_FOO | FEATURE_QUX]) {
-        assert.equal(Polyseed.create({ features }).features, features);
+        assert.equal(createPolyseed({ features }).features, features);
       }
     });
 
     it('rejects invalid features', () => {
       for (const features of [8, -1, 1.5]) {
-        assert.throws(() => Polyseed.create({ features }), RangeError);
+        assert.throws(() => createPolyseed({ features }), RangeError);
       }
     });
   });
@@ -243,31 +271,31 @@ describe('Polyseed', () => {
   describe('deriveKey', () => {
     for (const v of VECTORS.filter((v) => !v.encrypted)) {
       it(`derives the key for ${v.name}`, async () => {
-        const seed = fromHex(v.storage, v.features);
-        assert.equal(bytesToHex(seed.deriveKeySync({ coin: v.coin })), v.key);
-        assert.equal(bytesToHex(await seed.deriveKey({ coin: v.coin })), v.key);
+        const polyseed = fromHex(v.storage, v.features);
+        assert.equal(bytesToHex(deriveKeySync(polyseed, { coin: v.coin })), v.key);
+        assert.equal(bytesToHex(await deriveKey(polyseed, { coin: v.coin })), v.key);
       });
     }
 
     it('uses Monero and 32 bytes by default', () => {
-      assert.equal(bytesToHex(fromHex(SEED1.storage).deriveKeySync()), SEED1.key);
+      assert.equal(bytesToHex(deriveKeySync(fromHex(SEED1.storage))), SEED1.key);
     });
 
-    it('rejects an encrypted seed', async () => {
-      const seed = fromHex(SEED3_ENCRYPTED.storage);
-      assert.throws(() => seed.deriveKeySync(), polyseedError('ENCRYPTED'));
-      await assert.rejects(seed.deriveKey(), polyseedError('ENCRYPTED'));
+    it('rejects an encrypted polyseed', async () => {
+      const polyseed = fromHex(SEED3_ENCRYPTED.storage);
+      assert.throws(() => deriveKeySync(polyseed), polyseedError('ENCRYPTED'));
+      await assert.rejects(deriveKey(polyseed), polyseedError('ENCRYPTED'));
     });
   });
 
-  describe('toBytes and fromBytes', () => {
+  describe('polyseedToBytes and bytesToPolyseed', () => {
     for (const v of VECTORS) {
       it(`loads ${v.name}`, () => {
-        const seed = fromHex(v.storage, v.features);
-        assert.equal(toHex(seed), v.storage);
-        assert.equal(seed.birthday, v.birthday);
-        assert.equal(seed.features, v.features);
-        assert.equal(seed.encrypted, v.encrypted);
+        const polyseed = fromHex(v.storage, v.features);
+        assert.equal(toHex(polyseed), v.storage);
+        assert.equal(polyseed.birthday, v.birthday);
+        assert.equal(polyseed.features, allFeatures(v));
+        assert.equal(isEncrypted(polyseed), v.encrypted);
       });
     }
 
@@ -276,7 +304,7 @@ describe('Polyseed', () => {
       for (let i = 0; i < bytes.length; i++) {
         for (let j = 0; j < 8; j++) {
           bytes[i] ^= 1 << j;
-          assert.throws(() => Polyseed.fromBytes(bytes), { name: 'PolyseedError' });
+          assert.throws(() => bytesToPolyseed(bytes), { name: 'PolyseedError' });
           bytes[i] ^= 1 << j;
         }
       }
@@ -284,9 +312,9 @@ describe('Polyseed', () => {
 
     it('does not share memory with the input Buffer', () => {
       const buffer = Buffer.from(SEED1.storage, 'hex');
-      const seed = Polyseed.fromBytes(buffer);
+      const polyseed = bytesToPolyseed(buffer);
       buffer.fill(0);
-      assert.equal(toHex(seed), SEED1.storage);
+      assert.equal(toHex(polyseed), SEED1.storage);
     });
 
     it('rejects the reserved feature', () => {
@@ -298,106 +326,153 @@ describe('Polyseed', () => {
     });
   });
 
-  describe('toMnemonic and fromMnemonic', () => {
+  describe('polyseedToMnemonic and mnemonicToPolyseed', () => {
     for (const v of VECTORS) {
       it(`encodes ${v.name}`, () => {
-        assert.equal(fromHex(v.storage, v.features).toMnemonic(wordlist, { coin: v.coin }), v.phrase);
+        assert.equal(polyseedToMnemonic(fromHex(v.storage, v.features), wordlist, { coin: v.coin }), v.phrase);
       });
 
       it(`decodes ${v.name}`, () => {
-        const seed = Polyseed.fromMnemonic(v.phrase, wordlist, { coin: v.coin, allowedFeatures: v.features });
-        assert.equal(toHex(seed), v.storage);
+        const polyseed = mnemonicToPolyseed(v.phrase, wordlist, { coin: v.coin, allowedFeatures: v.features });
+        assert.equal(toHex(polyseed), v.storage);
       });
     }
 
     for (const [name, phrase] of DECODE_VALID) {
       it(`decodes a phrase with ${name}`, () => {
-        assert.equal(toHex(Polyseed.fromMnemonic(phrase, wordlist)), SEED1.storage);
+        assert.equal(toHex(mnemonicToPolyseed(phrase, wordlist)), SEED1.storage);
       });
     }
 
     for (const [name, phrase, code, coin] of DECODE_INVALID) {
       it(`rejects a phrase with ${name}`, () => {
-        assert.throws(() => Polyseed.fromMnemonic(phrase, wordlist, { coin }), polyseedError(code));
+        assert.throws(() => mnemonicToPolyseed(phrase, wordlist, { coin }), polyseedError(code));
       });
     }
   });
 
   describe('roundtrip', () => {
     for (const [name, features, coin] of ROUNDTRIP_INPUTS) {
-      it(`round-trips a new seed with ${name}`, () => {
-        const seed = Polyseed.create({ features });
-        const decoded = Polyseed.fromMnemonic(seed.toMnemonic(wordlist, { coin }), wordlist, {
+      it(`round-trips a new polyseed with ${name}`, () => {
+        const polyseed = createPolyseed({ features });
+        const decoded = mnemonicToPolyseed(polyseedToMnemonic(polyseed, wordlist, { coin }), wordlist, {
           coin,
           allowedFeatures: features,
         });
-        assert.deepEqual(decoded.toBytes(), seed.toBytes());
+        assert.deepEqual(polyseedToBytes(decoded), polyseedToBytes(polyseed));
       });
     }
   });
 
-  describe('encrypt and decrypt', () => {
+  describe('encryptPolyseed and decryptPolyseed', () => {
     for (const v of VECTORS.filter((v) => v.encrypted)) {
       it(`encrypts ${v.plain.name} with "${v.password}"`, async () => {
-        const seed = fromHex(v.plain.storage, v.features);
-        assert.equal(toHex(seed.encryptSync(v.password)), v.storage);
-        assert.equal(toHex(await seed.encrypt(v.password)), v.storage);
-        assert.equal(toHex(seed), v.plain.storage);
-        assert.equal(seed.encrypted, false);
+        const polyseed = fromHex(v.plain.storage, v.features);
+        assert.equal(toHex(encryptPolyseedSync(polyseed, v.password)), v.storage);
+        assert.equal(toHex(await encryptPolyseed(polyseed, v.password)), v.storage);
+        assert.equal(toHex(polyseed), v.plain.storage);
+        assert.equal(isEncrypted(polyseed), false);
       });
 
       it(`decrypts ${v.name}`, async () => {
-        const seed = fromHex(v.storage, v.features);
-        assert.equal(toHex(seed.decryptSync(v.password)), v.plain.storage);
-        assert.equal(toHex(await seed.decrypt(v.password)), v.plain.storage);
-        assert.equal(seed.encrypted, true);
+        const polyseed = fromHex(v.storage, v.features);
+        assert.equal(toHex(decryptPolyseedSync(polyseed, v.password)), v.plain.storage);
+        assert.equal(toHex(await decryptPolyseed(polyseed, v.password)), v.plain.storage);
+        assert.equal(isEncrypted(polyseed), true);
       });
     }
 
     it('normalizes the password to NFKD', () => {
-      const encrypted = fromHex(SEED1.storage).encryptSync('pässwörd');
+      const encrypted = encryptPolyseedSync(fromHex(SEED1.storage), 'pässwörd');
       assert.equal(toHex(encrypted), SEED1_ENCRYPTED_NFKD.storage);
     });
 
-    it('rejects encrypting an encrypted seed', async () => {
-      const seed = fromHex(SEED3_ENCRYPTED.storage);
-      assert.throws(() => seed.encryptSync('password'), polyseedError('ENCRYPTED'));
-      await assert.rejects(seed.encrypt('password'), polyseedError('ENCRYPTED'));
+    it('rejects encrypting an encrypted polyseed', async () => {
+      const polyseed = fromHex(SEED3_ENCRYPTED.storage);
+      assert.throws(() => encryptPolyseedSync(polyseed, 'password'), polyseedError('ENCRYPTED'));
+      await assert.rejects(encryptPolyseed(polyseed, 'password'), polyseedError('ENCRYPTED'));
     });
 
-    it('rejects decrypting a seed that is not encrypted', async () => {
-      const seed = fromHex(SEED3.storage);
-      assert.throws(() => seed.decryptSync('password'), polyseedError('NOT_ENCRYPTED'));
-      await assert.rejects(seed.decrypt('password'), polyseedError('NOT_ENCRYPTED'));
+    it('rejects decrypting a polyseed that is not encrypted', async () => {
+      const polyseed = fromHex(SEED3.storage);
+      assert.throws(() => decryptPolyseedSync(polyseed, 'password'), polyseedError('NOT_ENCRYPTED'));
+      await assert.rejects(decryptPolyseed(polyseed, 'password'), polyseedError('NOT_ENCRYPTED'));
+    });
+  });
+
+  describe('keys and addresses', () => {
+    it('derives the address of the Monero wallet test seed', () => {
+      const polyseed = mnemonicToPolyseed(SEED_MONERO_WALLET.phrase, wordlist);
+      assert.equal(polyseed.birthday, SEED_MONERO_WALLET.birthday);
+      assert.equal(wallet.getAddress(wallet.keysFromSeed(deriveKeySync(polyseed))), SEED_MONERO_WALLET.address);
+    });
+  });
+
+  describe('polyseed object', () => {
+    const valid = fromHex(SEED1.storage);
+    /** @type {[string, object][]} */
+    const invalid = [
+      ['an 18-byte secret', { secret: valid.secret.subarray(0, 18) }],
+      ['high bits in the last secret byte', { secret: valid.secret.map((byte, i) => (i === 18 ? byte | 0x40 : byte)) }],
+      ['the reserved feature bit', { features: 0b01000 }],
+      ['features above 5 bits', { features: 32 }],
+      ['features above 32 bits', { features: 2 ** 32 }],
+      ['a birthday off the step grid', { birthday: valid.birthday + 1 }],
+      ['a birthday before the epoch', { birthday: EPOCH - TIME_STEP }],
+      ['a birthday after the last step', { birthday: EPOCH + 1024 * TIME_STEP }],
+    ];
+
+    for (const [name, change] of invalid) {
+      it(`rejects a polyseed with ${name}`, async () => {
+        const polyseed = { ...valid, ...change };
+        assert.throws(() => polyseedToMnemonic(polyseed, wordlist), RangeError);
+        assert.throws(() => polyseedToBytes(polyseed), RangeError);
+        assert.throws(() => isEncrypted(polyseed), RangeError);
+        assert.throws(() => deriveKeySync(polyseed), RangeError);
+        assert.throws(() => encryptPolyseedSync(polyseed, 'password'), RangeError);
+        assert.throws(() => decryptPolyseedSync(polyseed, 'password'), RangeError);
+        await assert.rejects(deriveKey(polyseed), RangeError);
+        await assert.rejects(encryptPolyseed(polyseed, 'password'), RangeError);
+        await assert.rejects(decryptPolyseed(polyseed, 'password'), RangeError);
+      });
+    }
+
+    it('rejects a polyseed with a string birthday', () => {
+      assert.throws(() => polyseedToBytes(/** @type {any} */ ({ ...valid, birthday: String(EPOCH) })), TypeError);
+    });
+
+    it('keeps a polyseed after structuredClone', () => {
+      const polyseed = fromHex(SEED3_FOO_ENCRYPTED.storage, FEATURE_FOO);
+      assert.equal(toHex(structuredClone(polyseed)), SEED3_FOO_ENCRYPTED.storage);
     });
   });
 
   describe('arguments', () => {
     it('rejects an invalid coin', async () => {
-      const seed = fromHex(SEED1.storage);
+      const polyseed = fromHex(SEED1.storage);
       for (const coin of [2048, -1, 1.5]) {
-        assert.throws(() => seed.toMnemonic(wordlist, { coin }), RangeError);
-        assert.throws(() => Polyseed.fromMnemonic(PHRASE_EN1, wordlist, { coin }), RangeError);
-        assert.throws(() => seed.deriveKeySync({ coin }), RangeError);
-        await assert.rejects(seed.deriveKey({ coin }), RangeError);
+        assert.throws(() => polyseedToMnemonic(polyseed, wordlist, { coin }), RangeError);
+        assert.throws(() => mnemonicToPolyseed(PHRASE_EN1, wordlist, { coin }), RangeError);
+        assert.throws(() => deriveKeySync(polyseed, { coin }), RangeError);
+        await assert.rejects(deriveKey(polyseed, { coin }), RangeError);
       }
     });
 
     it('rejects an invalid wordlist', () => {
-      const seed = fromHex(SEED1.storage);
+      const polyseed = fromHex(SEED1.storage);
       for (const list of [[], wordlist.slice(1)]) {
-        assert.throws(() => seed.toMnemonic(list), TypeError);
-        assert.throws(() => Polyseed.fromMnemonic(PHRASE_EN1, list), TypeError);
+        assert.throws(() => polyseedToMnemonic(polyseed, list), TypeError);
+        assert.throws(() => mnemonicToPolyseed(PHRASE_EN1, list), TypeError);
       }
     });
 
     it('rejects invalid allowed features', () => {
-      assert.throws(() => Polyseed.fromMnemonic(PHRASE_EN1, wordlist, { allowedFeatures: 8 }), RangeError);
+      assert.throws(() => mnemonicToPolyseed(PHRASE_EN1, wordlist, { allowedFeatures: 8 }), RangeError);
       assert.throws(() => fromHex(SEED1.storage, 8), RangeError);
     });
 
     it('rejects an invalid byte length', () => {
-      assert.throws(() => Polyseed.fromBytes(new Uint8Array(31)), RangeError);
+      assert.throws(() => bytesToPolyseed(new Uint8Array(31)), RangeError);
     });
   });
 });

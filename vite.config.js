@@ -1,4 +1,5 @@
 import process from 'node:process';
+import { sentryVitePlugin } from '@sentry/bundler-plugins/vite';
 import vue from '@vitejs/plugin-vue';
 import { defineConfig, loadEnv } from 'vite';
 
@@ -34,7 +35,18 @@ export default defineConfig(({ mode }) => {
   return {
     root: 'app',
     envDir: '..',
-    plugins: [vue()],
+    plugins: [
+      vue(),
+      sentryVitePlugin({
+        authToken: process.env.SENTRY_AUTH_TOKEN,
+        org: 'coinspace-llc',
+        project: 'mon3ro',
+        release: { name: appVersion() },
+        sourcemaps: { delete: true },
+        telemetry: false,
+        disable: !process.env.SENTRY_AUTH_TOKEN,
+      }),
+    ],
     define: { 'import.meta.env.APP_VERSION': JSON.stringify(appVersion()) },
   };
 });

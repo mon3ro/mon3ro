@@ -180,7 +180,11 @@ function sign(params) {
     };
     worker.onerror = (event) => {
       worker.terminate();
-      reject(new Error(event.message));
+      if (event instanceof ErrorEvent) {
+        reject(new Error(`${event.message} (${event.filename}:${event.lineno}:${event.colno})`, { cause: event }));
+      } else {
+        reject(new Error('Sign worker did not load', { cause: event }));
+      }
     };
     worker.postMessage(params);
   });

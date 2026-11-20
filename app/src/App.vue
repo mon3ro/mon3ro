@@ -5,7 +5,7 @@ import { useRoute, useRouter } from 'vue-router';
 
 import BaseIcon from './components/BaseIcon.vue';
 import NoticeCard from './components/NoticeCard.vue';
-import { StorageError } from './lib/errors.js';
+import { errorKey } from './lib/errors.js';
 import { init } from './lib/session.js';
 
 const { t } = useI18n();
@@ -19,7 +19,7 @@ init().then(() => {
   ready.value = true;
 }, (err) => {
   console.error(err);
-  error.value = t(err instanceof StorageError ? 'storage.errors.open' : 'error.network');
+  error.value = t(errorKey(err));
 });
 </script>
 

@@ -232,7 +232,7 @@ export class Wallet {
    * @returns {Promise<void>}
    */
   async refresh() {
-    await this.#update().catch(() => undefined);
+    await this.#update().catch((error) => console.error(error));
   }
 
   /**

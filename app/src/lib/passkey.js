@@ -26,7 +26,7 @@ async function call(request) {
     return /** @type {PublicKeyCredential} */ (await request());
   } catch (error) {
     if (error instanceof DOMException && error.name === 'NotAllowedError') {
-      throw new PasskeyError('cancelled');
+      throw new PasskeyError('cancelled', { cause: error });
     }
     throw error;
   }

@@ -38,7 +38,7 @@ let db;
 function request(req) {
   return new Promise((resolve, reject) => {
     req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(new StorageError(req.error));
+    req.onerror = () => reject(new StorageError('access', { cause: req.error }));
   });
 }
 
@@ -51,7 +51,7 @@ function request(req) {
 async function read(store, id) {
   const record = await request(store.get(id));
   if (!record) {
-    throw new StorageError(`${store.name} has no ${id}`);
+    throw new StorageError('access', { cause: `${store.name} has no record` });
   }
   return record;
 }
@@ -63,7 +63,7 @@ async function read(store, id) {
 function done(tx) {
   return new Promise((resolve, reject) => {
     tx.oncomplete = () => resolve();
-    tx.onabort = () => reject(new StorageError(tx.error));
+    tx.onabort = () => reject(new StorageError('access', { cause: tx.error }));
   });
 }
 
@@ -96,7 +96,7 @@ function unsealJson(key, aad, data) {
   try {
     return JSON.parse(utf8.encode(unseal(key, aad, data)));
   } catch (err) {
-    throw new StorageError(err);
+    throw new StorageError('access', { cause: err });
   }
 }
 
@@ -123,7 +123,7 @@ export function init() {
     };
     req.onerror = () => reject(req.error);
   }).catch((err) => {
-    throw new StorageError(err);
+    throw new StorageError('open', { cause: err });
   });
 }
 

@@ -578,7 +578,7 @@ function sign() {
           Forget wallet on this device
         </button>
       </section>
-      <small class="version">v0.0.0 (0000000)</small>
+      <small class="version">v0.0.0+0000000</small>
     </section>
 
     <BottomSheet v-model:open="forgetOpen">

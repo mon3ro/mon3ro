@@ -3,9 +3,13 @@
 /** @typedef {'unsupported' | 'cancelled'} PasskeyErrorCode */
 
 export class PasskeyError extends Error {
-  /** @param {PasskeyErrorCode} code */
-  constructor(code) {
-    super(code);
+  /**
+   * @param {PasskeyErrorCode} code
+   * @param {ErrorOptions} [options]
+   */
+  constructor(code, options) {
+    super(code, options);
+    this.name = 'PasskeyError';
     this.code = code;
   }
 }
@@ -13,18 +17,29 @@ export class PasskeyError extends Error {
 /** @typedef {'funds' | 'inputs' | 'rings'} SendErrorCode */
 
 export class SendError extends Error {
-  /** @param {SendErrorCode} code */
-  constructor(code) {
-    super(code);
+  /**
+   * @param {SendErrorCode} code
+   * @param {ErrorOptions} [options]
+   */
+  constructor(code, options) {
+    super(code, options);
+    this.name = 'SendError';
     this.code = code;
   }
 }
 
+/** @typedef {'open' | 'access'} StorageErrorCode */
+
 /** A failure of the storage on the device, or of the data in it. */
 export class StorageError extends Error {
-  /** @param {unknown} cause */
-  constructor(cause) {
-    super('storage', { cause });
+  /**
+   * @param {StorageErrorCode} code
+   * @param {ErrorOptions} [options]
+   */
+  constructor(code, options) {
+    super(code, options);
+    this.name = 'StorageError';
+    this.code = code;
   }
 }
 
@@ -41,7 +56,7 @@ export function errorKey(error, fallback = 'error.network') {
     return `send.errors.${error.code}`;
   }
   if (error instanceof StorageError) {
-    return 'storage.errors.access';
+    return `storage.errors.${error.code}`;
   }
   return fallback;
 }

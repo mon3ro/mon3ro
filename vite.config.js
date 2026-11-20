@@ -25,7 +25,7 @@ function checkEnv(env) {
 // The commit comes from Vercel; a local build has none.
 function appVersion() {
   const sha = process.env.VERCEL_GIT_COMMIT_SHA ?? '0000000';
-  return `v${pkg.version} (${sha.slice(0, 7)})`;
+  return `v${pkg.version}+${sha.slice(0, 7)}`;
 }
 
 // https://vite.dev/config/

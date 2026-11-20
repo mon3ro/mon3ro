@@ -49,7 +49,7 @@ async function jsonRpc(method, params) {
     params,
   });
   if (error) {
-    throw new Error(`Node ${method}: ${error.message}`);
+    throw new Error(`Node ${method}: ${error.message}`, { cause: error });
   }
   if (result.status !== 'OK') {
     throw new Error(`Node ${method}: ${result.status}`);

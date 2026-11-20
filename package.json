@@ -30,6 +30,7 @@
     "@scure/base": "~2.2.0",
     "@scure/bip32": "~2.2.0",
     "@scure/bip39": "~2.2.0",
+    "@sentry/vue": "^11.15.0",
     "canonicalize": "^5.1.0",
     "monerolib": "^2.0.0-next.2",
     "qr": "^0.7.2",

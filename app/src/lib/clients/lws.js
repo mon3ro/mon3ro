@@ -7,6 +7,7 @@ class HttpError extends Error {
    */
   constructor(path, response) {
     super(`LWS ${path}: HTTP ${response.status}`);
+    this.name = 'HttpError';
     this.response = response;
   }
 }
@@ -19,6 +20,7 @@ export class ApprovalError extends Error {
   /** @param {string} path */
   constructor(path) {
     super(`LWS ${path}: the account waits for the admin`);
+    this.name = 'ApprovalError';
   }
 }
 

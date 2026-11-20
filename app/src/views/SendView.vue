@@ -98,6 +98,7 @@ async function next() {
     built.value = await build(recipient.value, sweep.value ? null : amount.value, priority.value);
     step.value = 'summary';
   } catch (err) {
+    console.error(err);
     error.value = t(errorKey(err, 'send.errors.build'));
   }
   signing.value = false;
@@ -108,7 +109,8 @@ async function send() {
   try {
     const answer = await submit(built.value.bytes);
     result.value = answer.accepted ? { kind: 'sent' } : { kind: 'rejected', reason: answer.reason };
-  } catch {
+  } catch (err) {
+    console.error(err);
     result.value = { kind: 'noAnswer' };
   }
   busy.value = false;

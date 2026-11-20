@@ -88,10 +88,10 @@ function plan(account, recipient, amount, priority) {
     });
   } catch (error) {
     if (/not enough funds/.test(error.message)) {
-      throw new SendError('funds');
+      throw new SendError('funds', { cause: error });
     }
     if (/transaction too large/.test(error.message)) {
-      throw new SendError('inputs');
+      throw new SendError('inputs', { cause: error });
     }
     throw error;
   }

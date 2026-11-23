@@ -32,16 +32,16 @@ const value = computed(() => {
   }
   return `${sign.value}${formatXmr(abs.value, { exact: props.exact })}`;
 });
-// About 12 characters fit a phone-wide column at the full display size.
-const long = computed(() => props.exact || value.value.length > 12);
+const chars = computed(() => `${value.value} XMR`.length);
 </script>
 
 <template>
   <span
     class="amount"
-    :class="{ display, long }"
+    :class="{ display }"
+    :style="{ '--chars': chars }"
   >
-    <span class="xmr">{{ value }}&nbsp;<span class="unit">XMR</span></span>
+    <span class="xmr">{{ value }}&nbsp;XMR</span>
     <small v-if="fiat">≈ {{ rate && atomic !== null ? formatFiat(atomicToFiat(abs, rate), rate) : '—' }}</small>
   </span>
 </template>
@@ -59,26 +59,19 @@ const long = computed(() => props.exact || value.value.length > 12);
   }
 }
 
-/* A number that does not fit breaks at any digit, but the unit stays one word. */
 .xmr {
   font-weight: 700;
-  overflow-wrap: anywhere;
-}
-
-.unit {
   white-space: nowrap;
 }
 
 .display {
   gap: var(--space-2);
+  container-type: inline-size;
 
   /* Not the tight line height of the headings: with it the digits overlap the fiat line below. */
   & .xmr {
-    font: 700 condensed var(--text-display) / 1 var(--font-display);
-  }
-
-  &.long .xmr {
-    font-size: var(--text-amount);
+    font: 700 condensed clamp(1rem, 100cqi / (var(--chars) * var(--display-digit-width)), var(--text-display)) / 1
+      var(--font-display);
   }
 }
 </style>

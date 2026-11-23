@@ -73,13 +73,16 @@ function step(delta) {
   grid-template-columns: auto 1fr auto;
   gap: var(--space-2);
   align-items: center;
+  container-type: inline-size;
   text-align: center;
 
-  /* Two lines are kept: on a narrow phone a long name wraps, and the card must not change height between addresses. */
+  /* Two lines are kept: on a narrow phone a long name wraps, and the card must not change height between addresses.
+     5.6em: the widest line, "ADDRESS 0/0". */
   & h2 {
     display: grid;
     align-content: center;
     min-block-size: 2lh;
+    font-size: min(var(--text-title), (100cqi - 2 * var(--tap) - 2 * var(--space-2)) / 5.6);
   }
 }
 

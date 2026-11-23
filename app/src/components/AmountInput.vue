@@ -44,13 +44,33 @@ const amount = ref(atomic.value);
 // The rate can disappear while the field is in fiat, so fiat mode also needs a rate.
 const fiat = computed(() => inFiat.value && props.rate !== null);
 const decimals = computed(() => (fiat.value ? props.rate.decimals : XMR_DECIMALS));
-const parsed = computed(() => {
+
+/**
+ * @param {string} value
+ * @returns {bigint | null} piconero, null when the text is not a valid amount
+ */
+function parse(value) {
   if (!fiat.value) {
-    return parseXmr(text.value);
+    return parseXmr(value);
   }
-  const value = parseFiat(text.value, decimals.value);
-  return value === null ? null : fiatToAtomic(value, props.rate);
-});
+  const number = parseFiat(value, decimals.value);
+  return number === null ? null : fiatToAtomic(number, props.rate);
+}
+
+const parsed = computed(() => parse(text.value));
+
+/**
+ * "" and "." start an amount. A transaction amount is a uint64.
+ * @param {string} value
+ * @returns {boolean}
+ */
+function accepts(value) {
+  if (value === '' || value === '.') {
+    return true;
+  }
+  const piconero = parse(value);
+  return piconero !== null && piconero < 2n ** 64n;
+}
 
 // Only typed text sets the amount. A switch or Max only rewrites the text from the amount, so the
 // amount does not drift through rounding in the other currency.
@@ -59,10 +79,18 @@ function onInput(event) {
   // The field changes at once: a value set by the render would move the caret to the end.
   const { target } = event;
   const clean = (value) => value.replace(/\s/g, '').replace(/,/g, '.');
+  const value = clean(target.value);
+  if (!accepts(value)) {
+    const added = target.value.length - text.value.length;
+    const caret = Math.max(0, (target.selectionStart ?? target.value.length) - added);
+    target.value = text.value;
+    target.setSelectionRange(caret, caret);
+    return;
+  }
   const caret = clean(target.value.slice(0, target.selectionStart ?? target.value.length)).length;
-  target.value = clean(target.value);
+  target.value = value;
   target.setSelectionRange(caret, caret);
-  text.value = target.value;
+  text.value = value;
   amount.value = parsed.value;
   atomic.value = amount.value;
 }
@@ -103,6 +131,9 @@ const converted = computed(() => {
   return `≈ ${formatFiat(atomicToFiat(value, props.rate), props.rate)}`;
 });
 
+// The placeholder "0" takes one character.
+const chars = computed(() => text.value.length || 1);
+
 const message = computed(() => {
   if (text.value.trim() && parsed.value === null) {
     return t('amount.invalid');
@@ -131,7 +162,10 @@ function fillMax() {
       class="card field"
       :class="{ invalid: message }"
     >
-      <div class="value">
+      <div
+        class="value"
+        :style="{ '--chars': chars }"
+      >
         <input
           :id="id"
           :value="text"
@@ -195,11 +229,16 @@ function fillMax() {
   }
 }
 
+/* 2em: the unit, the input padding and the caret. The height is of the largest size, so the field does not jump. */
 .value {
+  --size: clamp(1rem, (100cqi - 2 * var(--space-5) - var(--space-3)) / (var(--chars) * var(--display-digit-width) + 2),
+    var(--text-amount));
+
   display: flex;
   gap: var(--space-3);
-  align-items: baseline;
-  font: 700 condensed var(--text-amount) / 1 var(--font-display);
+  align-items: center;
+  min-block-size: 1lh;
+  font: 700 condensed var(--text-amount) / normal var(--font-display);
   font-variant-numeric: tabular-nums;
 
   & input {
@@ -213,6 +252,7 @@ function fillMax() {
     outline: 0;
     background: transparent;
     font: inherit;
+    font-size: var(--size);
     font-variant-numeric: inherit;
   }
 }
@@ -222,6 +262,7 @@ function fillMax() {
   flex: none;
   inline-size: 1.8em;
   color: var(--muted);
+  font-size: var(--size);
   text-align: end;
 }
 

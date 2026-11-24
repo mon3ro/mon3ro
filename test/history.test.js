@@ -64,6 +64,11 @@ test('buildHistory gives a send with its parsed data', () => {
   assert.equal(missed.amount, null);
   assert.equal(missed.fee, null);
   assert.deepEqual(missed.outputs, []);
+  // While the scan is behind, LWS gives a send without spends.
+  const [pending] = buildHistory([{ ...lwsTx('a', 7000000n, [], parsed), mempool: true }]);
+  assert.equal(pending.direction, 'out');
+  assert.equal(pending.amount, 1000000n);
+  assert.equal(pending.fee, 25000n);
 });
 
 test('buildHistory gives incoming payments from LWS, newest first', () => {

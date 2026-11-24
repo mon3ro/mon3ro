@@ -3,7 +3,7 @@
  * @property {string} hash
  * @property {number | null} height - null in the mempool
  * @property {number | null} time - ms, null in the mempool
- * @property {'in' | 'out'} direction - out when the transaction spends our outputs
+ * @property {'in' | 'out'} direction - out for a send of ours
  * @property {bigint | null} amount - in: received; out: to other wallets, without the fee. Null when the
  *   node does not have the transaction or an input is not one of our outputs.
  * @property {bigint | null} networkFee - null when the transaction is not parsed
@@ -28,8 +28,9 @@
  */
 export function buildHistory(txs) {
   return txs.map((tx) => {
-    const isSend = tx.spends.length > 0;
     const { parsed } = tx;
+    // LWS drops the spends of outputs that its scan has not reached yet, for example after a rescan.
+    const isSend = tx.spends.length > 0 || parsed !== null;
     return {
       hash: tx.hash,
       height: tx.mempool ? null : tx.height,

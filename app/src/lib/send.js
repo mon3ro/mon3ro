@@ -11,11 +11,15 @@ import * as lws from './clients/lws.js';
 import { SendError } from './errors.js';
 import { parseTx } from './transaction.js';
 import {
+  MIN_SERVICE_FEE,
+  serviceFee,
+  sweepServiceFee,
+} from './fee.js';
+import {
   NETWORK,
   SERVICE_FEE_ADDRESSES,
   SERVICE_FEE_RECIPIENT,
 } from './config.js';
-import { serviceFee, sweepServiceFee } from './fee.js';
 
 const RING_SIZE = 16;
 /** Normal. The priority is the index in the fees, 0 is the lowest. */
@@ -46,14 +50,15 @@ function paymentOutputs(recipient, split) {
 }
 
 /**
- * @param {bigint} total
+ * @param {import('monerolib').coinselect.InputSelection<import('./wallet.js').OwnOutput>} selection - of "Max"
  * @returns {{amount: bigint, serviceFee: bigint}}
  */
-function splitTotal(total) {
+function splitTotal(selection) {
+  const total = selection.sweepAmount;
   const split = SERVICE_FEE_RECIPIENT ? sweepServiceFee(total) : { amount: total, serviceFee: 0n };
   // A total that does not pay the minimum service fee leaves nothing to the recipient.
   if (split.amount <= 0n) {
-    throw new SendError('funds');
+    throw new SendError('funds', { fee: selection.fee + split.serviceFee });
   }
   return split;
 }
@@ -88,14 +93,15 @@ function plan(account, recipient, amount, priority) {
     });
   } catch (error) {
     if (/not enough funds/.test(error.message)) {
-      throw new SendError('funds', { cause: error });
+      const service = fixed?.serviceFee ?? (SERVICE_FEE_RECIPIENT ? MIN_SERVICE_FEE : 0n);
+      throw new SendError('funds', { cause: error, fee: error.fee + service });
     }
     if (/transaction too large/.test(error.message)) {
       throw new SendError('inputs', { cause: error });
     }
     throw error;
   }
-  const split = fixed ?? splitTotal(selection.sweepAmount);
+  const split = fixed ?? splitTotal(selection);
   return {
     selection,
     outputs: paymentOutputs(recipient, split),
@@ -132,7 +138,7 @@ export function preview(account, recipient, amount) {
       };
     } catch (error) {
       if (error instanceof SendError) {
-        return { error: error.code };
+        return { error: error.code, fee: error.fee };
       }
       throw error;
     }

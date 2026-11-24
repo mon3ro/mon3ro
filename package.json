@@ -32,7 +32,7 @@
     "@scure/bip39": "~2.2.0",
     "@sentry/vue": "^11.15.0",
     "canonicalize": "^5.1.0",
-    "monerolib": "^2.0.0-next.2",
+    "monerolib": "^2.0.0-next.3",
     "qr": "^0.7.2",
     "vue": "^3.5.43",
     "vue-i18n": "^11.4.12",

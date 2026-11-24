@@ -19,12 +19,13 @@ export class PasskeyError extends Error {
 export class SendError extends Error {
   /**
    * @param {SendErrorCode} code
-   * @param {ErrorOptions} [options]
+   * @param {ErrorOptions & {fee?: bigint}} [options] - fee: with "funds", the fee that the funds do not cover
    */
   constructor(code, options) {
     super(code, options);
     this.name = 'SendError';
     this.code = code;
+    this.fee = options?.fee;
   }
 }
 

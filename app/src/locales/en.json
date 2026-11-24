@@ -51,18 +51,18 @@
       "legacy": "Legacy"
     },
     "height": "Restore height",
-    "heightHint": "The scan starts at this block. Default: one month ago.",
-    "heightHintPhrase": "The scan starts at this block. Default: one month before the date in the phrase.",
+    "heightHint": "Default: a month ago.",
+    "heightHintPhrase": "Default: a month before the phrase date.",
     "path": "Derivation path",
-    "pathHint": "Change it only if your wallet uses another path.",
+    "pathHint": "Change it only for another wallet path.",
     "title": "Restore wallet",
     "submit": "Restore",
     "errors": {
-      "wordCount": "Enter a recovery phrase with 12, 15, 16, 18, 21, 24, or 25 words.",
-      "phrase": "Invalid recovery phrase. Check the words and their order.",
-      "encrypted": "This phrase is protected with a passphrase. Mon3ro does not support passphrases.",
+      "wordCount": "Use 12, 15, 16, 18, 21, 24, or 25 words.",
+      "phrase": "Check the words and their order.",
+      "encrypted": "Encrypted phrases are not supported.",
       "height": "Enter a block height.",
-      "path": "Enter a derivation path, for example m/44'/128'/0'."
+      "path": "Enter a path like m/44'/128'/0'."
     },
     "heading": "Bring your wallet back"
   },
@@ -104,8 +104,8 @@
     "send": "Send",
     "title": "Send",
     "errors": {
-      "funds": "Not enough unlocked funds for the amount and fee.",
-      "inputs": "Too many inputs for one transaction. Try a smaller amount.",
+      "funds": "Not enough unlocked funds.",
+      "inputs": "Too many inputs. Try a smaller amount.",
       "rings": "The server did not give enough outputs for the rings. Try again.",
       "build": "Could not create the transaction. Try again.",
       "address": "Invalid Monero address."
@@ -157,7 +157,7 @@
     "currency": "Fiat currency",
     "rescan": "Rescan",
     "title": "Settings",
-    "heightHint": "Only a lower block starts a new scan.",
+    "heightHint": "Only a lower block rescans.",
     "height": "Restore height",
     "scanStatus": "The server scans the wallet from block {height}.",
     "errors": {

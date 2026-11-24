@@ -282,11 +282,11 @@
     }
   }
 
-  /* The line under a field. A hint and an error share it, and room for two lines is always kept,
-     so an error that appears or wraps does not move the fields below. */
+  /* The line under a field. A hint and an error share it, and room for one line is always kept,
+     so an error that appears does not move the fields below. */
   .message {
     display: block;
-    min-block-size: 2lh;
+    min-block-size: 1lh;
     color: var(--muted);
     font: 500 var(--text-body) / 1.39 var(--font-ui);
     letter-spacing: normal;

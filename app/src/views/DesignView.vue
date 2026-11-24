@@ -52,7 +52,7 @@ const rate = computed(() => (hasRate.value
 const amount = ref(/** @type {bigint | null} */ (null));
 const balance = 2_503_781_250_000n;
 const amountError = computed(() => (amount.value !== null && amount.value > balance
-  ? 'Not enough unlocked funds for the amount and fee.'
+  ? 'Not enough unlocked funds.'
   : ''));
 const priority = ref(1);
 
@@ -68,7 +68,7 @@ const mnemonic = ref('');
 const mnemonicError = computed(() => {
   const words = mnemonic.value.trim().split(/\s+/).length;
   return mnemonic.value.trim() && ![12, 15, 16, 18, 21, 24, 25].includes(words)
-    ? 'Enter a recovery phrase with 12, 15, 16, 18, 21, 24, or 25 words.'
+    ? 'Use 12, 15, 16, 18, 21, 24, or 25 words.'
     : '';
 });
 const restoreHeight = ref('3512960');
@@ -306,7 +306,7 @@ function sign() {
             class="message"
             :class="{ error: !heightValid }"
           >{{ heightValid
-            ? 'The scan starts at this block. Default: one month ago.'
+            ? 'Default: a month ago.'
             : 'Enter a block height.' }}</small>
         </label>
         <label class="path">
@@ -323,8 +323,8 @@ function sign() {
             class="message"
             :class="{ error: !pathValid }"
           >{{ pathValid
-            ? 'Change it only if your wallet uses another path.'
-            : "Enter a derivation path, for example m/44'/128'/0'." }}</small>
+            ? 'Change it only for another wallet path.'
+            : "Enter a path like m/44'/128'/0'." }}</small>
         </label>
       </details>
       <button
@@ -546,7 +546,7 @@ function sign() {
             class="message"
             :class="{ error: !heightValid }"
           >{{ heightValid
-            ? 'Only a lower block starts a new scan.'
+            ? 'Only a lower block rescans.'
             : 'Enter a block height.' }}</small>
         </label>
         <NoticeCard tone="info">

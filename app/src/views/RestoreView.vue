@@ -181,10 +181,6 @@ async function restore() {
   gap: var(--space-4);
 }
 
-.intro {
-  padding-block-end: var(--space-4);
-}
-
 .advanced[open] .advanced-toggle {
   margin-block-end: var(--space-4);
 }

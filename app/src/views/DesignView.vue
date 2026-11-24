@@ -240,7 +240,7 @@ function sign() {
         tone="warn"
         title="Not synced"
       >
-        <p>New funds received. Unlock to update your balance and transaction history.</p>
+        <p>Unlock to update your balance and transaction history.</p>
         <button type="button">
           Unlock
         </button>

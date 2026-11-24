@@ -216,6 +216,6 @@
   "sync": {
     "unlock": "Unlock",
     "notSynced": "Not synced",
-    "notice": "New funds received. Unlock to update your balance and transaction history."
+    "notice": "Unlock to update your balance and transaction history."
   }
 }

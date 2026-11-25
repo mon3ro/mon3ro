@@ -2,7 +2,7 @@
   "name": "mon3ro",
   "private": true,
   "version": "0.0.1",
-  "description": "Mon3ro Wallet - Secure Monero Wallet & Crypto Management",
+  "description": "Mon3ro Wallet - Secure Monero wallet in the browser",
   "keywords": [
     "monero"
   ],

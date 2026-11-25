@@ -1,5 +1,22 @@
 # mon3ro
 
+A Monero wallet in the browser. You do not need to run a node or sync the blockchain.
+
+## Features
+
+- [x] Nothing to install: works in a recent Chrome, Safari, or Firefox on your phone or computer.
+- [x] No sign-up, no KYC: no account, no email, no phone number, no identity check.
+- [x] Cryptography in pure JS, no WASM. Fonts and code are in the build, and nothing loads from third-party CDNs.
+- [x] Your keys: the spend key is created in the browser and never leaves your device. The browser signs transactions itself.
+- [x] Passkey instead of a password: the wallet is stored on your device, encrypted with a key from your passkey. Unlock it with Face ID, Touch ID, Windows Hello, or a security key.
+- [x] Secret keys only for the operation: the wallet unlocks the secret keys with your passkey only to sign in, send, and sync, and then forgets them immediately.
+- [x] Recovery phrases from all popular wallets:
+  - Polyseed, 16 words;
+  - the phrase of the official Monero wallet, 25 words;
+  - BIP39, 12–24 words.
+- [x] Polyseed for a new wallet: the phrase contains the date when you created the wallet, so you do not need to remember a block height.
+- [x] Amount in XMR or in one of 17 fiat currencies.
+
 ## Configuration
 
 The build reads `.env` in the repository root. The file is not in git, and there are no default values: without it `npm run dev` and `npm run build` stop with an error. `VITE_NETWORK` is `regtest` or `mainnet`. For the regtest stack below:

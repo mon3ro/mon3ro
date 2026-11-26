@@ -108,13 +108,21 @@
       "inputs": "Too many inputs. Try a smaller amount.",
       "rings": "The server did not give enough outputs for the rings. Try again.",
       "build": "Could not create the transaction. Try again.",
-      "address": "Invalid Monero address."
+      "address": "Invalid Monero address.",
+      "paste": "Clipboard access is blocked."
     },
     "maxPartial": "Only part of your available balance fits in one transaction. The rest stays in your wallet.",
     "confirm": "The total includes the fee. Sent transactions cannot be canceled.",
     "headings": {
       "form": "Who and how much",
       "summary": "Check and send"
+    }
+  },
+  "scan": {
+    "title": "Scan QR code",
+    "errors": {
+      "denied": "Could not open the camera. Allow camera access for this site and try again.",
+      "camera": "Could not open the camera. Try again."
     }
   },
   "summary": {

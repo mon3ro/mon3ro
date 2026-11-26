@@ -3,15 +3,18 @@ import { useI18n } from 'vue-i18n';
 import {
   computed,
   ref,
+  useId,
   watch,
 } from 'vue';
 import { onBeforeRouteLeave, useRouter } from 'vue-router';
 
 import AmountInput from '../components/AmountInput.vue';
+import BaseIcon from '../components/BaseIcon.vue';
 import BottomSheet from '../components/BottomSheet.vue';
 import CopyButton from '../components/CopyButton.vue';
 import FeePicker from '../components/FeePicker.vue';
 import NoticeCard from '../components/NoticeCard.vue';
+import QrScanner from '../components/QrScanner.vue';
 import SummaryRecipients from '../components/SummaryRecipients.vue';
 import SyncNotice from '../components/SyncNotice.vue';
 import XmrAmount from '../components/XmrAmount.vue';
@@ -24,11 +27,13 @@ import {
 } from '../lib/session.js';
 
 import { errorKey } from '../lib/errors.js';
+import { parseUri } from '../lib/uri.js';
 
 const STEPS = ['form', 'summary'];
 
 const { t } = useI18n();
 const router = useRouter();
+const id = useId();
 
 const step = ref(/** @type {'form' | 'summary'} */ ('form'));
 const text = ref('');
@@ -42,6 +47,8 @@ const result = ref(/** @type {Result | null} */ (null));
 const error = ref('');
 const signing = ref(false);
 const busy = ref(false);
+const scanning = ref(false);
+const pasteError = ref('');
 
 const recipient = computed(() => {
   try {
@@ -83,12 +90,36 @@ watch(amount, (value) => {
     sweep.value = false;
   }
 });
+watch(text, (value) => {
+  pasteError.value = '';
+  let uri;
+  try {
+    uri = parseUri(value.trim());
+    parseAddress(uri.address);
+  } catch {
+    return;
+  }
+  text.value = uri.address;
+  if (uri.amount !== null) {
+    sweep.value = false;
+    amount.value = uri.amount;
+  }
+}, { flush: 'sync' });
 
 // Leaving during the build or the submission hides its result from the user.
 onBeforeRouteLeave(() => !signing.value && !busy.value);
 
+function fill(value) {
+  text.value = value.trim();
+}
+
 async function paste() {
-  text.value = (await navigator.clipboard.readText()).trim();
+  pasteError.value = '';
+  try {
+    fill(await navigator.clipboard.readText());
+  } catch {
+    pasteError.value = t('send.errors.paste');
+  }
 }
 
 async function next() {
@@ -142,24 +173,40 @@ function closeResult() {
     </header>
     <template v-if="step === 'form'">
       <SyncNotice />
-      <label>
-        {{ t('send.address') }}
+      <div class="address">
+        <label :for="id">{{ t('send.address') }}</label>
         <div class="row">
           <input
+            :id="id"
             v-model="text"
             class="mono"
             autocomplete="off"
             autocapitalize="none"
             spellcheck="false"
             :aria-invalid="Boolean(addressError)"
+            :aria-describedby="`${id}-message`"
           >
           <button
             type="button"
             @click="paste"
-          >{{ t('send.paste') }}</button>
+          >
+            {{ t('send.paste') }}
+          </button>
+          <button
+            type="button"
+            class="icon"
+            :aria-label="t('scan.title')"
+            @click="scanning = true"
+          >
+            <BaseIcon name="scan" />
+          </button>
         </div>
-        <small class="message error">{{ addressError }}</small>
-      </label>
+        <small
+          :id="`${id}-message`"
+          class="message error"
+          role="alert"
+        >{{ pasteError || addressError }}</small>
+      </div>
       <AmountInput
         v-model="amount"
         :label="t('send.amount')"
@@ -241,6 +288,11 @@ function closeResult() {
       </button>
     </template>
 
+    <QrScanner
+      v-model:open="scanning"
+      @scan="fill"
+    />
+
     <BottomSheet
       :open="signing"
       :closable="false"
@@ -300,6 +352,11 @@ function closeResult() {
 .send {
   display: grid;
   gap: var(--space-4);
+}
+
+.address {
+  display: grid;
+  gap: var(--space-2);
 }
 
 .row {

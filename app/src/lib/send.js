@@ -33,7 +33,7 @@ export const DEFAULT_PRIORITY = 1;
  * @throws {TypeError} when the text is not an address of the network
  */
 export function parseAddress(text) {
-  return address(NETWORK).decode(text.trim());
+  return address(NETWORK).decode(text.replace(/\s/g, ''));
 }
 
 /**

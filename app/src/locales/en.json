@@ -17,9 +17,11 @@
     "create": "Create wallet",
     "restore": "Restore wallet",
     "unlock": "Unlock",
-    "unlockText": "Unlock the wallet with your passkey.",
-    "elsewhere": "The wallet is open in another tab. Unlock it here to close it there.",
-    "unlockHere": "Unlock here"
+    "unlockText": "Unlock a wallet with your passkey.",
+    "unlockTitle": "Unlock wallet",
+    "openElsewhere": "Already open in another tab",
+    "actions": "Actions for {name}",
+    "elsewhere": "The wallet is open in another tab. Unlock it here to close it there."
   },
   "notice": {
     "important": "Important",
@@ -80,6 +82,7 @@
     "receive": "Receive",
     "refresh": "Refresh",
     "height": "Blockchain height {height}",
+    "lock": "Lock",
     "settings": "Settings"
   },
   "history": {
@@ -207,7 +210,8 @@
   "storage": {
     "errors": {
       "open": "The browser does not let this site keep data on the device. Allow it in the browser settings, or use a different browser.",
-      "access": "The wallet data on this device cannot be read or saved. Reload the page and try again."
+      "access": "The wallet data on this device cannot be read or saved. Reload the page and try again.",
+      "exists": "This wallet already exists on this device."
     }
   },
   "passkey": {

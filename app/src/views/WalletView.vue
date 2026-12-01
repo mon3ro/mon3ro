@@ -17,6 +17,7 @@ import { errorKey } from '../lib/errors.js';
 import { onVisible } from '../composables/helpers.js';
 import { walletName } from '../lib/wallet.js';
 import {
+  close,
   nextHeight,
   refresh,
   state,
@@ -81,6 +82,14 @@ onVisible(refresh);
           name="refresh"
           :class="{ spin: state.loading }"
         />
+      </button>
+      <button
+        type="button"
+        class="icon"
+        :aria-label="t('wallet.lock')"
+        @click="close"
+      >
+        <BaseIcon name="lock" />
       </button>
       <button
         type="button"

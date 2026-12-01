@@ -1,35 +1,29 @@
 <script setup>
 import { useI18n } from 'vue-i18n';
+import { useRouter } from 'vue-router';
 import {
   computed,
   ref,
   watch,
 } from 'vue';
-import { onBeforeRouteLeave, useRouter } from 'vue-router';
 
 import NoticeCard from '../components/NoticeCard.vue';
-import { errorKey } from '../lib/errors.js';
+import WalletSheet from '../components/WalletSheet.vue';
 import { optionalField } from '../composables/helpers.js';
-import {
-  create,
-  ids,
-  nextHeight,
-} from '../lib/session.js';
+import { walletSheet } from '../composables/walletSheet.js';
+import { StorageError, errorKey } from '../lib/errors.js';
+import { create, nextHeight } from '../lib/session.js';
 import { isDerivationPath, parseMnemonic } from '../lib/keys.js';
 import { isHeight, walletHeight } from '../lib/wallet.js';
 
 const { t } = useI18n();
 const router = useRouter();
 
-if (ids.value.length) {
-  router.replace('/');
-}
-
 const mnemonic = ref('');
 const tried = ref(false);
 const advanced = ref(/** @type {HTMLDetailsElement | null} */ (null));
-const busy = ref(false);
 const error = ref('');
+const sheet = walletSheet();
 
 const parsed = computed(() => parseMnemonic(mnemonic.value));
 const height = optionalField(
@@ -58,8 +52,6 @@ watch(() => ('error' in parsed.value ? null : parsed.value.secret.mnemonic), () 
   path.reset();
 });
 
-onBeforeRouteLeave(() => !busy.value);
-
 async function restore() {
   tried.value = true;
   if ('error' in parsed.value) {
@@ -71,7 +63,7 @@ async function restore() {
     advanced.value.open = true;
     return;
   }
-  busy.value = true;
+  sheet.busy = true;
   error.value = '';
   try {
     await create(
@@ -80,11 +72,16 @@ async function restore() {
       { isNew: false }
     );
   } catch (err) {
-    console.error(err);
-    error.value = t(errorKey(err));
+    // Not an error: the sheet offers to unlock the saved wallet.
+    if (err instanceof StorageError && err.code === 'exists') {
+      sheet.show(err.id, '');
+    } else {
+      console.error(err);
+      error.value = t(errorKey(err));
+    }
     return;
   } finally {
-    busy.value = false;
+    sheet.busy = false;
   }
   router.push('/');
 }
@@ -168,10 +165,21 @@ async function restore() {
     <button
       type="submit"
       class="primary"
-      :disabled="busy"
+      :disabled="sheet.busy"
     >
       {{ t('restore.submit') }}
     </button>
+    <WalletSheet
+      :id="sheet.id"
+      v-model:open="sheet.open"
+      :error="sheet.error"
+      :elsewhere="sheet.elsewhere"
+      @unlock="sheet.unlock"
+    >
+      <NoticeCard tone="warn">
+        <p>{{ t('storage.errors.exists') }}</p>
+      </NoticeCard>
+    </WalletSheet>
   </form>
 </template>
 

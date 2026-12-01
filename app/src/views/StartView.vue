@@ -1,19 +1,14 @@
 <script setup>
 import { useI18n } from 'vue-i18n';
-import {
-  computed,
-  onMounted,
-  ref,
-} from 'vue';
-import { onBeforeRouteLeave, useRouter } from 'vue-router';
+import { useRouter } from 'vue-router';
+import { onMounted, ref } from 'vue';
 
-import ForgetWallet from '../components/ForgetWallet.vue';
 import NoticeCard from '../components/NoticeCard.vue';
-import { errorKey } from '../lib/errors.js';
-import { isOpenElsewhere } from '../lib/tabs.js';
+import WalletList from '../components/WalletList.vue';
+import WalletSheet from '../components/WalletSheet.vue';
 import { isSupported } from '../lib/passkey.js';
-import { onVisible } from '../composables/helpers.js';
-import { ids, open } from '../lib/session.js';
+import { walletSheet } from '../composables/walletSheet.js';
+import { wallets } from '../lib/session.js';
 
 const { t } = useI18n();
 const router = useRouter();
@@ -21,42 +16,12 @@ const dev = import.meta.env.DEV;
 
 const ready = ref(false);
 const supported = ref(true);
-// One wallet for now: the start opens the first saved one.
-const id = computed(() => ids.value[0]);
-const elsewhere = ref(false);
-const busy = ref(false);
-const error = ref('');
-const forgetOpen = ref(false);
-
-async function checkElsewhere() {
-  if (id.value) {
-    elsewhere.value = await isOpenElsewhere(id.value);
-  }
-}
+const sheet = walletSheet();
 
 onMounted(async () => {
   supported.value = await isSupported();
-  await checkElsewhere();
   ready.value = true;
 });
-
-// Another tab opens or closes the wallet while this tab is in the background.
-onVisible(checkElsewhere);
-
-onBeforeRouteLeave(() => !busy.value);
-
-async function unlock() {
-  busy.value = true;
-  error.value = '';
-  try {
-    await open(id.value);
-  } catch (err) {
-    console.error(err);
-    error.value = t(errorKey(err));
-  } finally {
-    busy.value = false;
-  }
-}
 </script>
 
 <template>
@@ -90,44 +55,25 @@ async function unlock() {
       >✦</span>
       <h2>{{ t('start.headline') }}</h2>
       <p class="lede">
-        {{ id ? t('start.unlockText') : t('start.lede') }}
+        {{ wallets.length ? t('start.unlockText') : t('start.lede') }}
       </p>
     </section>
-    <template v-if="id">
-      <NoticeCard
-        v-if="elsewhere"
-        tone="info"
-      >
-        <p>{{ t('start.elsewhere') }}</p>
-      </NoticeCard>
-      <NoticeCard
-        v-if="error"
-        tone="error"
-      >
-        <p>{{ error }}</p>
-      </NoticeCard>
-      <button
-        type="button"
-        class="primary"
-        :disabled="busy"
-        @click="unlock"
-      >
-        {{ elsewhere ? t('start.unlockHere') : t('start.unlock') }}
-      </button>
-      <button
-        type="button"
-        :disabled="busy"
-        @click="forgetOpen = true"
-      >
-        {{ t('forget.button') }}
-      </button>
-      <ForgetWallet
-        :id="id"
-        v-model:open="forgetOpen"
-      />
-    </template>
+    <WalletList
+      v-if="wallets.length"
+      :wallets="wallets"
+      :disabled="sheet.busy"
+      @select="sheet.select"
+      @actions="sheet.show($event, '')"
+    />
+    <WalletSheet
+      :id="sheet.id"
+      v-model:open="sheet.open"
+      :error="sheet.error"
+      :elsewhere="sheet.elsewhere"
+      @unlock="sheet.unlock"
+    />
     <NoticeCard
-      v-else-if="!supported"
+      v-if="!supported"
       tone="error"
     >
       <p>{{ t('passkey.unsupported') }}</p>
@@ -135,13 +81,15 @@ async function unlock() {
     <template v-else>
       <button
         type="button"
-        class="primary"
+        :class="{ primary: !wallets.length }"
+        :disabled="sheet.busy"
         @click="router.push('/create')"
       >
         {{ t('start.create') }}
       </button>
       <button
         type="button"
+        :disabled="sheet.busy"
         @click="router.push('/restore')"
       >
         {{ t('start.restore') }}

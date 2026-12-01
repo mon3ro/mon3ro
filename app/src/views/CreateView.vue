@@ -12,21 +12,13 @@ import NoticeCard from '../components/NoticeCard.vue';
 import { errorKey } from '../lib/errors.js';
 import { generateMnemonic } from '../lib/keys.js';
 import { walletHeight } from '../lib/wallet.js';
-import {
-  create,
-  ids,
-  nextHeight,
-} from '../lib/session.js';
+import { create, nextHeight } from '../lib/session.js';
 
 const CONFIRM_WORDS = 3;
 const STEPS = ['notice', 'backup', 'confirm'];
 
 const { t } = useI18n();
 const router = useRouter();
-
-if (ids.value.length) {
-  router.replace('/');
-}
 
 // The steps share one route: the mnemonic stays in this component and not in the URL.
 const step = ref(/** @type {'notice' | 'backup' | 'confirm'} */ ('notice'));

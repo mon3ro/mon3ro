@@ -13,6 +13,7 @@ import * as price from './clients/price.js';
 import * as send from './send.js';
 import * as tabs from './tabs.js';
 import * as vault from './vault.js';
+import { StorageError } from './errors.js';
 import { Wallet, nextBlockHeight } from './wallet.js';
 import {
   seedFromSecret,
@@ -40,8 +41,14 @@ async function fullKeys(id) {
   return monero.keysFromSeed(await seedFromSecret(await vault.readSecret(id)));
 }
 
-/** @type {import('vue').ShallowRef<string[]>} - of the saved wallets */
-export const ids = shallowRef([]);
+/**
+ * @typedef {object} SavedWallet
+ * @property {string} id
+ * @property {boolean} elsewhere - open in another tab
+ */
+
+/** @type {import('vue').ShallowRef<SavedWallet[]>} */
+export const wallets = shallowRef([]);
 
 /** @type {import('vue').ShallowRef<number>} - the next block of the chain */
 export const nextHeight = shallowRef(0);
@@ -97,8 +104,23 @@ async function updateRate() {
  */
 export async function init() {
   await vault.init();
-  ids.value = await vault.list();
+  await loadWallets();
   nextHeight.value = await nextBlockHeight();
+}
+
+/** @returns {Promise<void>} */
+export async function loadWallets() {
+  const list = await vault.list();
+  const elsewhere = await Promise.all(list.map(tabs.isOpenElsewhere));
+  wallets.value = list.map((id, i) => ({ id, elsewhere: elsewhere[i] }));
+}
+
+/**
+ * @param {string} id
+ * @returns {boolean}
+ */
+export function isOpenElsewhere(id) {
+  return wallets.value.some((item) => item.id === id && item.elsewhere);
 }
 
 /**
@@ -110,18 +132,22 @@ export async function init() {
  * @param {object} options
  * @param {boolean} options.isNew - created here, not restored: only the admin of the server sees it
  * @returns {Promise<void>}
+ * @throws {StorageError} exists, with the id: the wallet is already in the list; the passkey is not asked
  */
 export async function create(secret, { height }, { isNew }) {
   // Before the passkey: after the save nothing may fail, so the keys come first too. It takes
   // milliseconds, and a browser shows the passkey only soon after the click.
   const seed = await seedFromSecret(secret);
   const id = walletIdFromSeed(seed);
+  // Without this the passkey is made for nothing, and the save then fails.
+  if (wallets.value.some((item) => item.id === id)) {
+    throw new StorageError('exists', { id });
+  }
   const keys = monero.keysFromSeed(seed);
   const settings = { currency: 'USD', height };
   settingsKey = settingsKeyFromSeed(seed);
   await vault.create(id, secret, settingsKey, settings);
   await tabs.take(id);
-  ids.value = [...ids.value, id].sort();
   wallet = new Wallet(id, keys, settings.height, isNew);
   Object.assign(state, {
     id,
@@ -159,12 +185,20 @@ export async function open(id) {
 }
 
 /**
+ * The wallet lives until the page unloads, and the unload releases the lock of the tab. Replace, so that
+ * the history keeps no page with the open wallet.
+ */
+export function close() {
+  location.replace('/');
+}
+
+/**
  * @param {string} id
  * @returns {Promise<void>}
  */
 export async function forget(id) {
   await vault.remove(id);
-  ids.value = ids.value.filter((item) => item !== id);
+  wallets.value = wallets.value.filter((item) => item.id !== id);
   // After the remove: a reload must not stop the transaction.
   await tabs.close(id);
 }

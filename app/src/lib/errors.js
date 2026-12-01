@@ -29,18 +29,19 @@ export class SendError extends Error {
   }
 }
 
-/** @typedef {'open' | 'access'} StorageErrorCode */
+/** @typedef {'open' | 'access' | 'exists'} StorageErrorCode */
 
-/** A failure of the storage on the device, or of the data in it. */
+/** A failure of the storage on the device or of the data in it, or a wallet that is already in it. */
 export class StorageError extends Error {
   /**
    * @param {StorageErrorCode} code
-   * @param {ErrorOptions} [options]
+   * @param {ErrorOptions & {id?: string}} [options] - id: with "exists", the id of the saved wallet
    */
   constructor(code, options) {
     super(code, options);
     this.name = 'StorageError';
     this.code = code;
+    this.id = options?.id;
   }
 }
 

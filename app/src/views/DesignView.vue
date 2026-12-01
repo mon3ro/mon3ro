@@ -15,6 +15,8 @@ import NoticeCard from '../components/NoticeCard.vue';
 import SummaryRecipients from '../components/SummaryRecipients.vue';
 import TransactionDetails from '../components/TransactionDetails.vue';
 import TransactionList from '../components/TransactionList.vue';
+import WalletList from '../components/WalletList.vue';
+import WalletSheet from '../components/WalletSheet.vue';
 import WalletSummary from '../components/WalletSummary.vue';
 import XmrAmount from '../components/XmrAmount.vue';
 import { DEFAULT_PATH, isDerivationPath } from '../lib/keys.js';
@@ -35,6 +37,18 @@ const CURRENCIES = [
   { code: 'EUR', name: 'Euro' },
   { code: 'JPY', name: 'Japanese yen' },
   { code: 'USD', name: 'US dollar' },
+];
+const WALLETS = [
+  {
+    id: '1a2b3c4d',
+    elsewhere: true,
+    error: '',
+  },
+  {
+    id: '9f8e7d6c',
+    elsewhere: false,
+    error: 'Passkey verification was canceled or failed. Try again.',
+  },
 ];
 
 const hasRate = ref(true);
@@ -80,6 +94,14 @@ const CONFIRM = [2, 6, 11];
 const answers = reactive(/** @type {Record<number, string>} */ ({}));
 const confirmed = computed(() => CONFIRM.every((i) => answers[i]?.trim().toLowerCase() === WORDS[i]));
 const forgetOpen = ref(false);
+
+const actionsOpen = ref(false);
+const actionsWallet = ref(WALLETS[0]);
+/** @param {string} id */
+function showActions(id) {
+  actionsWallet.value = WALLETS.find((item) => item.id === id);
+  actionsOpen.value = true;
+}
 
 const scanned = 3_517_420;
 const chainHeight = 3_518_000;
@@ -164,6 +186,13 @@ function sign() {
           name="refresh"
           :class="{ spin: loading }"
         />
+      </button>
+      <button
+        type="button"
+        class="icon"
+        aria-label="Lock"
+      >
+        <BaseIcon name="lock" />
       </button>
       <button
         type="button"
@@ -267,6 +296,22 @@ function sign() {
       >
         <p>Transaction status unknown. Refresh your wallet and check the transaction before sending again.</p>
       </NoticeCard>
+    </section>
+
+    <section>
+      <h2>Start</h2>
+      <p>Unlock a wallet with your passkey.</p>
+      <WalletList
+        :wallets="WALLETS"
+        @select="showActions"
+        @actions="showActions"
+      />
+      <button type="button">
+        Create wallet
+      </button>
+      <button type="button">
+        Restore wallet
+      </button>
     </section>
 
     <section>
@@ -581,8 +626,17 @@ function sign() {
       <small class="version">v0.0.0+0000000</small>
     </section>
 
+    <WalletSheet
+      :id="actionsWallet.id"
+      v-model:open="actionsOpen"
+      :error="actionsWallet.error"
+      :elsewhere="actionsWallet.elsewhere"
+      @unlock="actionsOpen = false"
+    />
+
     <BottomSheet v-model:open="forgetOpen">
       <h2>Forget wallet</h2>
+      <span class="tag">Mon3ro Wallet 5f3c8e2a</span>
       <NoticeCard tone="warn">
         <p>
           This removes the wallet and its settings from this device. Your funds stay on the network. You need your

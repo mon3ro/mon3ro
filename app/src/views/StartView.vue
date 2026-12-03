@@ -68,6 +68,7 @@ onMounted(async () => {
     <WalletSheet
       :id="sheet.id"
       v-model:open="sheet.open"
+      :name="sheet.name"
       :error="sheet.error"
       :elsewhere="sheet.elsewhere"
       @unlock="sheet.unlock"

@@ -21,7 +21,6 @@ import {
 } from '../lib/amount.js';
 
 const props = defineProps({
-  label: { type: String, required: true },
   /** The fiat currency of the wallet. It is known also when the rate is not. */
   currency: { type: String, required: true },
   /** @type {import('vue').PropType<import('../lib/amount.js').Rate | null>} */
@@ -135,7 +134,7 @@ const converted = computed(() => {
 const chars = computed(() => text.value.length || 1);
 
 const message = computed(() => {
-  if (text.value.trim() && parsed.value === null) {
+  if (text.value && parsed.value === null) {
     return t('amount.invalid');
   }
   return props.error;
@@ -157,7 +156,7 @@ function fillMax() {
 
 <template>
   <div class="amount-input">
-    <label :for="id">{{ label }}</label>
+    <label :for="id">{{ t('amount.label') }}</label>
     <div
       class="card field"
       :class="{ invalid: message }"

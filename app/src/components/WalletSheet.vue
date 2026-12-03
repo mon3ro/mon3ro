@@ -5,10 +5,10 @@ import { useI18n } from 'vue-i18n';
 import BottomSheet from './BottomSheet.vue';
 import ForgetWallet from './ForgetWallet.vue';
 import NoticeCard from './NoticeCard.vue';
-import { walletName } from '../lib/wallet.js';
 
 defineProps({
   id: { type: String, required: true },
+  name: { type: String, required: true },
   /** Of the last unlock: it takes the place of the slot. */
   error: { type: String, default: '' },
   /** The wallet is open in another tab. */
@@ -30,7 +30,7 @@ function showForget() {
 <template>
   <BottomSheet v-model:open="open">
     <h2>{{ t('start.unlockTitle') }}</h2>
-    <span class="tag">{{ walletName(id) }}</span>
+    <span class="tag">{{ name }}</span>
     <NoticeCard
       v-if="error"
       tone="error"
@@ -49,7 +49,7 @@ function showForget() {
       class="primary"
       @click="$emit('unlock')"
     >
-      {{ t('start.unlock') }}
+      {{ t('common.unlock') }}
     </button>
     <button
       type="button"
@@ -67,5 +67,6 @@ function showForget() {
   <ForgetWallet
     :id="id"
     v-model:open="forgetOpen"
+    :name="name"
   />
 </template>

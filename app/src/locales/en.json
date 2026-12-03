@@ -5,7 +5,9 @@
   "common": {
     "copy": "Copy",
     "close": "Close",
-    "step": "Step {n} of {total}"
+    "step": "Step {n} of {total}",
+    "advanced": "Advanced",
+    "unlock": "Unlock"
   },
   "nav": {
     "back": "Back"
@@ -16,7 +18,6 @@
     "marquee": "Spend key stays on your device · No account · No KYC · Monero only",
     "create": "Create wallet",
     "restore": "Restore wallet",
-    "unlock": "Unlock",
     "unlockText": "Unlock a wallet with your passkey.",
     "unlockTitle": "Unlock wallet",
     "openElsewhere": "Already open in another tab",
@@ -45,14 +46,12 @@
   },
   "restore": {
     "mnemonic": "Recovery phrase",
-    "advanced": "Advanced",
     "type": "Recovery phrase type",
     "types": {
       "bip39": "BIP39",
       "polyseed": "Polyseed",
       "legacy": "Legacy"
     },
-    "height": "Restore height",
     "heightHint": "Default: a month ago.",
     "heightHintPhrase": "Default: a month before the phrase date.",
     "path": "Derivation path",
@@ -63,7 +62,6 @@
       "wordCount": "Use 12, 15, 16, 18, 21, 24, or 25 words.",
       "phrase": "Check the words and their order.",
       "encrypted": "Encrypted phrases are not supported.",
-      "height": "Enter a block height.",
       "path": "Enter a path like m/44'/128'/0'."
     },
     "heading": "Bring your wallet back"
@@ -102,7 +100,6 @@
   "send": {
     "address": "Recipient address",
     "paste": "Paste",
-    "amount": "Amount",
     "next": "Next",
     "send": "Send",
     "title": "Send",
@@ -131,8 +128,6 @@
   "summary": {
     "recipient": "Recipient",
     "recipientNumber": "Recipient #{n}",
-    "amount": "Amount",
-    "fee": "Fee",
     "total": "Total",
     "inputs": "Inputs",
     "txid": "Transaction ID",
@@ -165,16 +160,14 @@
     "VND": "Vietnamese dong"
   },
   "settings": {
+    "save": "Save",
     "currency": "Fiat currency",
     "rescan": "Rescan",
     "title": "Settings",
     "heightHint": "Only a lower block rescans.",
-    "height": "Restore height",
     "scanStatus": "The server scans the wallet from block {height}.",
-    "errors": {
-      "height": "Enter a block height."
-    },
     "sections": {
+      "wallet": "Wallet",
       "scan": "Scanning",
       "display": "Display",
       "device": "This device"
@@ -185,6 +178,7 @@
     "text": "Keep this tab open until signing is complete."
   },
   "amount": {
+    "label": "Amount",
     "noRate": "Rate unavailable",
     "invalid": "Enter a valid amount.",
     "switch": "Switch currency",
@@ -203,6 +197,15 @@
     "normal": "Normal",
     "fast": "Fast",
     "fastest": "Fastest"
+  },
+  "height": {
+    "label": "Restore height",
+    "invalid": "Enter a block height."
+  },
+  "name": {
+    "label": "Name",
+    "hint": "Empty: the default name.",
+    "invalid": "The wallet name is too long."
   },
   "error": {
     "network": "The server did not answer. Try again."
@@ -226,7 +229,6 @@
     "cancel": "Cancel"
   },
   "sync": {
-    "unlock": "Unlock",
     "notSynced": "Not synced",
     "notice": "Unlock to update your balance and transaction history."
   }

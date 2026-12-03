@@ -6,10 +6,10 @@ import BottomSheet from './BottomSheet.vue';
 import NoticeCard from './NoticeCard.vue';
 import { errorKey } from '../lib/errors.js';
 import { forget } from '../lib/session.js';
-import { walletName } from '../lib/wallet.js';
 
 const props = defineProps({
   id: { type: String, required: true },
+  name: { type: String, required: true },
 });
 const open = defineModel('open', { type: Boolean, default: false });
 
@@ -44,7 +44,7 @@ async function confirm() {
     :closable="!busy"
   >
     <h2>{{ t('forget.title') }}</h2>
-    <span class="tag">{{ walletName(id) }}</span>
+    <span class="tag">{{ name }}</span>
     <NoticeCard tone="warn">
       <p>{{ t('forget.warning') }}</p>
     </NoticeCard>

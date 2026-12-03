@@ -82,6 +82,26 @@ export async function forget(credentialId) {
 }
 
 /**
+ * Asks the password manager to show the new name of the wallet. It is only a request: a failure changes
+ * nothing for the wallet.
+ * @param {Uint8Array<ArrayBuffer>} userId
+ * @param {string} name
+ * @returns {Promise<void>}
+ */
+export async function rename(userId, name) {
+  try {
+    await PublicKeyCredential.signalCurrentUserDetails?.({
+      rpId: location.hostname,
+      userId: base64urlnopad.encode(userId),
+      name,
+      displayName: name,
+    });
+  } catch {
+    // The passkey keeps the old name.
+  }
+}
+
+/**
  * Some authenticators give the PRF output only on get and not on create, so then a get follows.
  * @param {Uint8Array<ArrayBuffer>} salt
  * @param {string} name

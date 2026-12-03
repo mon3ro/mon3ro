@@ -12,12 +12,14 @@ import {
   isOpenElsewhere,
   loadWallets,
   open,
+  wallets,
 } from '../lib/session.js';
 
 /**
  * The wallet sheet of a screen and the unlock of a saved wallet, from the sheet or from a tap on the list.
  * @returns {{
  *   id: string,
+ *   name: string,
  *   open: boolean,
  *   error: string,
  *   elsewhere: boolean,
@@ -33,6 +35,7 @@ export function walletSheet() {
 
   const state = reactive({
     id: '',
+    name: computed(() => wallets.value.find((item) => item.id === state.id)?.name ?? ''),
     open: false,
     error: '',
     elsewhere: computed(() => isOpenElsewhere(state.id)),

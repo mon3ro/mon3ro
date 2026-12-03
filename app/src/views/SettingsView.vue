@@ -4,10 +4,17 @@ import { computed, ref } from 'vue';
 
 import { CURRENCIES } from '../lib/clients/price.js';
 import ForgetWallet from '../components/ForgetWallet.vue';
+import HeightInput from '../components/HeightInput.vue';
+import NameInput from '../components/NameInput.vue';
 import NoticeCard from '../components/NoticeCard.vue';
 import { errorKey } from '../lib/errors.js';
-import { isHeight } from '../lib/wallet.js';
 import {
+  defaultWalletName,
+  isHeight,
+  isWalletName,
+} from '../lib/wallet.js';
+import {
+  rename,
   rescan,
   setCurrency,
   state,
@@ -21,17 +28,21 @@ const currencies = computed(() => CURRENCIES
   .map(({ code }) => ({ code, name: t(`currencies.${code}`) }))
   .sort((a, b) => a.name.localeCompare(b.name, locale.value)));
 
+const walletName = ref(state.name);
+const saving = ref(false);
+const nameError = ref('');
 const height = ref(String(state.snapshot?.startHeight ?? state.settings.height));
 const heightValid = computed(() => isHeight(height.value));
 const result = ref('');
 const error = ref('');
+const currencyError = ref('');
 const forgetOpen = ref(false);
 
 async function start() {
   result.value = '';
   error.value = '';
   try {
-    await rescan(Number(height.value.trim()));
+    await rescan(Number(height.value));
     result.value = state.approvalNeeded
       ? t('server.approval')
       : t('settings.scanStatus', { height: state.snapshot.startHeight });
@@ -41,43 +52,78 @@ async function start() {
   }
 }
 
-/** @param {Event} event */
-async function changeCurrency(event) {
-  error.value = '';
+async function saveName() {
+  saving.value = true;
+  nameError.value = '';
   try {
-    await setCurrency(/** @type {HTMLSelectElement} */ (event.target).value);
+    await rename(walletName.value);
   } catch (err) {
     console.error(err);
-    error.value = t(errorKey(err));
+    nameError.value = t(errorKey(err));
+  } finally {
+    saving.value = false;
+  }
+}
+
+/** @param {Event} event */
+async function changeCurrency(event) {
+  const select = /** @type {HTMLSelectElement} */ (event.target);
+  currencyError.value = '';
+  try {
+    await setCurrency(select.value);
+  } catch (err) {
+    console.error(err);
+    currencyError.value = t(errorKey(err));
+    select.value = state.settings.currency;
   }
 }
 </script>
 
 <template>
-  <form
-    class="settings"
-    @submit.prevent="start"
-  >
-    <section class="card group">
+  <div class="settings">
+    <form
+      class="card group"
+      @submit.prevent="saveName"
+    >
+      <h2>{{ t('settings.sections.wallet') }}</h2>
+      <NameInput
+        v-model="walletName"
+        :default-name="defaultWalletName(id)"
+      />
+      <NoticeCard
+        v-if="nameError"
+        tone="error"
+      >
+        <p>{{ nameError }}</p>
+      </NoticeCard>
+      <button
+        type="submit"
+        :disabled="!isWalletName(walletName) || saving"
+      >
+        {{ t('settings.save') }}
+      </button>
+    </form>
+    <form
+      class="card group"
+      @submit.prevent="start"
+    >
       <h2>{{ t('settings.sections.scan') }}</h2>
-      <label>
-        {{ t('settings.height') }}
-        <input
-          v-model="height"
-          inputmode="numeric"
-          autocomplete="off"
-          :aria-invalid="!heightValid"
-        >
-        <small
-          class="message"
-          :class="{ error: !heightValid }"
-        >{{ heightValid ? t('settings.heightHint') : t('settings.errors.height') }}</small>
-      </label>
+      <HeightInput
+        v-model="height"
+        :invalid="!heightValid"
+        :hint="t('settings.heightHint')"
+      />
       <NoticeCard
         v-if="result"
         tone="info"
       >
         <p>{{ result }}</p>
+      </NoticeCard>
+      <NoticeCard
+        v-if="error"
+        tone="error"
+      >
+        <p>{{ error }}</p>
       </NoticeCard>
       <button
         type="submit"
@@ -85,13 +131,7 @@ async function changeCurrency(event) {
       >
         {{ t('settings.rescan') }}
       </button>
-    </section>
-    <NoticeCard
-      v-if="error"
-      tone="error"
-    >
-      <p>{{ error }}</p>
-    </NoticeCard>
+    </form>
     <section class="card group">
       <h2>{{ t('settings.sections.display') }}</h2>
       <label>
@@ -107,6 +147,12 @@ async function changeCurrency(event) {
           >{{ name }}</option>
         </select>
       </label>
+      <NoticeCard
+        v-if="currencyError"
+        tone="error"
+      >
+        <p>{{ currencyError }}</p>
+      </NoticeCard>
     </section>
     <section class="card group">
       <h2>{{ t('settings.sections.device') }}</h2>
@@ -120,9 +166,10 @@ async function changeCurrency(event) {
     <ForgetWallet
       :id="id"
       v-model:open="forgetOpen"
+      :name="state.name"
     />
     <small class="version">{{ version }}</small>
-  </form>
+  </div>
 </template>
 
 <style scoped>

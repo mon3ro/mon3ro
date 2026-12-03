@@ -13,8 +13,18 @@ import * as price from './clients/price.js';
 import * as send from './send.js';
 import * as tabs from './tabs.js';
 import * as vault from './vault.js';
-import { StorageError } from './errors.js';
-import { Wallet, nextBlockHeight } from './wallet.js';
+import {
+  HeightError,
+  NameError,
+  StorageError,
+} from './errors.js';
+import {
+  Wallet,
+  defaultWalletName,
+  isHeight,
+  isWalletName,
+  nextBlockHeight,
+} from './wallet.js';
 import {
   seedFromSecret,
   settingsKeyFromSeed,
@@ -24,6 +34,7 @@ import {
 /**
  * @typedef {import('./wallet.js').State & {
  *   id: string | null,
+ *   name: string | null,
  *   address: string | null,
  *   subaddress: string | null,
  *   loading: boolean,
@@ -44,6 +55,7 @@ async function fullKeys(id) {
 /**
  * @typedef {object} SavedWallet
  * @property {string} id
+ * @property {string} name - the own name or the default name
  * @property {boolean} elsewhere - open in another tab
  */
 
@@ -56,6 +68,7 @@ export const nextHeight = shallowRef(0);
 /** @type {SessionState} - of the open wallet */
 export const state = shallowReactive({
   id: null,
+  name: null,
   address: null,
   subaddress: null,
   snapshot: null,
@@ -111,8 +124,12 @@ export async function init() {
 /** @returns {Promise<void>} */
 export async function loadWallets() {
   const list = await vault.list();
-  const elsewhere = await Promise.all(list.map(tabs.isOpenElsewhere));
-  wallets.value = list.map((id, i) => ({ id, elsewhere: elsewhere[i] }));
+  const elsewhere = await Promise.all(list.map(({ id }) => tabs.isOpenElsewhere(id)));
+  wallets.value = list.map(({ id, name }, i) => ({
+    id,
+    name: name || defaultWalletName(id),
+    elsewhere: elsewhere[i],
+  }));
 }
 
 /**
@@ -127,14 +144,23 @@ export function isOpenElsewhere(id) {
  * Asks for a new passkey. The first load has the full keys: it gets all key images, so the wallet does not
  * ask for the passkey again. It goes on after the sign-in: state.loading shows it, its error goes to the state.
  * @param {import('./keys.js').WalletSecret} secret
+ * @param {string} name - empty when the user gave none
  * @param {object} settings
  * @param {number} settings.height - the block where the scan of the wallet starts
  * @param {object} options
  * @param {boolean} options.isNew - created here, not restored: only the admin of the server sees it
  * @returns {Promise<void>}
  * @throws {StorageError} exists, with the id: the wallet is already in the list; the passkey is not asked
+ * @throws {NameError} the passkey is not asked
+ * @throws {HeightError} the passkey is not asked
  */
-export async function create(secret, { height }, { isNew }) {
+export async function create(secret, name, { height }, { isNew }) {
+  if (!isWalletName(name)) {
+    throw new NameError();
+  }
+  if (!isHeight(String(height))) {
+    throw new HeightError();
+  }
   // Before the passkey: after the save nothing may fail, so the keys come first too. It takes
   // milliseconds, and a browser shows the passkey only soon after the click.
   const seed = await seedFromSecret(secret);
@@ -146,11 +172,13 @@ export async function create(secret, { height }, { isNew }) {
   const keys = monero.keysFromSeed(seed);
   const settings = { currency: 'USD', height };
   settingsKey = settingsKeyFromSeed(seed);
-  await vault.create(id, secret, settingsKey, settings);
+  name ||= defaultWalletName(id);
+  await vault.create(id, name, secret, settingsKey, settings);
   await tabs.take(id);
   wallet = new Wallet(id, keys, settings.height, isNew);
   Object.assign(state, {
     id,
+    name,
     address: wallet.address,
     subaddress: wallet.subaddress,
     settings,
@@ -175,6 +203,7 @@ export async function open(id) {
   wallet = new Wallet(id, keys, settings.height, false);
   Object.assign(state, {
     id,
+    name: wallets.value.find((item) => item.id === id).name,
     address: wallet.address,
     subaddress: wallet.subaddress,
     settings,
@@ -198,9 +227,9 @@ export function close() {
  */
 export async function forget(id) {
   await vault.remove(id);
-  wallets.value = wallets.value.filter((item) => item.id !== id);
   // After the remove: a reload must not stop the transaction.
   await tabs.close(id);
+  wallets.value = wallets.value.filter((item) => item.id !== id);
 }
 
 /** @returns {Promise<void>} a load without the keys, its error goes to the state */
@@ -228,8 +257,12 @@ export async function sync() {
 /**
  * @param {number} height
  * @returns {Promise<void>}
+ * @throws {HeightError}
  */
 export async function rescan(height) {
+  if (!isHeight(String(height))) {
+    throw new HeightError();
+  }
   state.loading = true;
   try {
     state.settings = await vault.updateSettings(wallet.id, settingsKey, { height });
@@ -237,6 +270,24 @@ export async function rescan(height) {
   } finally {
     show();
   }
+}
+
+/**
+ * A name that does not change is not saved.
+ * @param {string} name - empty when the user gave none
+ * @returns {Promise<void>}
+ * @throws {NameError}
+ */
+export async function rename(name) {
+  if (!isWalletName(name)) {
+    throw new NameError();
+  }
+  name ||= defaultWalletName(wallet.id);
+  if (name === state.name) {
+    return;
+  }
+  await vault.rename(wallet.id, name);
+  state.name = name;
 }
 
 /**

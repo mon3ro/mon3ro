@@ -71,6 +71,8 @@ const LOOKAHEAD = { maj_i: 1, min_i: 2 };
 // LWS does not scan the genesis block.
 const MIN_HEIGHT = 1;
 
+export const MAX_NAME_LENGTH = 32;
+
 /**
  * The height of a wallet is the first block of its scan, as the restore height of wallet2. LWS keeps the
  * block before it (from_height, start_height).
@@ -104,19 +106,32 @@ export function walletHeight(next, birthday) {
 }
 
 /**
- * @param {string} text - as the user typed it
+ * @param {string} text
  * @returns {boolean}
  */
 export function isHeight(text) {
-  return /^\d+$/.test(text.trim()) && Number.isSafeInteger(Number(text)) && Number(text) >= MIN_HEIGHT;
+  return /^\d+$/.test(text) && Number.isSafeInteger(Number(text)) && Number(text) >= MIN_HEIGHT;
 }
+
+const DEFAULT_NAME = 'Mon3ro Wallet';
+
+/** The default name before the wallet has an id. */
+export const DEFAULT_NAME_TEMPLATE = `${DEFAULT_NAME} #`;
 
 /**
  * @param {string} id - from walletIdFromSeed
- * @returns {string}
+ * @returns {string} the name of a wallet that the user did not name
  */
-export function walletName(id) {
-  return `Mon3ro Wallet ${id.slice(0, 8)}`;
+export function defaultWalletName(id) {
+  return `${DEFAULT_NAME} ${id.slice(0, 8)}`;
+}
+
+/**
+ * @param {string} name - empty when the user gave none
+ * @returns {boolean}
+ */
+export function isWalletName(name) {
+  return name.length <= MAX_NAME_LENGTH;
 }
 
 /**

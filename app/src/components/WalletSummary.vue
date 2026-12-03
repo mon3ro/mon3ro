@@ -23,7 +23,7 @@ const { t } = useI18n();
       class="sticker"
       aria-hidden="true"
     >ɱ</span>
-    <span class="tag">{{ name }}</span>
+    <span class="tag name">{{ name }}</span>
     <span class="label">{{ t('wallet.balance') }}</span>
     <XmrAmount
       :atomic="balance"
@@ -47,6 +47,7 @@ const { t } = useI18n();
 <style scoped>
 .summary-card {
   --fill: var(--lavender);
+  --sticker-size: 3rem;
 
   position: relative;
   gap: var(--space-2);
@@ -56,12 +57,17 @@ const { t } = useI18n();
 
 .sticker {
   inset: calc(var(--space-3) * -1) var(--space-5) auto auto;
-  inline-size: 3rem;
-  block-size: 3rem;
+  inline-size: var(--sticker-size);
+  block-size: var(--sticker-size);
   border-radius: var(--radius-tile);
   background: var(--sunburst);
   font-size: 1.5rem;
   rotate: 8deg;
+}
+
+/* The sticker lies over the end of this row: it can cover the end padding of the tag, but not the name. */
+.name {
+  margin-inline-end: calc(var(--sticker-size) - var(--space-3));
 }
 
 .label {

@@ -6,6 +6,7 @@ import { hex } from '@scure/base';
 import {
   generateMnemonic,
   isDerivationPath,
+  normalizeMnemonic,
   parseMnemonic,
   seedFromSecret,
 } from '../app/src/lib/keys.js';
@@ -63,8 +64,13 @@ test('parseMnemonic reads a polyseed with full words or with 4-letter prefixes',
 });
 
 test('parseMnemonic reads BIP39 with the path of Coin Wallet', () => {
-  assert.deepEqual(parseMnemonic(` ${BIP39.toUpperCase()}\n`), BIP39_PARSED);
-  assert.deepEqual(parseMnemonic(BIP39.replace('abandon', 'ａｂａｎｄｏｎ')), BIP39_PARSED);
+  assert.deepEqual(parseMnemonic(BIP39), BIP39_PARSED);
+});
+
+test('normalizeMnemonic gives lowercase words with one space between them', () => {
+  assert.equal(normalizeMnemonic(` ${BIP39.toUpperCase()}\n`), BIP39);
+  assert.equal(normalizeMnemonic(BIP39.replaceAll(' ', ' \n ')), BIP39);
+  assert.equal(normalizeMnemonic(BIP39.replace('abandon', 'ａｂａｎｄｏｎ')), BIP39);
 });
 
 test('parseMnemonic rejects a polyseed with a wrong word or of another coin', () => {
@@ -119,12 +125,12 @@ test('isDerivationPath takes BIP32 paths up to 255 levels with indexes below 2^3
     'm',
     "m/44'/128'/0'",
     "m/44'/128'/0'/0/1",
-    " m/44'/128'/0' ",
     "m/2147483647'",
     `m${"/0'".repeat(255)}`,
   ];
   const invalid = [
     '',
+    " m/44'/128'/0' ",
     "44'/128'",
     "M/44'",
     "m/44''",

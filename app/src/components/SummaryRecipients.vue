@@ -30,7 +30,7 @@ const recipients = computed(() => props.outputs.filter((output) => (
     <dd v-else>
       {{ t('summary.stealthAddress') }}
     </dd>
-    <dt>{{ t('summary.amount') }}</dt>
+    <dt>{{ t('amount.label') }}</dt>
     <dd v-if="output.type === 'recipient'">
       <XmrAmount
         :atomic="output.amount"

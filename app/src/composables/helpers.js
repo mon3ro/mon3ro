@@ -19,7 +19,7 @@ export function onVisible(callback) {
 
 /**
  * The field of an optional parameter. It shows the default until the user types in it, and an empty
- * field takes the default: this is not an error.
+ * field takes the default: this is not an error. The field gives the text in its normal form.
  * @param {() => string} defaultText
  * @param {(text: string) => boolean} isValid
  * @returns {{
@@ -36,8 +36,8 @@ export function optionalField(defaultText, isValid) {
       get: () => typed.value ?? defaultText(),
       set: (value) => { typed.value = value; },
     }),
-    error: computed(() => Boolean(typed.value?.trim()) && !isValid(typed.value)),
-    chosen: computed(() => typed.value?.trim() || defaultText()),
+    error: computed(() => Boolean(typed.value) && !isValid(typed.value)),
+    chosen: computed(() => typed.value || defaultText()),
     reset: () => { typed.value = null; },
   });
 }

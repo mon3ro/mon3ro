@@ -4,7 +4,6 @@ import { utf8 } from '@scure/base';
 
 import * as passkey from './passkey.js';
 import { StorageError } from './errors.js';
-import { walletName } from './wallet.js';
 import {
   deriveKey,
   seal,
@@ -16,6 +15,7 @@ import {
  * @property {string} id - from walletIdFromSeed
  * @property {number} version
  * @property {number} createdAt - ms
+ * @property {string} [name] - missing in old records
  * @property {Uint8Array<ArrayBuffer>} credentialId
  * @property {Uint8Array<ArrayBuffer>} userId
  * @property {Uint8Array<ArrayBuffer>} prfSalt
@@ -127,9 +127,12 @@ export function init() {
   });
 }
 
-/** @returns {Promise<string[]>} the ids of the saved wallets */
+/** @returns {Promise<{ id: string, name?: string }[]>} the saved wallets, the oldest first */
 export async function list() {
-  return request(db.transaction('wallets').objectStore('wallets').getAllKeys());
+  const records = await request(db.transaction('wallets').objectStore('wallets').getAll());
+  return records
+    .sort((a, b) => a.createdAt - b.createdAt)
+    .map(({ id, name }) => ({ id, name }));
 }
 
 /**
@@ -148,18 +151,19 @@ async function unlock(id) {
 /**
  * Makes a passkey and saves the secret under it.
  * @param {string} id - from walletIdFromSeed
+ * @param {string} name - the own name or the default name
  * @param {import('./keys.js').WalletSecret} secret
  * @param {Uint8Array} settingsKey - from settingsKeyFromSeed
  * @param {Settings} settings
  * @returns {Promise<void>}
  */
-export async function create(id, secret, settingsKey, settings) {
+export async function create(id, name, secret, settingsKey, settings) {
   const prfSalt = randomBytes(32);
   const {
     credentialId,
     userId,
     prf,
-  } = await passkey.register(prfSalt, walletName(id));
+  } = await passkey.register(prfSalt, name);
   try {
     const sealedSecret = sealJson(deriveKey(prf), aad(id, 'wallets'), secret);
     const sealedSettings = sealJson(settingsKey, aad(id, 'settings'), settings);
@@ -168,6 +172,7 @@ export async function create(id, secret, settingsKey, settings) {
       id,
       version: 1,
       createdAt: Date.now(),
+      name,
       credentialId,
       userId,
       prfSalt,
@@ -185,6 +190,20 @@ export async function create(id, secret, settingsKey, settings) {
   // Without this the browser can delete the data when the disk is full. The browser decides, and
   // Firefox asks the user.
   navigator.storage.persist();
+}
+
+/**
+ * @param {string} id
+ * @param {string} name - the own name or the default name
+ * @returns {Promise<void>}
+ */
+export async function rename(id, name) {
+  const tx = db.transaction('wallets', 'readwrite');
+  const store = tx.objectStore('wallets');
+  const record = await read(store, id);
+  store.put({ ...record, name });
+  await done(tx);
+  await passkey.rename(record.userId, name);
 }
 
 /**

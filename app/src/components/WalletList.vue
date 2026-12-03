@@ -2,7 +2,6 @@
 import { useI18n } from 'vue-i18n';
 
 import BaseIcon from './BaseIcon.vue';
-import { walletName } from '../lib/wallet.js';
 
 defineProps({
   /** @type {import('vue').PropType<import('../lib/session.js').SavedWallet[]>} */
@@ -18,7 +17,7 @@ const { t } = useI18n();
 <template>
   <ul class="wallets">
     <li
-      v-for="{ id, elsewhere } in wallets"
+      v-for="{ id, name, elsewhere } in wallets"
       :key="id"
       class="wallet"
     >
@@ -28,7 +27,7 @@ const { t } = useI18n();
         :disabled="disabled"
         @click="$emit('select', id)"
       >
-        {{ walletName(id) }}
+        {{ name }}
         <span
           v-if="elsewhere"
           class="sticker mark"
@@ -41,7 +40,7 @@ const { t } = useI18n();
       <button
         type="button"
         class="icon more"
-        :aria-label="t('start.actions', { name: walletName(id) })"
+        :aria-label="t('start.actions', { name })"
         :disabled="disabled"
         @click="$emit('actions', id)"
       >
@@ -72,6 +71,8 @@ const { t } = useI18n();
   justify-content: start;
   inline-size: 100%;
   padding-inline-end: calc(var(--tap) + var(--space-2));
+  overflow-wrap: anywhere;
+  text-align: start;
 }
 
 /* It lies over the corner, so the row keeps its height. */

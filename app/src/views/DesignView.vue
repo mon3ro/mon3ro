@@ -11,6 +11,8 @@ import BaseIcon from '../components/BaseIcon.vue';
 import BottomSheet from '../components/BottomSheet.vue';
 import CopyButton from '../components/CopyButton.vue';
 import FeePicker from '../components/FeePicker.vue';
+import HeightInput from '../components/HeightInput.vue';
+import NameInput from '../components/NameInput.vue';
 import NoticeCard from '../components/NoticeCard.vue';
 import SummaryRecipients from '../components/SummaryRecipients.vue';
 import TransactionDetails from '../components/TransactionDetails.vue';
@@ -19,7 +21,13 @@ import WalletList from '../components/WalletList.vue';
 import WalletSheet from '../components/WalletSheet.vue';
 import WalletSummary from '../components/WalletSummary.vue';
 import XmrAmount from '../components/XmrAmount.vue';
-import { DEFAULT_PATH, isDerivationPath } from '../lib/keys.js';
+import { normalizeAddress } from '../lib/send.js';
+import { DEFAULT_NAME_TEMPLATE, defaultWalletName } from '../lib/wallet.js';
+import {
+  DEFAULT_PATH,
+  isDerivationPath,
+  normalizeMnemonic,
+} from '../lib/keys.js';
 
 // The addresses are the BIP39 test vector "abandon ... about".
 const ADDRESS = '41zKDTC9HEKJC3uwDW8K6mg5XCgczYKph4ZZLMcibQkFXdKWLp1F53UYoWPAwgD7XHeGZPLnQnGZ2dpbPmfS5RmP8Tq5uWn';
@@ -41,11 +49,13 @@ const CURRENCIES = [
 const WALLETS = [
   {
     id: '1a2b3c4d',
+    name: 'My retirement wallet',
     elsewhere: true,
     error: '',
   },
   {
     id: '9f8e7d6c',
+    name: 'Mon3ro Wallet 9f8e7d6c',
     elsewhere: false,
     error: 'Passkey verification was canceled or failed. Try again.',
   },
@@ -71,28 +81,33 @@ const amountError = computed(() => (amount.value !== null && amount.value > bala
 const priority = ref(1);
 
 const recipient = ref('');
-const recipientError = computed(() => (recipient.value && !/^[1-9A-HJ-NP-Za-km-z]{95,106}$/.test(recipient.value)
+const recipientAddress = computed(() => normalizeAddress(recipient.value));
+const recipientError = computed(() => (recipientAddress.value
+  && !/^[1-9A-HJ-NP-Za-km-z]{95,106}$/.test(recipientAddress.value)
   ? 'Invalid Monero address.'
   : ''));
 async function paste() {
-  recipient.value = (await navigator.clipboard.readText()).trim();
+  recipient.value = await navigator.clipboard.readText();
 }
 
 const mnemonic = ref('');
+const phrase = computed(() => normalizeMnemonic(mnemonic.value));
 const mnemonicError = computed(() => {
-  const words = mnemonic.value.trim().split(/\s+/).length;
-  return mnemonic.value.trim() && ![12, 15, 16, 18, 21, 24, 25].includes(words)
+  const words = phrase.value.split(' ').length;
+  return phrase.value && ![12, 15, 16, 18, 21, 24, 25].includes(words)
     ? 'Use 12, 15, 16, 18, 21, 24, or 25 words.'
     : '';
 });
+const walletName = ref('My retirement wallet');
+const defaultName = defaultWalletName(WALLETS[0].id);
 const restoreHeight = ref('3512960');
-const heightValid = computed(() => /^\d+$/.test(restoreHeight.value.trim()));
+const heightValid = computed(() => /^\d+$/.test(restoreHeight.value));
 const restorePath = ref(DEFAULT_PATH);
 const pathValid = computed(() => isDerivationPath(restorePath.value));
 
 const CONFIRM = [2, 6, 11];
 const answers = reactive(/** @type {Record<number, string>} */ ({}));
-const confirmed = computed(() => CONFIRM.every((i) => answers[i]?.trim().toLowerCase() === WORDS[i]));
+const confirmed = computed(() => CONFIRM.every((i) => normalizeMnemonic(answers[i] ?? '') === WORDS[i]));
 const forgetOpen = ref(false);
 
 const actionsOpen = ref(false);
@@ -328,49 +343,43 @@ function sign() {
         />
         <small class="message error">{{ mnemonicError }}</small>
       </label>
-      <details class="advanced">
-        <summary class="advanced-toggle">
-          Advanced
-        </summary>
-        <label class="phrase-type">
-          Recovery phrase type
-          <input
-            value="BIP39"
-            readonly
-          >
-        </label>
-        <label>
-          Restore height
-          <input
+      <details>
+        <summary>Advanced</summary>
+        <div class="advanced-fields">
+          <NameInput
+            v-model="walletName"
+            :default-name="DEFAULT_NAME_TEMPLATE"
+          />
+          <label>
+            Recovery phrase type
+            <input
+              value="BIP39"
+              readonly
+            >
+          </label>
+          <HeightInput
             v-model="restoreHeight"
-            inputmode="numeric"
-            autocomplete="off"
-            :aria-invalid="!heightValid"
-          >
-          <small
-            class="message"
-            :class="{ error: !heightValid }"
-          >{{ heightValid
-            ? 'Default: a month ago.'
-            : 'Enter a block height.' }}</small>
-        </label>
-        <label class="path">
-          Derivation path
-          <input
-            v-model="restorePath"
-            class="mono"
-            autocomplete="off"
-            autocapitalize="none"
-            spellcheck="false"
-            :aria-invalid="!pathValid"
-          >
-          <small
-            class="message"
-            :class="{ error: !pathValid }"
-          >{{ pathValid
-            ? 'Change it only for another wallet path.'
-            : "Enter a path like m/44'/128'/0'." }}</small>
-        </label>
+            :invalid="!heightValid"
+            hint="Default: a month ago."
+          />
+          <label>
+            Derivation path
+            <input
+              v-model.trim="restorePath"
+              class="mono"
+              autocomplete="off"
+              autocapitalize="none"
+              spellcheck="false"
+              :aria-invalid="!pathValid"
+            >
+            <small
+              class="message"
+              :class="{ error: !pathValid }"
+            >{{ pathValid
+              ? 'Change it only for another wallet path.'
+              : "Enter a path like m/44'/128'/0'." }}</small>
+          </label>
+        </div>
       </details>
       <button
         type="button"
@@ -410,6 +419,15 @@ function sign() {
           spellcheck="false"
         >
       </label>
+      <details>
+        <summary>Advanced</summary>
+        <div class="advanced-fields">
+          <NameInput
+            v-model="walletName"
+            :default-name="DEFAULT_NAME_TEMPLATE"
+          />
+        </div>
+      </details>
       <button
         type="button"
         class="primary"
@@ -496,7 +514,6 @@ function sign() {
       </label>
       <AmountInput
         v-model="amount"
-        label="Amount"
         :currency="currency"
         :rate="rate"
         :max="balance"
@@ -578,22 +595,25 @@ function sign() {
     <section>
       <h2>Settings</h2>
       <section class="card group">
+        <h2>Wallet</h2>
+        <NameInput
+          v-model="walletName"
+          :default-name="defaultName"
+        />
+        <button
+          type="button"
+          disabled
+        >
+          Save
+        </button>
+      </section>
+      <section class="card group">
         <h2>Scanning</h2>
-        <label>
-          Restore height
-          <input
-            v-model="restoreHeight"
-            inputmode="numeric"
-            autocomplete="off"
-            :aria-invalid="!heightValid"
-          >
-          <small
-            class="message"
-            :class="{ error: !heightValid }"
-          >{{ heightValid
-            ? 'Only a lower block rescans.'
-            : 'Enter a block height.' }}</small>
-        </label>
+        <HeightInput
+          v-model="restoreHeight"
+          :invalid="!heightValid"
+          hint="Only a lower block rescans."
+        />
         <NoticeCard tone="info">
           <p>The server scans the wallet from block 3512960.</p>
         </NoticeCard>
@@ -629,6 +649,7 @@ function sign() {
     <WalletSheet
       :id="actionsWallet.id"
       v-model:open="actionsOpen"
+      :name="actionsWallet.name"
       :error="actionsWallet.error"
       :elsewhere="actionsWallet.elsewhere"
       @unlock="actionsOpen = false"
@@ -753,18 +774,6 @@ section {
 
 .word::marker {
   color: var(--muted);
-}
-
-.advanced[open] .advanced-toggle {
-  margin-block-end: var(--space-4);
-}
-
-.phrase-type {
-  margin-block-end: var(--space-4);
-}
-
-.path {
-  margin-block-start: var(--space-4);
 }
 
 .group {

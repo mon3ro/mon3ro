@@ -35,7 +35,7 @@ async function unlock() {
       :disabled="state.loading"
       @click="unlock"
     >
-      {{ t('sync.unlock') }}
+      {{ t('common.unlock') }}
     </button>
   </NoticeCard>
 </template>

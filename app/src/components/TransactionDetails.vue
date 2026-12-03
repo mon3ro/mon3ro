@@ -66,7 +66,7 @@ function confirmations(tx) {
           :rate="rate"
         />
         <template v-if="item.fee !== null">
-          <dt>{{ t('summary.fee') }}</dt>
+          <dt>{{ t('fee.label') }}</dt>
           <dd>
             <XmrAmount
               :atomic="item.fee"

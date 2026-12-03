@@ -15,7 +15,6 @@ import TransactionList from '../components/TransactionList.vue';
 import WalletSummary from '../components/WalletSummary.vue';
 import { errorKey } from '../lib/errors.js';
 import { onVisible } from '../composables/helpers.js';
-import { walletName } from '../lib/wallet.js';
 import {
   close,
   nextHeight,
@@ -115,7 +114,7 @@ onVisible(refresh);
     <SyncNotice />
 
     <WalletSummary
-      :name="walletName(state.id)"
+      :name="state.name"
       :balance="state.snapshot?.balance ?? null"
       :locked="state.snapshot?.locked"
       :rate="state.rate"

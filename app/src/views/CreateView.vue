@@ -8,11 +8,12 @@ import {
 import { onBeforeRouteLeave, useRouter } from 'vue-router';
 
 import CopyButton from '../components/CopyButton.vue';
+import NameInput from '../components/NameInput.vue';
 import NoticeCard from '../components/NoticeCard.vue';
 import { errorKey } from '../lib/errors.js';
-import { generateMnemonic } from '../lib/keys.js';
-import { walletHeight } from '../lib/wallet.js';
+import { DEFAULT_NAME_TEMPLATE, walletHeight } from '../lib/wallet.js';
 import { create, nextHeight } from '../lib/session.js';
+import { generateMnemonic, normalizeMnemonic } from '../lib/keys.js';
 
 const CONFIRM_WORDS = 3;
 const STEPS = ['notice', 'backup', 'confirm'];
@@ -26,7 +27,8 @@ const { secret, birthday } = generateMnemonic();
 const words = secret.mnemonic.split(' ');
 const confirm = randomIndexes(words.length, CONFIRM_WORDS);
 const answers = reactive(/** @type {Record<number, string>} */ ({}));
-const confirmed = computed(() => confirm.every((i) => answers[i]?.trim().toLowerCase() === words[i]));
+const confirmed = computed(() => confirm.every((i) => normalizeMnemonic(answers[i] ?? '') === words[i]));
+const name = ref('');
 const busy = ref(false);
 const error = ref('');
 
@@ -44,7 +46,7 @@ async function finish() {
   busy.value = true;
   error.value = '';
   try {
-    await create(secret, { height: walletHeight(nextHeight.value, birthday) }, { isNew: true });
+    await create(secret, name.value, { height: walletHeight(nextHeight.value, birthday) }, { isNew: true });
   } catch (err) {
     console.error(err);
     error.value = t(errorKey(err));
@@ -116,6 +118,15 @@ async function finish() {
           spellcheck="false"
         >
       </label>
+      <details>
+        <summary>{{ t('common.advanced') }}</summary>
+        <div class="advanced-fields">
+          <NameInput
+            v-model="name"
+            :default-name="DEFAULT_NAME_TEMPLATE"
+          />
+        </div>
+      </details>
       <NoticeCard
         v-if="error"
         tone="error"

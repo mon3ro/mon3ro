@@ -28,12 +28,20 @@ export const DEFAULT_PRIORITY = 1;
 /** @typedef {ReturnType<ReturnType<typeof address>['decode']>} Address */
 
 /**
- * @param {string} text
+ * @param {string} text - an address or a URI as the user gave it
+ * @returns {string}
+ */
+export function normalizeAddress(text) {
+  return text.replace(/\s/g, '');
+}
+
+/**
+ * @param {string} text - without whitespace, as normalizeAddress gives it
  * @returns {Address}
  * @throws {TypeError} when the text is not an address of the network
  */
 export function parseAddress(text) {
-  return address(NETWORK).decode(text.replace(/\s/g, ''));
+  return address(NETWORK).decode(text);
 }
 
 /**

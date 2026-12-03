@@ -60,18 +60,17 @@ export const DEFAULT_PATH = "m/44'/128'/0'";
  * @param {string} text - words as the user typed them
  * @returns {string}
  */
-function normalizeMnemonic(text) {
+export function normalizeMnemonic(text) {
   return text.normalize('NFKD').trim().toLowerCase().split(/\s+/).join(' ');
 }
 
 /**
  * HDKey derive takes at most 255 levels and indexes below 2^31. Leading zeros are not taken, so the saved
  * path stays canonical.
- * @param {string} text - as the user typed it
+ * @param {string} path
  * @returns {boolean}
  */
-export function isDerivationPath(text) {
-  const path = text.trim();
+export function isDerivationPath(path) {
   const indexes = path.split('/').slice(1);
   return /^m(\/(0|[1-9]\d*)'?)*$/.test(path) &&
     indexes.length <= 255 &&
@@ -123,11 +122,10 @@ export function generateMnemonic() {
  * The number of words gives the type: a polyseed has 16 words, a legacy phrase has 25 words, BIP39 has 12 to
  * 24 words in steps of 3. A legacy phrase without the checksum word has 24 words too. BIP39 goes first,
  * because the legacy phrase of 24 words has no checksum.
- * @param {string} text - words as the user typed them
+ * @param {string} mnemonic - from normalizeMnemonic
  * @returns {ParsedMnemonic | {error: MnemonicErrorCode}}
  */
-export function parseMnemonic(text) {
-  const mnemonic = normalizeMnemonic(text);
+export function parseMnemonic(mnemonic) {
   const words = mnemonic.split(' ').length;
   if (words === 16) {
     try {

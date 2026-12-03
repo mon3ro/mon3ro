@@ -7,25 +7,37 @@ import {
   watch,
 } from 'vue';
 
+import HeightInput from '../components/HeightInput.vue';
+import NameInput from '../components/NameInput.vue';
 import NoticeCard from '../components/NoticeCard.vue';
 import WalletSheet from '../components/WalletSheet.vue';
 import { optionalField } from '../composables/helpers.js';
 import { walletSheet } from '../composables/walletSheet.js';
+import {
+  DEFAULT_NAME_TEMPLATE,
+  isHeight,
+  walletHeight,
+} from '../lib/wallet.js';
 import { StorageError, errorKey } from '../lib/errors.js';
 import { create, nextHeight } from '../lib/session.js';
-import { isDerivationPath, parseMnemonic } from '../lib/keys.js';
-import { isHeight, walletHeight } from '../lib/wallet.js';
+import {
+  isDerivationPath,
+  normalizeMnemonic,
+  parseMnemonic,
+} from '../lib/keys.js';
 
 const { t } = useI18n();
 const router = useRouter();
 
 const mnemonic = ref('');
+const name = ref('');
 const tried = ref(false);
 const advanced = ref(/** @type {HTMLDetailsElement | null} */ (null));
 const error = ref('');
 const sheet = walletSheet();
 
-const parsed = computed(() => parseMnemonic(mnemonic.value));
+const phrase = computed(() => normalizeMnemonic(mnemonic.value));
+const parsed = computed(() => parseMnemonic(phrase.value));
 const height = optionalField(
   () => String(walletHeight(nextHeight.value, 'error' in parsed.value ? null : parsed.value.birthday)),
   isHeight
@@ -39,7 +51,7 @@ const mnemonicError = computed(() => {
   if (!('error' in parsed.value)) {
     return '';
   }
-  const wordCount = parsed.value.error === 'wordCount' && mnemonic.value.trim() !== '';
+  const wordCount = parsed.value.error === 'wordCount' && phrase.value !== '';
   return wordCount || tried.value ? t(`restore.errors.${parsed.value.error}`) : '';
 });
 const heightHint = computed(() => ('error' in parsed.value || parsed.value.birthday === null
@@ -68,6 +80,7 @@ async function restore() {
   try {
     await create(
       withPath ? { ...secret, path: path.chosen } : secret,
+      name.value,
       { height: Number(height.chosen) },
       { isNew: false }
     );
@@ -110,51 +123,41 @@ async function restore() {
       />
       <small class="message error">{{ mnemonicError }}</small>
     </label>
-    <details
-      ref="advanced"
-      class="advanced"
-    >
-      <summary class="advanced-toggle">
-        {{ t('restore.advanced') }}
-      </summary>
-      <label class="phrase-type">
-        {{ t('restore.type') }}
-        <input
-          :value="phraseType"
-          readonly
-        >
-      </label>
-      <label>
-        {{ t('restore.height') }}
-        <input
+    <details ref="advanced">
+      <summary>{{ t('common.advanced') }}</summary>
+      <div class="advanced-fields">
+        <NameInput
+          v-model="name"
+          :default-name="DEFAULT_NAME_TEMPLATE"
+        />
+        <label>
+          {{ t('restore.type') }}
+          <input
+            :value="phraseType"
+            readonly
+          >
+        </label>
+        <HeightInput
           v-model="height.text"
-          inputmode="numeric"
-          autocomplete="off"
-          :aria-invalid="height.error"
-        >
-        <small
-          class="message"
-          :class="{ error: height.error }"
-        >{{ height.error ? t('restore.errors.height') : heightHint }}</small>
-      </label>
-      <label
-        v-if="parsed.secret?.type === 'bip39'"
-        class="path"
-      >
-        {{ t('restore.path') }}
-        <input
-          v-model="path.text"
-          class="mono"
-          autocomplete="off"
-          autocapitalize="none"
-          spellcheck="false"
-          :aria-invalid="path.error"
-        >
-        <small
-          class="message"
-          :class="{ error: path.error }"
-        >{{ path.error ? t('restore.errors.path') : t('restore.pathHint') }}</small>
-      </label>
+          :invalid="height.error"
+          :hint="heightHint"
+        />
+        <label v-if="parsed.secret?.type === 'bip39'">
+          {{ t('restore.path') }}
+          <input
+            v-model.trim="path.text"
+            class="mono"
+            autocomplete="off"
+            autocapitalize="none"
+            spellcheck="false"
+            :aria-invalid="path.error"
+          >
+          <small
+            class="message"
+            :class="{ error: path.error }"
+          >{{ path.error ? t('restore.errors.path') : t('restore.pathHint') }}</small>
+        </label>
+      </div>
     </details>
     <NoticeCard
       v-if="error"
@@ -172,6 +175,7 @@ async function restore() {
     <WalletSheet
       :id="sheet.id"
       v-model:open="sheet.open"
+      :name="sheet.name"
       :error="sheet.error"
       :elsewhere="sheet.elsewhere"
       @unlock="sheet.unlock"
@@ -187,17 +191,5 @@ async function restore() {
 .restore {
   display: grid;
   gap: var(--space-4);
-}
-
-.advanced[open] .advanced-toggle {
-  margin-block-end: var(--space-4);
-}
-
-.phrase-type {
-  margin-block-end: var(--space-4);
-}
-
-.path {
-  margin-block-start: var(--space-4);
 }
 </style>

@@ -139,6 +139,13 @@
     cursor: pointer;
   }
 
+  /* A grid on <details> does not set the gap between its fields, so the fields get their own grid. */
+  .advanced-fields {
+    display: grid;
+    gap: var(--space-4);
+    margin-block-start: var(--space-4);
+  }
+
   /* Buttons are pills, fields are rounded rectangles: the shape tells an action from an input. */
   input:not([type="radio"], [type="checkbox"]),
   textarea,
@@ -308,6 +315,8 @@
     border: var(--outline);
     border-radius: var(--radius-pill);
     background: var(--fill, var(--paper));
+    /* A wallet name can be one long word. */
+    overflow-wrap: anywhere;
 
     &[data-tone="warn"] {
       --fill: var(--sunburst);

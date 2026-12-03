@@ -18,7 +18,11 @@ import QrScanner from '../components/QrScanner.vue';
 import SummaryRecipients from '../components/SummaryRecipients.vue';
 import SyncNotice from '../components/SyncNotice.vue';
 import XmrAmount from '../components/XmrAmount.vue';
-import { DEFAULT_PRIORITY, parseAddress } from '../lib/send.js';
+import {
+  DEFAULT_PRIORITY,
+  normalizeAddress,
+  parseAddress,
+} from '../lib/send.js';
 import {
   build,
   preview,
@@ -50,14 +54,15 @@ const busy = ref(false);
 const scanning = ref(false);
 const pasteError = ref('');
 
+const address = computed(() => normalizeAddress(text.value));
 const recipient = computed(() => {
   try {
-    return parseAddress(text.value);
+    return parseAddress(address.value);
   } catch {
     return null;
   }
 });
-const addressError = computed(() => (text.value.trim() && !recipient.value ? t('send.errors.address') : ''));
+const addressError = computed(() => (address.value && !recipient.value ? t('send.errors.address') : ''));
 
 const sweeps = computed(() => state.snapshot && recipient.value && preview(recipient.value, null));
 const previews = computed(() => {
@@ -90,11 +95,13 @@ watch(amount, (value) => {
     sweep.value = false;
   }
 });
-watch(text, (value) => {
+watch(text, () => {
   pasteError.value = '';
+});
+watch(address, (value) => {
   let uri;
   try {
-    uri = parseUri(value.trim());
+    uri = parseUri(value);
     parseAddress(uri.address);
   } catch {
     return;
@@ -109,14 +116,10 @@ watch(text, (value) => {
 // Leaving during the build or the submission hides its result from the user.
 onBeforeRouteLeave(() => !signing.value && !busy.value);
 
-function fill(value) {
-  text.value = value.trim();
-}
-
 async function paste() {
   pasteError.value = '';
   try {
-    fill(await navigator.clipboard.readText());
+    text.value = await navigator.clipboard.readText();
   } catch {
     pasteError.value = t('send.errors.paste');
   }
@@ -209,7 +212,6 @@ function closeResult() {
       </div>
       <AmountInput
         v-model="amount"
-        :label="t('send.amount')"
         :currency="state.settings.currency"
         :rate="state.rate"
         :max="max"
@@ -253,7 +255,7 @@ function closeResult() {
             :outputs="built.parsed.outputs"
             :rate="state.rate"
           />
-          <dt>{{ t('summary.fee') }}</dt>
+          <dt>{{ t('fee.label') }}</dt>
           <dd>
             <XmrAmount
               :atomic="built.parsed.fee"
@@ -290,7 +292,7 @@ function closeResult() {
 
     <QrScanner
       v-model:open="scanning"
-      @scan="fill"
+      @scan="text = $event"
     />
 
     <BottomSheet

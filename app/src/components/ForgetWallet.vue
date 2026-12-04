@@ -60,14 +60,14 @@ async function confirm() {
       :disabled="busy"
       @click="confirm"
     >
-      {{ t('forget.confirm') }}
+      {{ t('action.forget') }}
     </button>
     <button
       type="button"
       :disabled="busy"
       @click="open = false"
     >
-      {{ t('forget.cancel') }}
+      {{ t('action.cancel') }}
     </button>
   </BottomSheet>
 </template>

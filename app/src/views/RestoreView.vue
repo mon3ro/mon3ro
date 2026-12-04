@@ -52,12 +52,12 @@ const mnemonicError = computed(() => {
     return '';
   }
   const wordCount = parsed.value.error === 'wordCount' && phrase.value !== '';
-  return wordCount || tried.value ? t(`restore.errors.${parsed.value.error}`) : '';
+  return wordCount || tried.value ? t(`mnemonic.errors.${parsed.value.error}`) : '';
 });
 const heightHint = computed(() => ('error' in parsed.value || parsed.value.birthday === null
-  ? t('restore.heightHint')
-  : t('restore.heightHintPhrase')));
-const phraseType = computed(() => ('error' in parsed.value ? '' : t(`restore.types.${parsed.value.secret.type}`)));
+  ? t('height.defaultMonthAgo')
+  : t('height.defaultPhraseDate')));
+const phraseType = computed(() => ('error' in parsed.value ? '' : t(`mnemonic.types.${parsed.value.secret.type}`)));
 
 watch(() => ('error' in parsed.value ? null : parsed.value.secret.mnemonic), () => {
   height.reset();
@@ -111,7 +111,7 @@ async function restore() {
       </h2>
     </header>
     <label>
-      {{ t('restore.mnemonic') }}
+      {{ t('mnemonic.label') }}
       <textarea
         v-model="mnemonic"
         rows="3"
@@ -131,7 +131,7 @@ async function restore() {
           :default-name="DEFAULT_NAME_TEMPLATE"
         />
         <label>
-          {{ t('restore.type') }}
+          {{ t('mnemonic.type') }}
           <input
             :value="phraseType"
             readonly
@@ -143,7 +143,7 @@ async function restore() {
           :hint="heightHint"
         />
         <label v-if="parsed.secret?.type === 'bip39'">
-          {{ t('restore.path') }}
+          {{ t('path.label') }}
           <input
             v-model.trim="path.text"
             class="mono"
@@ -155,7 +155,7 @@ async function restore() {
           <small
             class="message"
             :class="{ error: path.error }"
-          >{{ path.error ? t('restore.errors.path') : t('restore.pathHint') }}</small>
+          >{{ path.error ? t('path.invalid') : t('path.hint') }}</small>
         </label>
       </div>
     </details>
@@ -170,7 +170,7 @@ async function restore() {
       class="primary"
       :disabled="sheet.busy"
     >
-      {{ t('restore.submit') }}
+      {{ t('action.restore') }}
     </button>
     <WalletSheet
       :id="sheet.id"

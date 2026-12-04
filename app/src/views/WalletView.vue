@@ -36,8 +36,8 @@ const scanProgress = computed(() => {
 const scanText = computed(() => {
   const start = state.snapshot.startHeight;
   return scanLeft.value > 0
-    ? t('wallet.scanning', { start, left: scanLeft.value }, scanLeft.value)
-    : t('wallet.scanned', { start });
+    ? t('sync.scanning', { start, left: scanLeft.value }, scanLeft.value)
+    : t('sync.scanned', { start });
 });
 const progress = computed(() => {
   if (state.loading) {
@@ -47,7 +47,7 @@ const progress = computed(() => {
 });
 const progressText = computed(() => {
   if (state.loading) {
-    return t('wallet.updating');
+    return t('sync.updating');
   }
   return state.snapshot ? scanText.value : '';
 });
@@ -72,9 +72,9 @@ onVisible(refresh);
       <button
         type="button"
         class="icon"
-        :aria-label="t('wallet.refresh')"
+        :aria-label="t('action.refresh')"
         :aria-disabled="state.loading"
-        :title="t('wallet.height', { height: nextHeight - 1 })"
+        :title="t('sync.chainHeight', { height: nextHeight - 1 })"
         @click="refresh"
       >
         <BaseIcon
@@ -85,7 +85,7 @@ onVisible(refresh);
       <button
         type="button"
         class="icon"
-        :aria-label="t('wallet.lock')"
+        :aria-label="t('action.lock')"
         @click="close"
       >
         <BaseIcon name="lock" />
@@ -93,7 +93,7 @@ onVisible(refresh);
       <button
         type="button"
         class="icon"
-        :aria-label="t('wallet.settings')"
+        :aria-label="t('nav.settings')"
         @click="router.push('/settings')"
       >
         <BaseIcon name="gear" />
@@ -128,13 +128,13 @@ onVisible(refresh);
         :disabled="!state.snapshot"
         @click="router.push('/send')"
       >
-        <BaseIcon name="send" />{{ t('wallet.send') }}
+        <BaseIcon name="send" />{{ t('nav.send') }}
       </button>
       <button
         type="button"
         @click="router.push('/receive')"
       >
-        <BaseIcon name="receive" />{{ t('wallet.receive') }}
+        <BaseIcon name="receive" />{{ t('nav.receive') }}
       </button>
     </div>
     <h2

@@ -62,7 +62,7 @@ const recipient = computed(() => {
     return null;
   }
 });
-const addressError = computed(() => (address.value && !recipient.value ? t('send.errors.address') : ''));
+const addressError = computed(() => (address.value && !recipient.value ? t('address.invalid') : ''));
 
 const sweeps = computed(() => state.snapshot && recipient.value && preview(recipient.value, null));
 const previews = computed(() => {
@@ -121,7 +121,7 @@ async function paste() {
   try {
     text.value = await navigator.clipboard.readText();
   } catch {
-    pasteError.value = t('send.errors.paste');
+    pasteError.value = t('clipboard.denied');
   }
 }
 
@@ -177,7 +177,7 @@ function closeResult() {
     <template v-if="step === 'form'">
       <SyncNotice />
       <div class="address">
-        <label :for="id">{{ t('send.address') }}</label>
+        <label :for="id">{{ t('address.recipient') }}</label>
         <div class="row">
           <input
             :id="id"
@@ -193,12 +193,12 @@ function closeResult() {
             type="button"
             @click="paste"
           >
-            {{ t('send.paste') }}
+            {{ t('action.paste') }}
           </button>
           <button
             type="button"
             class="icon"
-            :aria-label="t('scan.title')"
+            :aria-label="t('nav.scan')"
             @click="scanning = true"
           >
             <BaseIcon name="scan" />
@@ -218,7 +218,7 @@ function closeResult() {
         :error="amountError"
         @max="sweep = true"
       />
-      <small v-if="partial">{{ t('send.maxPartial') }}</small>
+      <small v-if="partial">{{ t('amount.maxPartial') }}</small>
       <FeePicker
         v-if="previews"
         v-model="priority"
@@ -237,7 +237,7 @@ function closeResult() {
         :disabled="!ready"
         @click="next"
       >
-        {{ t('send.next') }}
+        {{ t('action.next') }}
       </button>
     </template>
 
@@ -286,8 +286,9 @@ function closeResult() {
         :disabled="busy"
         @click="send"
       >
-        {{ t('send.send') }}
+        {{ t('action.send') }}
       </button>
+      <progress v-if="busy" />
     </template>
 
     <QrScanner
@@ -344,7 +345,7 @@ function closeResult() {
         class="primary"
         @click="closeResult"
       >
-        {{ t('common.close') }}
+        {{ t('action.close') }}
       </button>
     </BottomSheet>
   </div>

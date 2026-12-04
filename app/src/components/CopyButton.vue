@@ -1,20 +1,23 @@
 <script setup>
-import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import BaseIcon from './BaseIcon.vue';
+import { doneCheck } from '../composables/helpers.js';
 
 const props = defineProps({
   value: { type: String, required: true },
 });
 
 const { t } = useI18n();
-const copied = ref(false);
+const check = doneCheck();
 
 async function copy() {
-  await navigator.clipboard.writeText(props.value);
-  copied.value = true;
-  setTimeout(() => { copied.value = false; }, 1500);
+  try {
+    await navigator.clipboard.writeText(props.value);
+    check.show();
+  } catch {
+    check.hide();
+  }
 }
 </script>
 
@@ -24,7 +27,10 @@ async function copy() {
     type="button"
     @click="copy"
   >
-    <BaseIcon :name="copied ? 'check' : 'copy'" />
-    {{ t('common.copy') }}
+    <BaseIcon
+      :name="check.shown ? 'check' : 'copy'"
+      :class="{ done: check.shown }"
+    />
+    {{ t('action.copy') }}
   </button>
 </template>

@@ -29,7 +29,7 @@ function showForget() {
 
 <template>
   <BottomSheet v-model:open="open">
-    <h2>{{ t('start.unlockTitle') }}</h2>
+    <h2>{{ t('unlock.title') }}</h2>
     <span class="tag">{{ name }}</span>
     <NoticeCard
       v-if="error"
@@ -42,26 +42,26 @@ function showForget() {
       v-if="elsewhere"
       tone="info"
     >
-      <p>{{ t('start.elsewhere') }}</p>
+      <p>{{ t('unlock.elsewhere') }}</p>
     </NoticeCard>
     <button
       type="button"
       class="primary"
       @click="$emit('unlock')"
     >
-      {{ t('common.unlock') }}
+      {{ t('action.unlock') }}
     </button>
     <button
       type="button"
       @click="showForget"
     >
-      {{ t('forget.button') }}
+      {{ t('nav.forget') }}
     </button>
     <button
       type="button"
       @click="open = false"
     >
-      {{ t('common.close') }}
+      {{ t('action.close') }}
     </button>
   </BottomSheet>
   <ForgetWallet

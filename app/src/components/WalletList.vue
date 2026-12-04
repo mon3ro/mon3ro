@@ -32,7 +32,7 @@ const { t } = useI18n();
           v-if="elsewhere"
           class="sticker mark"
           role="img"
-          :title="t('start.openElsewhere')"
+          :title="t('wallets.openElsewhere')"
         >
           <BaseIcon name="unlock" />
         </span>
@@ -40,7 +40,7 @@ const { t } = useI18n();
       <button
         type="button"
         class="icon more"
-        :aria-label="t('start.actions', { name })"
+        :aria-label="t('nav.walletActions', { name })"
         :disabled="disabled"
         @click="$emit('actions', id)"
       >

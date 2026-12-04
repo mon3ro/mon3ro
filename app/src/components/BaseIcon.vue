@@ -31,9 +31,9 @@ const props = defineProps({
     block-size: var(--icon-size, 1.5rem);
   }
 
-  /* Keep the line 1.5px at any icon size: scaled down, the 1-unit source line gets too thin to see. */
+  /* Keep the line width at any icon size: scaled down, the 1-unit source line gets too thin to see. */
   & :deep(svg *) {
-    stroke-width: 1.5px;
+    stroke-width: var(--icon-stroke, 1.5px);
     vector-effect: non-scaling-stroke;
   }
 }

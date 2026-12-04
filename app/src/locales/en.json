@@ -1,38 +1,58 @@
 {
-  "home": {
-    "title": "mon3ro"
-  },
   "common": {
-    "copy": "Copy",
-    "close": "Close",
     "step": "Step {n} of {total}",
-    "advanced": "Advanced",
-    "unlock": "Unlock"
+    "advanced": "Advanced"
   },
   "nav": {
-    "back": "Back"
-  },
-  "start": {
-    "headline": "Private by default",
-    "lede": "A Monero wallet in your browser. Your spend key stays on this device, locked with your passkey. No account, no KYC.",
-    "marquee": "Spend key stays on your device · No account · No KYC · Monero only",
+    "back": "Back",
     "create": "Create wallet",
     "restore": "Restore wallet",
-    "unlockText": "Unlock a wallet with your passkey.",
-    "unlockTitle": "Unlock wallet",
-    "openElsewhere": "Already open in another tab",
-    "actions": "Actions for {name}",
-    "elsewhere": "The wallet is open in another tab. Unlock it here to close it there."
+    "walletActions": "Actions for {name}",
+    "send": "Send",
+    "receive": "Receive",
+    "settings": "Settings",
+    "scan": "Scan QR code",
+    "forget": "Forget wallet on this device"
+  },
+  "action": {
+    "copy": "Copy",
+    "close": "Close",
+    "unlock": "Unlock",
+    "accept": "Got it",
+    "backupDone": "I've written them down",
+    "continue": "Continue",
+    "restore": "Restore",
+    "refresh": "Refresh",
+    "lock": "Lock",
+    "paste": "Paste",
+    "next": "Next",
+    "send": "Send",
+    "save": "Save",
+    "rescan": "Rescan",
+    "forget": "Forget",
+    "cancel": "Cancel",
+    "max": "Max",
+    "switchCurrency": "Switch currency",
+    "previousAddress": "Previous address",
+    "nextAddress": "Next address"
   },
   "notice": {
     "important": "Important",
     "info": "Info",
     "error": "Error"
   },
+  "home": {
+    "title": "mon3ro"
+  },
+  "start": {
+    "headline": "Private by default",
+    "lede": "A Monero wallet in your browser. Your spend key stays on this device, locked with your passkey. No account, no KYC.",
+    "marquee": "Spend key stays on your device · No account · No KYC · Monero only",
+    "unlockText": "Unlock a wallet with your passkey."
+  },
   "create": {
-    "viewKey": "Your private view key goes to the scan server. The server can see incoming payments and your balance. It cannot spend your funds.",
     "title": "New wallet",
-    "ok": "Got it",
+    "viewKey": "Your private view key goes to the scan server. The server can see incoming payments and your balance. It cannot spend your funds.",
     "headings": {
       "notice": "Before you start",
       "backup": "Write down your phrase",
@@ -40,48 +60,127 @@
     }
   },
   "backup": {
-    "warning": "Write these words down on paper, in order, and keep them private. Without them you cannot restore this wallet.",
-    "done": "I've written them down",
-    "continue": "Continue"
+    "warning": "Write these words down on paper, in order, and keep them private. Without them you cannot restore this wallet."
   },
   "restore": {
-    "mnemonic": "Recovery phrase",
+    "title": "Restore wallet",
+    "heading": "Bring your wallet back"
+  },
+  "wallet": {
+    "balance": "Balance",
+    "locked": "Locked:",
+    "activity": "Activity"
+  },
+  "receive": {
+    "title": "Receive"
+  },
+  "send": {
+    "title": "Send",
+    "headings": {
+      "form": "Who and how much",
+      "summary": "Check and send"
+    },
+    "confirm": "The total includes the fee. Sent transactions cannot be canceled.",
+    "errors": {
+      "funds": "Not enough unlocked funds.",
+      "inputs": "Too many inputs. Try a smaller amount.",
+      "rings": "The server did not give enough outputs for the rings. Try again.",
+      "build": "Could not create the transaction. Try again."
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "sections": {
+      "wallet": "Wallet",
+      "scan": "Scanning",
+      "display": "Display",
+      "device": "This device"
+    }
+  },
+  "unlock": {
+    "title": "Unlock wallet",
+    "elsewhere": "The wallet is open in another tab. Unlock it here to close it there."
+  },
+  "forget": {
+    "title": "Forget wallet",
+    "warning": "This removes the wallet and its settings from this device. Your funds stay on the network. You need your recovery phrase to restore the wallet."
+  },
+  "sign": {
+    "title": "Signing",
+    "text": "Keep this tab open until signing is complete."
+  },
+  "scan": {
+    "title": "Scan QR code",
+    "errors": {
+      "denied": "Could not open the camera. Allow camera access for this site and try again.",
+      "camera": "Could not open the camera. Try again."
+    }
+  },
+  "name": {
+    "label": "Name",
+    "hint": "Empty: the default name.",
+    "invalid": "The wallet name is too long."
+  },
+  "height": {
+    "label": "Restore height",
+    "invalid": "Enter a block height.",
+    "defaultMonthAgo": "Default: a month ago.",
+    "defaultPhraseDate": "Default: a month before the phrase date.",
+    "lowerOnly": "Only a lower block rescans."
+  },
+  "path": {
+    "label": "Derivation path",
+    "hint": "Change it only for another wallet path.",
+    "invalid": "Enter a path like m/44'/128'/0'."
+  },
+  "mnemonic": {
+    "label": "Recovery phrase",
     "type": "Recovery phrase type",
     "types": {
       "bip39": "BIP39",
       "polyseed": "Polyseed",
       "legacy": "Legacy"
     },
-    "heightHint": "Default: a month ago.",
-    "heightHintPhrase": "Default: a month before the phrase date.",
-    "path": "Derivation path",
-    "pathHint": "Change it only for another wallet path.",
-    "title": "Restore wallet",
-    "submit": "Restore",
+    "word": "Word {n}",
     "errors": {
       "wordCount": "Use 12, 15, 16, 18, 21, 24, or 25 words.",
       "phrase": "Check the words and their order.",
-      "encrypted": "Encrypted phrases are not supported.",
-      "path": "Enter a path like m/44'/128'/0'."
-    },
-    "heading": "Bring your wallet back"
+      "encrypted": "Encrypted phrases are not supported."
+    }
+  },
+  "address": {
+    "primary": "Primary address 0/0",
+    "subaddress": "Subaddress 0/1",
+    "recipient": "Recipient address",
+    "invalid": "Invalid Monero address."
+  },
+  "amount": {
+    "label": "Amount",
+    "noRate": "Rate unavailable",
+    "invalid": "Enter a valid amount.",
+    "maxPartial": "Only part of your available balance fits in one transaction. The rest stays in your wallet."
+  },
+  "fee": {
+    "label": "Fee",
+    "slow": "Slow",
+    "normal": "Normal",
+    "fast": "Fast",
+    "fastest": "Fastest"
+  },
+  "currency": {
+    "label": "Fiat currency"
+  },
+  "sync": {
+    "updating": "Updating balance and history…",
+    "scanning": "Scanning from block {start}: {left} block left | Scanning from block {start}: {left} blocks left",
+    "scanned": "Scanned from block {start}, up to date",
+    "chainHeight": "Blockchain height {height}",
+    "scanFrom": "The server scans the wallet from block {height}.",
+    "notSynced": "Not synced",
+    "notice": "Unlock to update your balance and transaction history."
   },
   "server": {
     "approval": "The scan server has not approved this wallet yet. Your balance and history may be incomplete."
-  },
-  "wallet": {
-    "balance": "Balance",
-    "activity": "Activity",
-    "locked": "Locked:",
-    "scanning": "Scanning from block {start}: {left} block left | Scanning from block {start}: {left} blocks left",
-    "scanned": "Scanned from block {start}, up to date",
-    "updating": "Updating balance and history…",
-    "send": "Send",
-    "receive": "Receive",
-    "refresh": "Refresh",
-    "height": "Blockchain height {height}",
-    "lock": "Lock",
-    "settings": "Settings"
   },
   "history": {
     "pending": "Pending",
@@ -91,39 +190,6 @@
     "confirmations": "{n} confirmation | {n} confirmations",
     "date": "Date",
     "empty": "No transactions yet."
-  },
-  "receive": {
-    "primary": "Primary address 0/0",
-    "subaddress": "Subaddress 0/1",
-    "title": "Receive"
-  },
-  "send": {
-    "address": "Recipient address",
-    "paste": "Paste",
-    "next": "Next",
-    "send": "Send",
-    "title": "Send",
-    "errors": {
-      "funds": "Not enough unlocked funds.",
-      "inputs": "Too many inputs. Try a smaller amount.",
-      "rings": "The server did not give enough outputs for the rings. Try again.",
-      "build": "Could not create the transaction. Try again.",
-      "address": "Invalid Monero address.",
-      "paste": "Clipboard access is blocked."
-    },
-    "maxPartial": "Only part of your available balance fits in one transaction. The rest stays in your wallet.",
-    "confirm": "The total includes the fee. Sent transactions cannot be canceled.",
-    "headings": {
-      "form": "Who and how much",
-      "summary": "Check and send"
-    }
-  },
-  "scan": {
-    "title": "Scan QR code",
-    "errors": {
-      "denied": "Could not open the camera. Allow camera access for this site and try again.",
-      "camera": "Could not open the camera. Try again."
-    }
   },
   "summary": {
     "recipient": "Recipient",
@@ -139,6 +205,26 @@
     "sent": "Transaction submitted. Waiting for confirmation.",
     "rejected": "The network rejected the transaction: {reason}. Your funds were not sent.",
     "noResponse": "Transaction status unknown. Refresh your wallet and check the transaction before sending again."
+  },
+  "wallets": {
+    "openElsewhere": "Already open in another tab"
+  },
+  "clipboard": {
+    "denied": "Clipboard access is blocked."
+  },
+  "error": {
+    "network": "The server did not answer. Try again."
+  },
+  "storage": {
+    "errors": {
+      "open": "The browser does not let this site keep data on the device. Allow it in the browser settings, or use a different browser.",
+      "access": "The wallet data on this device cannot be read or saved. Reload the page and try again.",
+      "exists": "This wallet already exists on this device."
+    }
+  },
+  "passkey": {
+    "unsupported": "This browser or device does not support passkeys with the PRF extension. Use a different browser or device.",
+    "cancelled": "Passkey verification was canceled or failed. Try again."
   },
   "currencies": {
     "ARS": "Argentine peso",
@@ -158,78 +244,5 @@
     "UAH": "Ukrainian hryvnia",
     "USD": "US dollar",
     "VND": "Vietnamese dong"
-  },
-  "settings": {
-    "save": "Save",
-    "currency": "Fiat currency",
-    "rescan": "Rescan",
-    "title": "Settings",
-    "heightHint": "Only a lower block rescans.",
-    "scanStatus": "The server scans the wallet from block {height}.",
-    "sections": {
-      "wallet": "Wallet",
-      "scan": "Scanning",
-      "display": "Display",
-      "device": "This device"
-    }
-  },
-  "sign": {
-    "title": "Signing",
-    "text": "Keep this tab open until signing is complete."
-  },
-  "amount": {
-    "label": "Amount",
-    "noRate": "Rate unavailable",
-    "invalid": "Enter a valid amount.",
-    "switch": "Switch currency",
-    "max": "Max"
-  },
-  "address": {
-    "previous": "Previous address",
-    "next": "Next address"
-  },
-  "mnemonic": {
-    "word": "Word {n}"
-  },
-  "fee": {
-    "label": "Fee",
-    "slow": "Slow",
-    "normal": "Normal",
-    "fast": "Fast",
-    "fastest": "Fastest"
-  },
-  "height": {
-    "label": "Restore height",
-    "invalid": "Enter a block height."
-  },
-  "name": {
-    "label": "Name",
-    "hint": "Empty: the default name.",
-    "invalid": "The wallet name is too long."
-  },
-  "error": {
-    "network": "The server did not answer. Try again."
-  },
-  "storage": {
-    "errors": {
-      "open": "The browser does not let this site keep data on the device. Allow it in the browser settings, or use a different browser.",
-      "access": "The wallet data on this device cannot be read or saved. Reload the page and try again.",
-      "exists": "This wallet already exists on this device."
-    }
-  },
-  "passkey": {
-    "unsupported": "This browser or device does not support passkeys with the PRF extension. Use a different browser or device.",
-    "cancelled": "Passkey verification was canceled or failed. Try again."
-  },
-  "forget": {
-    "button": "Forget wallet on this device",
-    "title": "Forget wallet",
-    "warning": "This removes the wallet and its settings from this device. Your funds stay on the network. You need your recovery phrase to restore the wallet.",
-    "confirm": "Forget",
-    "cancel": "Cancel"
-  },
-  "sync": {
-    "notSynced": "Not synced",
-    "notice": "Unlock to update your balance and transaction history."
   }
 }

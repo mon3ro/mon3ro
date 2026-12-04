@@ -289,6 +289,38 @@
     }
   }
 
+  /* The check after a copy or a save. */
+  .done {
+    --icon-stroke: 2.5px;
+
+    color: var(--mint);
+  }
+
+  .field-check {
+    position: relative;
+    display: grid;
+
+    &:has(> .done) > select {
+      background-image: none;
+    }
+
+    & > .done {
+      --icon-size: 1.25rem;
+
+      position: absolute;
+      inset-block-start: 50%;
+      inset-inline-end: var(--space-4);
+      translate: 0 -50%;
+      pointer-events: none;
+      /* A halo in the color of the field, so that the check shows on the text. */
+      filter:
+        drop-shadow(1px 0 0 var(--paper))
+        drop-shadow(-1px 0 0 var(--paper))
+        drop-shadow(0 1px 0 var(--paper))
+        drop-shadow(0 -1px 0 var(--paper));
+    }
+  }
+
   /* The line under a field. A hint and an error share it, and room for one line is always kept,
      so an error that appears does not move the fields below. */
   .message {

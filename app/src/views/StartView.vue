@@ -86,14 +86,14 @@ onMounted(async () => {
         :disabled="sheet.busy"
         @click="router.push('/create')"
       >
-        {{ t('start.create') }}
+        {{ t('nav.create') }}
       </button>
       <button
         type="button"
         :disabled="sheet.busy"
         @click="router.push('/restore')"
       >
-        {{ t('start.restore') }}
+        {{ t('nav.restore') }}
       </button>
     </template>
     <RouterLink

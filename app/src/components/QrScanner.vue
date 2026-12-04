@@ -121,7 +121,7 @@ onBeforeUnmount(() => {
       type="button"
       @click="open = false"
     >
-      {{ t('common.close') }}
+      {{ t('action.close') }}
     </button>
   </BottomSheet>
 </template>

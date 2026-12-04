@@ -26,7 +26,7 @@ function step(delta) {
       <button
         type="button"
         class="icon"
-        :aria-label="t('address.previous')"
+        :aria-label="t('action.previousAddress')"
         @click="step(-1)"
       >
         <BaseIcon name="arrow-left" />
@@ -37,7 +37,7 @@ function step(delta) {
       <button
         type="button"
         class="icon"
-        :aria-label="t('address.next')"
+        :aria-label="t('action.nextAddress')"
         @click="step(1)"
       >
         <BaseIcon name="arrow-right" />

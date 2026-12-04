@@ -8,8 +8,8 @@ const { t } = useI18n();
 const { address, subaddress } = state;
 
 const addresses = [
-  { address, label: t('receive.primary') },
-  { address: subaddress, label: t('receive.subaddress') },
+  { address, label: t('address.primary') },
+  { address: subaddress, label: t('address.subaddress') },
 ];
 </script>
 

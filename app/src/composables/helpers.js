@@ -6,6 +6,35 @@ import {
   ref,
 } from 'vue';
 
+/**
+ * @returns {{
+ *   shown: boolean,
+ *   show: () => void,
+ *   hide: () => void,
+ * }}
+ */
+export function doneCheck() {
+  let timer;
+  const check = reactive({
+    shown: false,
+    show,
+    hide,
+  });
+
+  function show() {
+    check.shown = true;
+    clearTimeout(timer);
+    timer = setTimeout(hide, 1500);
+  }
+
+  function hide() {
+    clearTimeout(timer);
+    check.shown = false;
+  }
+
+  return check;
+}
+
 /** @param {() => unknown} callback */
 export function onVisible(callback) {
   function onVisibilityChange() {

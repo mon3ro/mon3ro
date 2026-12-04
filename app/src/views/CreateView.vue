@@ -78,7 +78,7 @@ async function finish() {
         class="primary"
         @click="step = 'backup'"
       >
-        {{ t('create.ok') }}
+        {{ t('action.accept') }}
       </button>
     </template>
 
@@ -101,7 +101,7 @@ async function finish() {
         class="primary"
         @click="step = 'confirm'"
       >
-        {{ t('backup.done') }}
+        {{ t('action.backupDone') }}
       </button>
     </template>
 
@@ -139,7 +139,7 @@ async function finish() {
         :disabled="!confirmed || busy"
         @click="finish"
       >
-        {{ t('backup.continue') }}
+        {{ t('action.continue') }}
       </button>
     </template>
   </div>

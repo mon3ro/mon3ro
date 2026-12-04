@@ -182,7 +182,7 @@ function fillMax() {
         <button
           type="button"
           :disabled="!rate"
-          :aria-label="t('amount.switch')"
+          :aria-label="t('action.switchCurrency')"
           @click="toggle"
         >
           <BaseIcon name="exchange" />{{ fiat ? 'XMR' : currency }}
@@ -192,7 +192,7 @@ function fillMax() {
           type="button"
           @click="fillMax"
         >
-          {{ t('amount.max') }}
+          {{ t('action.max') }}
         </button>
       </div>
     </div>

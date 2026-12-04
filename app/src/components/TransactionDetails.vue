@@ -97,7 +97,7 @@ function confirmations(tx) {
         type="button"
         @click="$emit('close')"
       >
-        {{ t('common.close') }}
+        {{ t('action.close') }}
       </button>
     </template>
   </BottomSheet>

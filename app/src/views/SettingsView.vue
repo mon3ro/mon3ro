@@ -199,7 +199,12 @@ async function changeCurrency(event) {
       v-model:open="forgetOpen"
       :name="state.name"
     />
-    <small class="version">{{ version }}</small>
+    <a
+      class="version"
+      href="https://github.com/mon3ro/mon3ro"
+      target="_blank"
+      rel="noopener noreferrer"
+    >{{ version }}</a>
   </div>
 </template>
 

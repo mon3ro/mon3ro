@@ -643,7 +643,12 @@ function sign() {
           Forget wallet on this device
         </button>
       </section>
-      <small class="version">v0.0.0+0000000</small>
+      <a
+        class="version"
+        href="https://github.com/mon3ro/mon3ro"
+        target="_blank"
+        rel="noopener noreferrer"
+      >v0.0.0+0000000</a>
     </section>
 
     <WalletSheet
